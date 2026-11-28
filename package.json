@@ -12,11 +12,5 @@
   "devDependencies": {
     "@playwright/test": "1.65.1",
     "shadcn": "4.23.1"
-  },
-  "workspaces": [
-    "apps/docs"
-  ],
-  "dependencies": {
-    "cn": "0.5.2"
   }
 }

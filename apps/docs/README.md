@@ -1,24 +1,27 @@
 # shadcn UI SDK Docs Site
 
-Install dependencies from the repository root and start the Next.js app.
+Use Node.js 22.12 or later. From the repository root, install the registry and site dependencies, then start the Next.js app.
 
 ```sh
 npm ci
-npm run dev -w apps/docs
+npm --prefix apps/docs ci
+npm --prefix apps/docs run dev
 ```
+
+The build generates the live Button source from the registry item. Restart the development server to pick up registry source edits.
 
 Build and run the production site locally.
 
 ```sh
-npm run build -w apps/docs
-npm run start -w apps/docs
+npm --prefix apps/docs run build
+npm --prefix apps/docs run start
 ```
 
 Run the production HTTP and browser checks from the repository root.
 
 ```sh
 npx playwright install chromium
-npm run test -w apps/docs
+npm --prefix apps/docs run test
 ```
 
 Set `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` to use an existing Google Chrome installation.

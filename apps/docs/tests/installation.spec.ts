@@ -24,3 +24,39 @@ test("visitors can find the installation guide and copy the install command", as
     "npx shadcn@latest add @ui-sdk/button",
   )
 })
+
+test("a delayed clipboard failure does not replace newer copy feedback", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    let writes = 0
+    Object.defineProperty(navigator.clipboard, "writeText", {
+      value: () => {
+        writes += 1
+        if (writes > 1) return Promise.resolve()
+
+        return new Promise<void>((_, reject) => {
+          window.addEventListener(
+            "reject-first-clipboard-write",
+            () => reject(new Error("Clipboard unavailable")),
+            { once: true },
+          )
+        })
+      },
+    })
+  })
+  await page.goto("/installation")
+  const copyCommand = page
+    .getByRole("region", { name: "Install Button" })
+    .getByRole("button", { name: "Copy command" })
+
+  await copyCommand.click()
+  await copyCommand.press("Enter")
+  await expect(copyCommand).toHaveAttribute("title", "Copied")
+
+  await page.evaluate(async () => {
+    window.dispatchEvent(new Event("reject-first-clipboard-write"))
+    await new Promise(requestAnimationFrame)
+  })
+  await expect(copyCommand).toHaveAttribute("title", "Copied")
+})

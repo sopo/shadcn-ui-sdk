@@ -3,14 +3,14 @@
 import { PlusIcon } from "lucide-react"
 import { useState } from "react"
 
+import { Button } from "@/components/generated/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "../../../../../fixtures/consumer/src/design/ui/dropdown-menu"
-import { Button } from "../../../../../registry/ui/button"
+} from "@/components/generated/dropdown-menu"
 
 export function DropdownExample() {
   return (
@@ -43,12 +43,12 @@ export function UsageExample() {
   )
 }
 
-export function PendingExample() {
+export function PendingExample({ delay }: { delay: number }) {
   return (
     <div className="flex flex-col items-center gap-2">
       <Button
         className="peer"
-        onClick={() => new Promise<void>((resolve) => setTimeout(resolve, 1800))}
+        onClick={() => new Promise<void>((resolve) => setTimeout(resolve, delay))}
         pendingAnnouncement="Saving changes"
       >
         Save changes

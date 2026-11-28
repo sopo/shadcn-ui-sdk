@@ -6,8 +6,7 @@
 
 @import "@fontsource-variable/inter";
 
-@source "../../../registry/ui";
-@source "../../../fixtures/consumer/src/design/ui/dropdown-menu.tsx";
+@source "../components/generated";
 
 @custom-variant dark (&:is(.dark *));
 

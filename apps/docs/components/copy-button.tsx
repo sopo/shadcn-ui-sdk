@@ -3,6 +3,9 @@
 import { Check, Copy } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
+import { Button } from "@/components/generated/button"
+import { cn } from "@/lib/utils"
+
 export default function CopyButton({
   code,
   label,
@@ -11,19 +14,30 @@ export default function CopyButton({
   label: string
 }) {
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle")
+  const copyAttempt = useRef(0)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
-  useEffect(() => () => clearTimeout(timer.current), [])
+  useEffect(() => () => {
+    copyAttempt.current += 1
+    clearTimeout(timer.current)
+  }, [])
 
   async function copy() {
-    clearTimeout(timer.current)
+    const attempt = ++copyAttempt.current
+    let result: "copied" | "error" = "copied"
 
     try {
       await navigator.clipboard.writeText(code)
-      setStatus("copied")
-      timer.current = setTimeout(() => setStatus("idle"), 1500)
     } catch {
-      setStatus("error")
+      result = "error"
+    }
+
+    if (attempt !== copyAttempt.current) return
+
+    clearTimeout(timer.current)
+    setStatus(result)
+    if (result === "copied") {
+      timer.current = setTimeout(() => setStatus("idle"), 1500)
     }
   }
 
@@ -31,23 +45,24 @@ export default function CopyButton({
     <div className="flex shrink-0 items-center gap-2">
       <span
         role="status"
-        className={status === "error" ? "text-xs text-destructive" : "sr-only"}
+        className={cn("text-xs text-destructive", status !== "error" && "sr-only")}
       >
         {status === "copied" ? "Copied" : status === "error" ? "Copy failed" : ""}
       </span>
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon"
         aria-label={label}
         title={status === "copied" ? "Copied" : label}
-        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-        onClick={copy}
+        onClick={() => void copy()}
       >
         {status === "copied" ? (
-          <Check className="size-4" aria-hidden="true" />
+          <Check aria-hidden="true" />
         ) : (
-          <Copy className="size-4" aria-hidden="true" />
+          <Copy aria-hidden="true" />
         )}
-      </button>
+      </Button>
     </div>
   )
 }
