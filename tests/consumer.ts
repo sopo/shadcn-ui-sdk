@@ -1,0 +1,121 @@
+import { execFile, spawn } from "node:child_process"
+import { once } from "node:events"
+import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
+import { createServer } from "node:http"
+import { createRequire } from "node:module"
+import { tmpdir } from "node:os"
+import { basename, join } from "node:path"
+import { fileURLToPath, pathToFileURL } from "node:url"
+import { promisify } from "node:util"
+import { test as base } from "@playwright/test"
+
+const run = promisify(execFile)
+const repo = fileURLToPath(new URL("../", import.meta.url))
+const fixture = join(repo, "fixtures/consumer")
+const shadcn = join(repo, "node_modules/shadcn/dist/index.js")
+
+type Consumer = {
+  directory: string
+  url: string
+  registryUrl: string
+}
+
+async function serveRegistry(directory: string) {
+  const files = new Map(
+    await Promise.all(
+      ["registry.json", "button.json"].map(async (name) => [
+        "/r/" + name,
+        await readFile(join(directory, name)),
+      ] as const),
+    ),
+  )
+  const server = createServer((request, response) => {
+    const file = files.get(request.url ?? "")
+    if (!file) {
+      response.writeHead(404).end()
+      return
+    }
+    response.writeHead(200, { "Content-Type": "application/json" }).end(file)
+  })
+  server.listen(0, "127.0.0.1")
+  await once(server, "listening")
+  const address = server.address()
+  if (!address || typeof address === "string") {
+    server.close()
+    throw new Error("Expected the registry to be served over TCP")
+  }
+  return { server, url: "http://127.0.0.1:" + address.port + "/r/" }
+}
+
+export function answerOverwritePrompt(directory: string, answer: "y" | "n") {
+  return new Promise<void>((resolve, reject) => {
+    const child = spawn(
+      process.execPath,
+      [shadcn, "add", "@ui-sdk/button", "--yes"],
+      { cwd: directory, stdio: ["pipe", "pipe", "pipe"], timeout: 30_000 },
+    )
+    let output = ""
+    let answered = false
+    const collect = (chunk: Buffer) => {
+      output += chunk.toString()
+      if (!answered && /button\.tsx already exists\. Would you like to overwrite\?/i.test(output)) {
+        answered = true
+        child.stdin.end(answer + "\n")
+      }
+    }
+    child.stdout.on("data", collect)
+    child.stderr.on("data", collect)
+    child.on("error", reject)
+    child.on("close", (code) => {
+      if (code === 0 && answered) {
+        resolve()
+      } else {
+        reject(new Error("Expected the shadcn overwrite prompt (exit " + code + ")\n" + output))
+      }
+    })
+  })
+}
+
+export const test = base.extend<{}, { consumer: Consumer }>({
+  consumer: [
+    async ({}, use) => {
+      const scratch = await mkdtemp(join(tmpdir(), "ui-sdk-registry-"))
+      const registryDirectory = join(scratch, "registry")
+      const directory = join(scratch, "consumer")
+      try {
+        await run(process.execPath, [shadcn, "build", "--output", registryDirectory], { cwd: repo })
+        const { server: registry, url: registryUrl } = await serveRegistry(registryDirectory)
+        try {
+          await cp(fixture, directory, {
+            recursive: true,
+            filter: (path) => !["node_modules", "dist", "button.tsx"].includes(basename(path)),
+          })
+          const configPath = join(directory, "components.json")
+          const config = JSON.parse(await readFile(configPath, "utf8"))
+          config.registries["@ui-sdk"] = registryUrl + "{name}.json"
+          await writeFile(configPath, JSON.stringify(config, null, 2) + "\n")
+
+          await run("npm", ["ci", "--no-audit", "--no-fund"], { cwd: directory })
+          await run(process.execPath, [shadcn, "add", "@ui-sdk/button", "--yes"], { cwd: directory })
+          await run("npm", ["run", "build"], { cwd: directory })
+          const resolve = createRequire(join(directory, "package.json")).resolve
+          const { createServer: createViteServer } = await import(pathToFileURL(resolve("vite")).href)
+          const vite = await createViteServer({ root: directory, server: { host: "127.0.0.1", port: 0 } })
+          try {
+            await vite.listen()
+            await use({ directory, url: vite.resolvedUrls.local[0], registryUrl })
+          } finally {
+            await vite.close()
+          }
+        } finally {
+          await new Promise<void>((resolve, reject) =>
+            registry.close((error) => error ? reject(error) : resolve()),
+          )
+        }
+      } finally {
+        await rm(scratch, { recursive: true, force: true })
+      }
+    },
+    { scope: "worker", timeout: 120_000 },
+  ],
+})

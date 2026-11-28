@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "ui-sdk",
+  "homepage": "https://github.com/sopo/shadcn-ui-sdk",
+  "items": [
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "A styled, accessible button built on UI SDK.",
+      "dependencies": ["@ui-sdk/react@0.1.0-beta.17", "@ui-sdk/core@0.1.0-beta.17"],
+      "files": [
+        {
+          "path": "registry/ui/button.tsx",
+          "type": "registry:ui",
+          "target": "@ui/button.tsx"
+        }
+      ]
+    }
+  ]
+}
