@@ -15,5 +15,8 @@
   },
   "workspaces": [
     "apps/docs"
-  ]
+  ],
+  "dependencies": {
+    "cn": "0.5.2"
+  }
 }

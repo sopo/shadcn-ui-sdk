@@ -13,6 +13,10 @@ const sections = [
       { href: LINKS.DOCS, label: "Introduction" },
     ],
   },
+  {
+    title: "Components",
+    links: [{ href: "/button", label: "Button" }],
+  },
 ]
 
 export default function Sidenav({
