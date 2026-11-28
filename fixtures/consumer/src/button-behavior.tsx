@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Button } from "@/design/ui/button"
 
 export function ButtonBehavior() {
-  const [unavailableActivations, setUnavailableActivations] = useState(0)
+  const [unavailableRuns, setUnavailableRuns] = useState(0)
   const [saveAttempts, setSaveAttempts] = useState(0)
 
   function save() {
@@ -12,10 +12,10 @@ export function ButtonBehavior() {
 
   return (
     <>
-      <Button disabled onClick={() => setUnavailableActivations((count) => count + 1)}>
+      <Button disabled onClick={() => setUnavailableRuns((count) => count + 1)}>
         Unavailable action
       </Button>
-      <p>Unavailable action activations: {unavailableActivations}</p>
+      <p>Unavailable action runs: {unavailableRuns}</p>
       <div className="flex items-center gap-2">
         <Button className="peer" onClick={save} pendingAnnouncement="Saving changes">
           Save changes

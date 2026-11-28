@@ -5,14 +5,14 @@ test("a disabled Button suppresses click, Enter, and Space", async ({ consumer, 
   await page.goto(consumer.url)
 
   const button = page.getByRole("button", { name: "Unavailable action" })
-  const activations = page.getByText("Unavailable action activations:", { exact: false })
+  const runs = page.getByText("Unavailable action runs:", { exact: false })
 
   await expect(button).toBeDisabled()
   await button.click({ force: true })
   await button.press("Enter")
   await button.press("Space")
   await expect(button).not.toBeFocused()
-  await expect(activations).toHaveText("Unavailable action activations: 0")
+  await expect(runs).toHaveText("Unavailable action runs: 0")
 })
 
 test("a slow Button action shows progress and blocks repeat presses until it settles", async ({
