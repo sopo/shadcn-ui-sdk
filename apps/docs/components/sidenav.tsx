@@ -11,6 +11,7 @@ const sections = [
     title: "Docs",
     links: [
       { href: LINKS.DOCS, label: "Introduction" },
+      { href: "/installation", label: "Installation" },
     ],
   },
 ]
