@@ -13,6 +13,7 @@ const run = promisify(execFile)
 const repo = fileURLToPath(new URL("../", import.meta.url))
 const fixture = join(repo, "fixtures/consumer")
 const shadcn = join(repo, "node_modules/shadcn/dist/index.js")
+const addButtonArgs = [shadcn, "add", "@ui-sdk/button", "--yes"]
 
 type Consumer = {
   directory: string
@@ -51,7 +52,7 @@ export function answerOverwritePrompt(directory: string, answer: "y" | "n") {
   return new Promise<void>((resolve, reject) => {
     const child = spawn(
       process.execPath,
-      [shadcn, "add", "@ui-sdk/button", "--yes"],
+      addButtonArgs,
       { cwd: directory, stdio: ["pipe", "pipe", "pipe"], timeout: 30_000 },
     )
     let output = ""
@@ -96,7 +97,7 @@ export const test = base.extend<{}, { consumer: Consumer }>({
           await writeFile(configPath, JSON.stringify(config, null, 2) + "\n")
 
           await run("npm", ["ci", "--no-audit", "--no-fund"], { cwd: directory })
-          await run(process.execPath, [shadcn, "add", "@ui-sdk/button", "--yes"], { cwd: directory })
+          await run(process.execPath, addButtonArgs, { cwd: directory })
           await run("npm", ["run", "build"], { cwd: directory })
           const resolve = createRequire(join(directory, "package.json")).resolve
           const { createServer: createViteServer } = await import(pathToFileURL(resolve("vite")).href)

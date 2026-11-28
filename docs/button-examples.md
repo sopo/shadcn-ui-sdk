@@ -24,6 +24,32 @@ Both exports accept the same options.
 
 The Vega styles read your theme's semantic color and radius tokens. Use `data-icon="inline-start"` or `data-icon="inline-end"` on an icon or Spinner next to the label to get the documented spacing. [shadcn Button examples](https://ui.shadcn.com/docs/components/base/button)
 
+## Click handlers
+
+UI SDK types `onClick` as a React mouse event on `HTMLElement` because `render` can change the underlying element. If your handler uses a button-specific property such as `form`, narrow `event.currentTarget` to `HTMLButtonElement` first.
+
+```tsx
+"use client"
+
+import { Button } from "@/components/ui/button"
+
+export function ResetButton() {
+  return (
+    <Button
+      onClick={(event) => {
+        if (event.currentTarget instanceof HTMLButtonElement) {
+          event.currentTarget.form?.reset()
+        }
+      }}
+    >
+      Reset form
+    </Button>
+  )
+}
+```
+
+[UI SDK Button API](https://ui-sdk.dev/docs/react/components/button#api-reference)
+
 ## Styled links
 
 ```tsx
@@ -34,7 +60,7 @@ import { buttonVariants } from "@/components/ui/button"
 </a>
 ```
 
-This anchor retains link semantics. For custom compositions that use `Button`'s `render` prop, omit Base UI's `nativeButton` prop when migrating. UI SDK uses the rendered element to determine its semantics. [shadcn As Link example](https://ui.shadcn.com/docs/components/base/button#as-link) · [UI SDK Button links](https://ui-sdk.dev/docs/react/components/button#links)
+This anchor retains link semantics and works in a React Server Component. For custom compositions that use `Button`'s `render` prop, omit Base UI's `nativeButton` prop when migrating. UI SDK uses the rendered element to determine its semantics. [shadcn As Link example](https://ui.shadcn.com/docs/components/base/button#as-link) · [UI SDK Button links](https://ui-sdk.dev/docs/react/components/button#links)
 
 ## Dropdown Menu
 

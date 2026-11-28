@@ -1,6 +1,9 @@
-"use client"
+import type { ComponentProps } from "react"
+import { Button as ButtonPrimitive, type ButtonState } from "@ui-sdk/react/button"
+import { cva, type VariantProps } from "class-variance-authority"
+import { cn } from "cn"
 
-/*
+/*!
 Vega styles adapted from shadcn/ui. MIT License, Copyright (c) 2023 shadcn.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -21,12 +24,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
-
-import type { ComponentProps } from "react"
-import { Button as ButtonPrimitive } from "@ui-sdk/react/button"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
-
 const buttonStyles = cva(
   [
     "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none",
@@ -80,12 +77,10 @@ function Button({
 }: ComponentProps<typeof ButtonPrimitive> & VariantProps<typeof buttonVariants>) {
   return (
     <ButtonPrimitive
-      className={(state) =>
-        buttonVariants({
-          variant,
-          size,
-          className: typeof className === "function" ? className(state) : className,
-        })
+      className={
+        typeof className === "function"
+          ? (state: ButtonState) => buttonVariants({ variant, size, className: className(state) })
+          : buttonVariants({ variant, size, className })
       }
       {...props}
     />

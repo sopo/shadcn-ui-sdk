@@ -23,6 +23,7 @@ test("installs and explicitly replaces the namespaced Button without changing th
   const installedPath = join(consumer.directory, "src/design/ui/button.tsx")
   const installed = await readFile(installedPath, "utf8")
   expect(installed).toContain("@ui-sdk/react/button")
+  expect(installed).toContain("MIT License, Copyright (c) 2023 shadcn.")
   const { dependencies } = JSON.parse(
     await readFile(join(consumer.directory, "package.json"), "utf8"),
   )
