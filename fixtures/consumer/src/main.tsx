@@ -1,3 +1,4 @@
+import { ButtonBehavior } from "./button-behavior"
 import { useState } from "react"
 import { createRoot } from "react-dom/client"
 import { Button } from "@/design/ui/button"
@@ -9,6 +10,7 @@ function Consumer() {
 
   return (
     <main className="grid justify-items-start gap-4 p-6">
+      <ButtonBehavior />
       <Button onClick={() => setActivations((count) => count + 1)}>
         Count activation
       </Button>
