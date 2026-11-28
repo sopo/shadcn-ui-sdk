@@ -11,6 +11,9 @@ export default function HomePage() {
         <h1 className="max-w-3xl text-4xl leading-[1.08] font-semibold tracking-[-0.035em] text-pretty sm:text-5xl lg:text-6xl">
           shadcn, built on <span className="whitespace-nowrap">UI SDK</span>
         </h1>
+        <span className="mt-4 inline-flex rounded-full bg-brand-subtle px-2.5 py-1 text-xs font-medium text-brand">
+          Still in early development
+        </span>
         <p className="mt-4 max-w-2xl leading-relaxed text-pretty text-muted-foreground sm:text-lg">
           Editable React components with shadcn styling and UI SDK interaction
           behavior.
