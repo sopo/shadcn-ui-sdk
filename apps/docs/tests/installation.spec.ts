@@ -21,7 +21,7 @@ test("visitors can find the installation guide and copy the install command", as
   await copyCommand.click()
   await expect(copyCommand).toHaveAttribute("title", "Copied")
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    "npx shadcn@latest add @ui-sdk/button",
+    "pnpm dlx shadcn@latest add @ui-sdk/button",
   )
 })
 

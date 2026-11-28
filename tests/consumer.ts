@@ -91,9 +91,9 @@ export async function withInstalledButton(
     config.registries["@ui-sdk"] = registryTemplate
     await writeFile(configPath, JSON.stringify(config, null, 2) + "\n")
 
-    await run("npm", ["ci", "--no-audit", "--no-fund"], { cwd: directory })
+    await run("pnpm", ["install", "--frozen-lockfile"], { cwd: directory })
     await run(process.execPath, addButtonArgs, { cwd: directory })
-    await run("npm", ["run", "build"], { cwd: directory })
+    await run("pnpm", ["run", "build"], { cwd: directory })
     const resolve = createRequire(join(directory, "package.json")).resolve
     const { createServer: createViteServer } = await import(pathToFileURL(resolve("vite")).href)
     const vite = await createViteServer({ root: directory, server: { host: "127.0.0.1", port: 0 } })

@@ -27,8 +27,10 @@ test("installs and explicitly replaces the namespaced Button without changing th
   const { dependencies } = JSON.parse(
     await readFile(join(consumer.directory, "package.json"), "utf8"),
   )
+  const lockfile = await readFile(join(consumer.directory, "pnpm-lock.yaml"), "utf8")
   for (const dependency of ["@ui-sdk/react", "@ui-sdk/core"]) {
     expect(dependencies[dependency]).toEqual(expect.any(String))
+    expect(lockfile).toContain(`'${dependency}':`)
     const metadata = await readFile(
       join(consumer.directory, "node_modules", dependency, "package.json"),
       "utf8",

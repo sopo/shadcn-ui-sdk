@@ -4,7 +4,7 @@ Install editable React components with the shadcn CLI. The registry currently pr
 
 ## Install Button
 
-Use a React 19 and Tailwind CSS v4 project initialized with shadcn. For a new app, run `npx shadcn@latest init` first. Add the namespace under `registries` in your project's `components.json`, using the address where you serve the registry.
+Use a React 19 and Tailwind CSS v4 project initialized with shadcn. For a new app, run `pnpm dlx shadcn@latest init` first. Add the namespace under `registries` in your project's `components.json`, using the address where you serve the registry.
 
 ```json
 {
@@ -15,7 +15,7 @@ Use a React 19 and Tailwind CSS v4 project initialized with shadcn. For a new ap
 ```
 
 ```sh
-npx shadcn@latest add @ui-sdk/button
+pnpm dlx shadcn@latest add @ui-sdk/button
 ```
 
 The CLI installs `button.tsx` into the directory configured by `aliases.ui`. If a different Button is already there, accept the overwrite prompt to replace it at the same import path or decline to keep the existing file.
@@ -25,18 +25,18 @@ The CLI installs `button.tsx` into the directory configured by `aliases.ui`. If 
 
 ## Build and verify the registry
 
-The registry build supports Node.js 20.19 or later in the 20.x line and Node.js 22.12 or later. Install the root dependencies to build the registry.
+The registry build supports Node.js 20.19 or later in the 20.x line and Node.js 22.12 or later. Use the pnpm version pinned in `package.json` and install the root dependencies to build the registry.
 
 ```sh
-npm ci
-npm run build
+pnpm install --frozen-lockfile
+pnpm run build
 ```
 
 Serve `public/` as a static directory. For local installs, run `python3 -m http.server 3000 --directory public` from the repository root.
 
 ```sh
-npx playwright install chromium
-npm test
+pnpm exec playwright install chromium
+pnpm test
 ```
 
 The tests require Node.js 22.12 or later for the consumer fixture. They build and serve the registry, install Button into a temporary copy of the Vite consumer, and exercise the installed source in Chromium. Set `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` to use an existing Chrome installation.
@@ -46,18 +46,18 @@ The tests require Node.js 22.12 or later for the consumer fixture. They build an
 Use Node.js 22.12 or later for the Docs Site. From the repository root, install the registry and site dependencies, then start the site in development mode.
 
 ```sh
-npm ci
-npm --prefix apps/docs ci
-npm --prefix apps/docs run dev
+pnpm install --frozen-lockfile
+pnpm --dir apps/docs install --frozen-lockfile
+pnpm --dir apps/docs run dev
 ```
 
 Build and start the production site locally.
 
 ```sh
-npm --prefix apps/docs run build
-npm --prefix apps/docs run start
+pnpm --dir apps/docs run build
+pnpm --dir apps/docs run start
 ```
 
 For a release, deploy the Next.js app in `apps/docs` from the full repository so the build can read the registry source. Run both install commands and the production build command above. Both the development and production builds run the stock shadcn registry build and write its output to `apps/docs/public/r/`. The build uses the generated Button item as the source for live previews. Restart the development server to pick up registry source edits. The deployment serves that output at `/r/registry.json` and `/r/{name}.json`. The `/installation` guide uses the same site origin in its namespace configuration.
 
-Run `npm --prefix apps/docs run test` to build the production site and test the guide, registry URLs, and installation into the Vite consumer. This suite uses the same Chromium setup as the registry tests.
+Run `pnpm --dir apps/docs test` to build the production site and test the guide, registry URLs, and installation into the Vite consumer. This suite uses the same Chromium setup as the registry tests.

@@ -10,7 +10,7 @@ export default defineConfig({
     channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL,
   },
   webServer: {
-    command: `npm start -- --hostname 127.0.0.1 --port ${port}`,
+    command: `pnpm run start --hostname 127.0.0.1 --port ${port}`,
     url: baseURL,
   },
 })

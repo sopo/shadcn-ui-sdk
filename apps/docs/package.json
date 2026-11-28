@@ -2,18 +2,19 @@
   "name": "shadcn-ui-sdk-docs",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@10.20.0",
   "engines": {
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "npm run build:registry && next dev",
-    "build": "npm run build:registry && next build",
-    "build:registry": "npm --prefix ../.. run build -- --output apps/docs/public/r && node scripts/generate-preview-components.mjs",
+    "dev": "pnpm run build:registry && next dev",
+    "build": "pnpm run build:registry && next build",
+    "build:registry": "pnpm --dir ../.. run build --output apps/docs/public/r && node scripts/generate-preview-components.mjs",
     "start": "next start",
-    "test": "npm run build && playwright test",
-    "storybook": "npm run build:registry && storybook dev -p 6006",
-    "build-storybook": "npm run build:registry && storybook build",
-    "test:storybook": "npm run build:registry && vitest --project storybook run"
+    "test": "pnpm run build && pnpm --dir ../.. exec playwright test --config apps/docs/playwright.config.ts",
+    "storybook": "pnpm run build:registry && storybook dev -p 6006",
+    "build-storybook": "pnpm run build:registry && storybook build",
+    "test:storybook": "pnpm run build:registry && vitest --project storybook run"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

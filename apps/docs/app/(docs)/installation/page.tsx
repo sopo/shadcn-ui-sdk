@@ -28,7 +28,7 @@ export default function InstallationPage() {
           Use a project with React 19 and Tailwind CSS v4. If you haven’t set
           up shadcn yet, run this command from your project root.
         </p>
-        <Bash code="npx shadcn@latest init" />
+        <Bash code="pnpm dlx shadcn@latest init" />
       </section>
 
       <section className="flex flex-col gap-3 border-t border-border pt-7">
@@ -51,7 +51,7 @@ export default function InstallationPage() {
         <h2 id="install-button" className="text-xl font-semibold tracking-tight">
           Install Button
         </h2>
-        <Bash code="npx shadcn@latest add @ui-sdk/button" />
+        <Bash code="pnpm dlx shadcn@latest add @ui-sdk/button" />
         <p className="leading-relaxed text-muted-foreground">
           The CLI writes <code>button.tsx</code> to the directory configured by{" "}
           <code>aliases.ui</code>. If that file already exists with different
