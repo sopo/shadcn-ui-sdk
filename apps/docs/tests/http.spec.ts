@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test"
 
-test("the production server serves the introduction", async ({ request }) => {
+test("the production server serves the homepage", async ({ request }) => {
   const response = await request.get("/")
 
   expect(response.ok()).toBe(true)
-  expect(new URL(response.url()).pathname).toBe("/introduction")
+  expect(new URL(response.url()).pathname).toBe("/")
   expect(response.headers()["content-type"]).toContain("text/html")
-  expect(await response.text()).toContain("<h1")
+  expect(await response.text()).toContain("Shadcn on top of")
 })
 
 test("the production server serves the registry catalog and Button item", async ({ request }) => {

@@ -6,14 +6,17 @@ test("visitors can find the installation guide and copy the install command", as
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"])
   await page.goto("/")
+  await page.getByRole("link", { name: "Get Started" }).click()
 
-  const installation = page
-    .getByRole("navigation", { name: "Documentation" })
-    .getByRole("link", { name: "Installation" })
-  await installation.click()
-  await expect(installation).toHaveAttribute("aria-current", "page")
   await expect(page).toHaveURL(/\/installation$/)
   await expect(page.getByRole("heading", { name: "Installation", level: 1 })).toBeVisible()
+  await expect(
+    page.getByRole("navigation", { name: "Documentation" })
+      .getByRole("link", { name: "Installation" }),
+  ).toHaveAttribute("aria-current", "page")
+  await expect(
+    page.getByRole("link", { name: "official shadcn/ui installation guide" }),
+  ).toHaveAttribute("href", "https://ui.shadcn.com/docs/installation")
 
   const copyCommand = page
     .getByRole("region", { name: "Install Button" })

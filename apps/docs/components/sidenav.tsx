@@ -11,12 +11,12 @@ const sections = [
     title: "Docs",
     links: [
       { href: LINKS.DOCS, label: "Introduction" },
-      { href: "/installation", label: "Installation" },
+      { href: LINKS.INSTALLATION, label: "Installation" },
     ],
   },
   {
     title: "Components",
-    links: [{ href: "/button", label: "Button" }],
+    links: [{ href: LINKS.BUTTON, label: "Button" }],
   },
 ]
 

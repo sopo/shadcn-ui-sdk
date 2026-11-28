@@ -22,13 +22,19 @@ export default function InstallationPage() {
 
       <section className="flex flex-col gap-3 border-t border-border pt-7">
         <h2 className="text-xl font-semibold tracking-tight">
-          Set up shadcn
+          Prerequisites
         </h2>
         <p className="leading-relaxed text-muted-foreground">
-          Use a project with React 19 and Tailwind CSS v4. If you haven’t set
-          up shadcn yet, run this command from your project root.
+          Use a project with React 19 and Tailwind CSS v4. If you need to set
+          up shadcn/ui, follow the{" "}
+          <a
+            href="https://ui.shadcn.com/docs/installation"
+            className="font-medium text-brand underline underline-offset-4"
+          >
+            official shadcn/ui installation guide
+          </a>{" "}
+          for your framework.
         </p>
-        <Bash code="pnpm dlx shadcn@latest init" />
       </section>
 
       <section className="flex flex-col gap-3 border-t border-border pt-7">

@@ -1,9 +1,26 @@
 import { expect, test } from "@playwright/test"
 
-test("the Docs Site opens on the introduction and lists published pages", async ({
+test("the homepage showcases the registry and links to the component docs", async ({ page }) => {
+  await page.goto("/")
+  await expect(page).toHaveTitle("shadcn UI SDK")
+  await expect(page.getByRole("heading", {
+    level: 1,
+    name: "Shadcn on top of UI-SDK that simple",
+  })).toBeVisible()
+
+  const components = page.getByRole("region", { name: "Components" })
+  await expect(components.getByText("Items added:")).toHaveCount(0)
+  await components.getByRole("link", { name: "View Button" }).press("Enter")
+  await expect(page).toHaveURL(/\/button$/)
+  await page.getByRole("link", { name: "shadcn UI SDK" }).click()
+  await expect(page).toHaveURL("/")
+})
+
+test("the introduction lists published pages and is reachable from the mobile menu", async ({
   page,
 }) => {
   await page.goto("/")
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Docs" }).click()
   await expect(page).toHaveURL(/\/introduction$/)
   await expect(page).toHaveTitle("Introduction | shadcn UI SDK")
   await expect(page.getByRole("heading", { name: "Introduction" })).toBeVisible()
@@ -21,6 +38,7 @@ test("the Docs Site opens on the introduction and lists published pages", async 
   }
 
   await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/")
   await page.getByRole("button", { name: "Menu" }).click()
   const menu = page.getByRole("dialog", { name: "Documentation menu" })
   await menu.getByRole("link", { name: "Introduction" }).click()
