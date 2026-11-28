@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { createRoot } from "react-dom/client"
 import { Button } from "@/design/ui/button"
+import { ButtonExamples } from "./button-examples"
 import "./index.css"
 
 function Consumer() {
@@ -12,6 +13,7 @@ function Consumer() {
         Count activation
       </Button>
       <output>Activations: {activations}</output>
+      <ButtonExamples />
     </main>
   )
 }
