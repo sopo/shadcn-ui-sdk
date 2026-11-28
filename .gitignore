@@ -4,3 +4,6 @@ public/r/
 playwright-report/
 test-results/
 fixtures/consumer/src/design/ui/button.tsx
+
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
