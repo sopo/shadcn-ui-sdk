@@ -41,6 +41,18 @@ pnpm test
 
 The tests require Node.js 22.12 or later for the consumer fixture. They build and serve the registry, install Button into a temporary copy of the Vite consumer, and exercise the installed source in Chromium. Set `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` to use an existing Chrome installation.
 
+### Create a shadcn project for manual testing
+
+Run this from the repository root with Node.js 22.12 or later and internet access.
+
+```sh
+pnpm smoke:consumer
+```
+
+The command creates a Vite app with Base UI and Vega directly in the gitignored `consumer-playground/` directory and configures the public `@ui-sdk` registry. Later runs reuse the project in that directory.
+
+Run `cd consumer-playground` and then `pnpm dlx shadcn@latest add @ui-sdk/button` when you want to replace the stock Button. Accept the overwrite prompt, then run `pnpm dev` to try it in the browser.
+
 ## Build and release the Docs Site
 
 Use Node.js 22.12 or later for the Docs Site. From the repository root, install the registry and site dependencies, then start the site in development mode.

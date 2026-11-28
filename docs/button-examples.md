@@ -90,4 +90,4 @@ import {
 
 [shadcn Dropdown Menu example](https://ui.shadcn.com/docs/components/base/dropdown-menu#usage)
 
-The consumer fixture includes stock Dropdown Menu and Spinner source from shadcn/ui. The shadcn copyright and MIT license notice also appear in the [Button source](../registry/ui/button.tsx). [shadcn/ui license](https://github.com/shadcn-ui/ui/blob/main/LICENSE.md)
+The Button adapts shadcn/ui's Vega styles, and the consumer fixture includes stock shadcn/ui Dropdown Menu and Spinner source. The registry installs the MIT notice at `licenses/shadcn-ui.txt` in your project. [License notice](../registry/licenses/shadcn-ui.txt)

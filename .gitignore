@@ -5,5 +5,9 @@ playwright-report/
 test-results/
 fixtures/consumer/src/design/ui/button.tsx
 
+# Generated shadcn consumer projects
+/consumer-playground/
+/.consumer-playground-*/
+
 # Playwright CLI output (may contain credentials)
 .playwright-cli/

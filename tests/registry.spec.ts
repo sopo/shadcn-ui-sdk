@@ -17,13 +17,20 @@ test("installs and explicitly replaces the namespaced Button without changing th
   const item = await request.get(consumer.registryUrl + "button.json")
   expect(item.ok()).toBe(true)
   expect((await item.json()).files).toEqual(
-    expect.arrayContaining([expect.objectContaining({ target: "@ui/button.tsx" })]),
+    expect.arrayContaining([
+      expect.objectContaining({ target: "@ui/button.tsx" }),
+      expect.objectContaining({ target: "~/licenses/shadcn-ui.txt" }),
+    ]),
   )
 
   const installedPath = join(consumer.directory, "src/design/ui/button.tsx")
   const installed = await readFile(installedPath, "utf8")
   expect(installed).toContain("@ui-sdk/react/button")
-  expect(installed).toContain("MIT License, Copyright (c) 2023 shadcn.")
+  expect(installed).not.toContain("MIT License")
+  const license = await readFile(join(consumer.directory, "licenses/shadcn-ui.txt"), "utf8")
+  expect(license).toBe(
+    await readFile(new URL("../registry/licenses/shadcn-ui.txt", import.meta.url), "utf8"),
+  )
   const { dependencies } = JSON.parse(
     await readFile(join(consumer.directory, "package.json"), "utf8"),
   )

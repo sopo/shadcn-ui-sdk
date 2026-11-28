@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build": "shadcn build",
+    "smoke:consumer": "node scripts/smoke-consumer.mjs",
     "test": "playwright test"
   },
   "devDependencies": {
