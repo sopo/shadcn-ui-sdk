@@ -14,6 +14,10 @@ const sections = [
       { href: "/installation", label: "Installation" },
     ],
   },
+  {
+    title: "Components",
+    links: [{ href: "/button", label: "Button" }],
+  },
 ]
 
 export default function Sidenav({
