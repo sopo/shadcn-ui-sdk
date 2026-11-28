@@ -4,12 +4,12 @@ Install editable React components with the shadcn CLI. The registry currently pr
 
 ## Install Button
 
-Use a React 19 and Tailwind CSS v4 project initialized with shadcn. For a new app, run `pnpm dlx shadcn@latest init` first. Add the namespace under `registries` in your project's `components.json`, using the address where you serve the registry.
+Use a React 19 and Tailwind CSS v4 project initialized with shadcn. For a new app, run `pnpm dlx shadcn@latest init` first. Add the hosted registry under `registries` in your project's `components.json`.
 
 ```json
 {
   "registries": {
-    "@ui-sdk": "http://localhost:3000/r/{name}.json"
+    "@ui-sdk": "https://shadcn-ui-sdk.vercel.app/r/{name}.json"
   }
 }
 ```
@@ -32,7 +32,7 @@ pnpm install --frozen-lockfile
 pnpm run build
 ```
 
-Serve `public/` as a static directory. For local installs, run `python3 -m http.server 3000 --directory public` from the repository root.
+Serve `public/` as a static directory. For local installs, run `python3 -m http.server 3000 --directory public` from the repository root and use `http://localhost:3000/r/{name}.json` for `@ui-sdk` in the consumer's `components.json`.
 
 ```sh
 pnpm exec playwright install chromium
