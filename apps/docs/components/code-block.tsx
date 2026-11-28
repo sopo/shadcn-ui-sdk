@@ -4,6 +4,7 @@ import { themes, type Language } from "prism-react-renderer"
 import { useId, useState } from "react"
 import { CodeBlock } from "react-code-block"
 
+import { Button } from "@/components/generated/button"
 import { cn } from "@/lib/utils"
 
 import CopyButton from "./copy-button"
@@ -60,15 +61,15 @@ export default function Code({
               collapsed && "absolute inset-x-0 bottom-0",
             )}
           >
-            <button
+            <Button
               type="button"
+              variant="outline"
               aria-controls={codeId}
               aria-expanded={expanded}
-              className="cursor-pointer rounded-full border border-border bg-background px-4 py-1.5 text-sm font-medium hover:bg-muted"
               onClick={() => setExpanded((value) => !value)}
             >
               {expanded ? "Collapse" : "Expand"}
-            </button>
+            </Button>
           </div>
         )}
       </div>

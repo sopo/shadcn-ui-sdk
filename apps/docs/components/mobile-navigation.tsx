@@ -15,9 +15,9 @@ export default function MobileNavigation() {
         <Menu className="size-4" aria-hidden="true" />
         Menu
       </Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-30 bg-foreground/25 transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
-        <Dialog.Popup className="fixed inset-x-0 top-0 z-30 max-h-dvh overflow-y-auto rounded-b-xl border-b border-border bg-background p-5 shadow-lg transition duration-200 data-ending-style:-translate-y-2 data-ending-style:opacity-0 data-starting-style:-translate-y-2 data-starting-style:opacity-0">
+      <Dialog.Portal className="relative z-30">
+        <Dialog.Backdrop className="fixed inset-0 bg-foreground/25 transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
+        <Dialog.Popup className="fixed inset-x-0 top-0 max-h-dvh overflow-y-auto rounded-b-xl border-b border-border bg-background p-5 shadow-lg transition duration-200 data-ending-style:-translate-y-2 data-ending-style:opacity-0 data-starting-style:-translate-y-2 data-starting-style:opacity-0">
           <div className="mb-5 flex items-center justify-between px-3">
             <Dialog.Title className="font-semibold">
               Documentation menu

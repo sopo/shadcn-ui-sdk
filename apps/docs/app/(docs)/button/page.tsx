@@ -5,8 +5,8 @@ import type { ReactNode } from "react"
 import Code from "@/components/code-block"
 import DocsSection from "@/components/docs-section"
 import DocsShell from "@/components/docs-shell"
+import { Button, buttonVariants } from "@/components/generated/button"
 
-import { Button, buttonVariants } from "../../../../../registry/ui/button"
 import {
   DropdownExample,
   PendingExample,
@@ -211,7 +211,7 @@ export default function ButtonPage() {
         filename="button-pending.tsx"
         expandable
       >
-        <PendingExample />
+        <PendingExample delay={saveDelay} />
       </Example>
     </article>
   )
@@ -326,6 +326,8 @@ export function PublishButton() {
   return <Button disabled>Publish</Button>
 }`
 
+const saveDelay = 1800
+
 const pendingCode = `"use client"
 
 import { Button } from "@/components/ui/button"
@@ -335,7 +337,7 @@ export function SaveButton() {
     <div className="flex flex-col items-center gap-2">
       <Button
         className="peer"
-        onClick={() => new Promise<void>((resolve) => setTimeout(resolve, 1800))}
+        onClick={() => new Promise<void>((resolve) => setTimeout(resolve, ${saveDelay}))}
         pendingAnnouncement="Saving changes"
       >
         Save changes
