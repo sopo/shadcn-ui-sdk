@@ -21,7 +21,6 @@ export const metadata: Metadata = {
 
 type ExampleProps = {
   title: string
-  description: ReactNode
   code: string
   filename: string
   expandable?: boolean
@@ -30,7 +29,6 @@ type ExampleProps = {
 
 function Example({
   title,
-  description,
   code,
   filename,
   expandable,
@@ -38,12 +36,7 @@ function Example({
 }: ExampleProps) {
   return (
     <DocsSection>
-      <div className="flex flex-col gap-2">
-        <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
-        <p className="leading-relaxed text-muted-foreground [&_code]:text-sm [&_code]:text-foreground">
-          {description}
-        </p>
-      </div>
+      <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
       <DocsShell label={`${title} preview`}>{children}</DocsShell>
       <Code code={code} filename={filename} expandable={expandable} />
     </DocsSection>
@@ -53,66 +46,45 @@ function Example({
 export default function ButtonPage() {
   return (
     <article className="flex flex-col gap-12">
-      <div className="flex flex-col gap-4">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Button
-        </h1>
-        <p className="text-lg leading-relaxed text-muted-foreground">
-          Trigger an action with shadcn Vega styles and UI SDK behavior.
-        </p>
-      </div>
+      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+        Button
+      </h1>
+
+      <section aria-label="Button preview" className="flex flex-col gap-4">
+        <DocsShell>
+          <UsageExample />
+        </DocsShell>
+        <Code code={previewCode} filename="button-preview.tsx" />
+      </section>
 
       <section aria-labelledby="install-button" className="flex flex-col gap-3">
         <h2 id="install-button" className="text-xl font-semibold tracking-tight">
-          Install Button
+          Installation
         </h2>
-        <p className="leading-relaxed text-muted-foreground">
-          Follow the{" "}
-          <a
-            href={LINKS.INSTALLATION}
-            className="font-medium text-brand underline underline-offset-4"
-          >
-            installation guide
-          </a>{" "}
-          to configure the registry namespace before running this command.
-        </p>
         <Bash code="pnpm dlx shadcn@latest add @ui-sdk/button" />
-        <p className="leading-relaxed text-muted-foreground">
-          The CLI writes <code>button.tsx</code> to the directory configured by{" "}
-          <code>aliases.ui</code>. If that file already exists with different
-          contents, the CLI asks whether to overwrite it. Answer yes to
-          replace it at the same import path, or answer no to keep your
-          existing Button.
-        </p>
       </section>
 
-      <Example
-        title="Usage"
-        description={
-          <>
-            Import <code>Button</code> from your configured shadcn UI directory.
-            If your existing Base UI click handler reads a button-specific
-            property such as <code>form</code>, narrow{" "}
-            <code>event.currentTarget</code> to <code>HTMLButtonElement</code>{" "}
-            first. Its type is <code>HTMLElement</code> because{" "}
-            <code>render</code> can change the underlying element.
-          </>
-        }
-        code={usageCode}
-        filename="button-usage.tsx"
-        expandable
-      >
-        <UsageExample />
-      </Example>
+      <section aria-labelledby="usage" className="flex flex-col gap-3">
+        <h2 id="usage" className="text-xl font-semibold tracking-tight">
+          Usage
+        </h2>
+        <Code code={usageCode} filename="button-usage.tsx" />
+      </section>
 
+      <ButtonExamples />
+      <ButtonApiReference />
+    </article>
+  )
+}
+
+function ButtonExamples() {
+  return (
+    <section aria-labelledby="examples" className="flex flex-col gap-8">
+      <h2 id="examples" className="text-xl font-semibold tracking-tight">
+        Examples
+      </h2>
       <Example
         title="Variants"
-        description={
-          <>
-            Set <code>variant</code> to change the appearance. The Vega styles
-            read color and radius tokens from your theme.
-          </>
-        }
         code={variantsCode}
         filename="button-variants.tsx"
       >
@@ -128,14 +100,6 @@ export default function ButtonPage() {
 
       <Example
         title="Sizes"
-        description={
-          <>
-            Set <code>size</code> for text and icon-only buttons. Give icon-only
-            buttons an accessible name. For icons next to a label, use{" "}
-            <code>data-icon="inline-start"</code> or{" "}
-            <code>data-icon="inline-end"</code> to adjust spacing.
-          </>
-        }
         code={sizesCode}
         filename="button-sizes.tsx"
         expandable
@@ -166,15 +130,6 @@ export default function ButtonPage() {
 
       <Example
         title="Styled link"
-        description={
-          <>
-            Apply <code>buttonVariants</code> to an anchor to keep link
-            semantics in a React Server Component. If you migrate a link that
-            uses <code>Button</code> with <code>render</code>, omit Base UI’s{" "}
-            <code>nativeButton</code> prop. UI SDK determines the semantics
-            from the rendered element.
-          </>
-        }
         code={linkCode}
         filename="button-link.tsx"
       >
@@ -188,13 +143,6 @@ export default function ButtonPage() {
 
       <Example
         title="Dropdown trigger"
-        description={
-          <>
-            Keep the stock shadcn Base UI Dropdown Menu. Pass the installed{" "}
-            <code>Button</code> to <code>DropdownMenuTrigger</code>’s{" "}
-            <code>render</code> prop.
-          </>
-        }
         code={dropdownCode}
         filename="button-dropdown.tsx"
         expandable
@@ -204,12 +152,6 @@ export default function ButtonPage() {
 
       <Example
         title="Disabled"
-        description={
-          <>
-            Set <code>disabled</code> to make an action unavailable and remove
-            the button from the tab order.
-          </>
-        }
         code={disabledCode}
         filename="button-disabled.tsx"
       >
@@ -218,35 +160,84 @@ export default function ButtonPage() {
 
       <Example
         title="Pending"
-        description={
-          <>
-            Review your <code>onClick</code> handlers when replacing a stock
-            shadcn Button. Return or await the promise you want Button to track.
-            While it runs, Button keeps focus, ignores repeat presses, and
-            exposes <code>aria-busy</code> and <code>aria-disabled</code>.
-            Button becomes available again when the promise resolves or
-            rejects.
-            <span className="mt-2 block">
-              This preview simulates a save and uses <code>data-pending</code>{" "}
-              to show a status while keeping the button label stable. After
-              about a second, UI SDK announces “Loading” by default. Set{" "}
-              <code>pendingAnnouncement</code> to customize the message or pass
-              an empty string to silence it. For work started by a form’s{" "}
-              <code>onSubmit</code>, manage pending state in the form.
-            </span>
-          </>
-        }
         code={pendingCode}
         filename="button-pending.tsx"
         expandable
       >
         <PendingExample delay={saveDelay} />
       </Example>
-    </article>
+    </section>
   )
 }
 
-const usageCode = `import { PlusIcon } from "lucide-react"
+function ButtonApiReference() {
+  return (
+    <section aria-labelledby="api-reference" className="flex flex-col gap-3">
+      <h2 id="api-reference" className="text-xl font-semibold tracking-tight">
+        API Reference
+      </h2>
+      <div
+        role="region"
+        aria-label="Button props table"
+        tabIndex={0}
+        className="overflow-x-auto rounded-xl border border-border"
+      >
+        <table className="w-full min-w-lg text-left text-sm">
+          <caption className="sr-only">Button props</caption>
+          <thead className="bg-muted/40">
+            <tr>
+              <th scope="col" className="p-3 font-semibold">
+                Prop
+              </th>
+              <th scope="col" className="p-3 font-semibold">
+                Type
+              </th>
+              <th scope="col" className="p-3 font-semibold">
+                Default
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {buttonProps.map(({ name, type, defaultValue }) => (
+              <tr key={name} className="border-t border-border align-top">
+                <th scope="row" className="p-3 font-normal">
+                  <code>{name}</code>
+                </th>
+                <td className="wrap-anywhere p-3">
+                  <code>{type}</code>
+                </td>
+                <td className="p-3">
+                  <code>{defaultValue}</code>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <a
+        href="https://ui-sdk.dev/docs/react/components/button#api-reference"
+        className="self-start font-medium text-brand underline underline-offset-4"
+      >
+        UI SDK Button API Reference
+      </a>
+    </section>
+  )
+}
+
+const buttonProps = [
+  {
+    name: "variant",
+    type: '"default" | "outline" | "secondary" | "ghost" | "destructive" | "link" | null',
+    defaultValue: '"default"',
+  },
+  {
+    name: "size",
+    type: '"default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg" | null',
+    defaultValue: '"default"',
+  },
+]
+
+const previewCode = `import { PlusIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 
@@ -257,6 +248,12 @@ export function AddItemButton() {
       Add item
     </Button>
   )
+}`
+
+const usageCode = `import { Button } from "@/components/ui/button"
+
+export function SaveButton() {
+  return <Button>Save</Button>
 }`
 
 const variantsCode = `import { Button } from "@/components/ui/button"

@@ -17,6 +17,7 @@ This repo uses a single-context layout. Read [Domain Docs](docs/agents/domain.md
 - Preserve [documented-example compatibility](GLOSSARY.md#language). Use the Base UI variant of shadcn/ui as the public API reference and UI SDK primitives and behaviors for interaction and accessibility. Preserve installation through the consumer's `aliases.ui`. See the [component API ADR](docs/adr/0002-use-ui-sdk-primitives-behind-the-registry-component-api.md) and [installation target ADR](docs/adr/0003-use-the-consumers-configured-ui-directory.md).
 - Start with applicable reference examples for usage, variants, states, and composition. Use stock shadcn companion components when an example needs one. If a reference example needs a change beyond its import, flag the difference before narrowing support and document approved differences and migration steps in the component's usage docs.
 - Treat an unqualified request to add a Registry Component as a request to ship it. Add the registry entry, consumer install coverage, a Docs Site page with usage examples, and Storybook stories for meaningful states and interactions. Follow the requested scope for work on a specific part of a component.
+- Follow the [component page guide](docs/agents/component-pages.md) when creating or updating a Registry Component page on the Docs Site.
 
 ## Verification
 
@@ -25,8 +26,8 @@ Run the checks for every surface the change affects, including generated preview
 | Affected surface | Check |
 | --- | --- |
 | Registry source, manifest, or consumer install | `pnpm test` |
-| Docs Site or its served registry | `pnpm --dir apps/docs test` |
-| Storybook stories, their components, or shared examples | `pnpm --dir apps/docs test:storybook` |
+| Docs Site or its served registry | `pnpm test:docs` |
+| Storybook stories, their components, or shared examples | `pnpm test:storybook` |
 
 Use the [root README](README.md#build-and-verify-the-registry) and [Docs Site README](apps/docs/README.md#storybook) for setup. Report which checks ran and what prevented any applicable check from running.
 

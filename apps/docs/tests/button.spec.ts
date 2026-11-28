@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test"
 
-test("visitors can open the Button docs and copy its install command", async ({ context, page }) => {
+test("visitors can preview, install, and look up the Button API", async ({
+  context,
+  page,
+}) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"])
   await page.goto("/installation")
 
@@ -12,8 +15,26 @@ test("visitors can open the Button docs and copy its install command", async ({ 
   await expect(page.getByRole("heading", { name: "Button", level: 1 })).toBeVisible()
   await expect(buttonLink).toHaveAttribute("aria-current", "page")
 
-  const copyCommand = page
-    .getByRole("region", { name: "Install Button" })
+  const article = page.getByRole("article")
+  const preview = article.locator(":scope > section").first()
+  await expect(preview).toHaveAccessibleName("Button preview")
+  await expect(preview.getByRole("button", { name: "Add item" })).toBeVisible()
+  const copyPreview = preview.getByRole("button", { name: "Copy code" })
+  await copyPreview.click()
+  await expect(copyPreview).toHaveAttribute("title", "Copied")
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+    'import { Button } from "@/components/ui/button"',
+  )
+
+  await expect(article.getByRole("heading", { level: 2 })).toHaveText([
+    "Installation",
+    "Usage",
+    "Examples",
+    "API Reference",
+  ])
+
+  const copyCommand = article
+    .getByRole("region", { name: "Installation" })
     .getByRole("button", { name: "Copy command" })
   await copyCommand.click()
   await expect(copyCommand).toHaveAttribute("title", "Copied")
@@ -21,9 +42,28 @@ test("visitors can open the Button docs and copy its install command", async ({ 
     "pnpm dlx shadcn@latest add @ui-sdk/button",
   )
 
-  const usage = page.getByRole("group", { name: "Usage preview" })
-  await expect(usage.getByRole("button", { name: "Add item" })).toBeVisible()
-  await expect(usage.getByRole("status")).toHaveCount(0)
+  const usage = article.getByRole("region", { name: "Usage" })
+  const copyUsage = usage.getByRole("button", { name: "Copy code" })
+  await copyUsage.click()
+  await expect(copyUsage).toHaveAttribute("title", "Copied")
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+    "<Button>Save</Button>",
+  )
+
+  const api = article.getByRole("region", { name: "API Reference" })
+  const props = api.getByRole("table", { name: "Button props" })
+  await expect(props.getByRole("columnheader")).toHaveText([
+    "Prop",
+    "Type",
+    "Default",
+  ])
+  await expect(props.getByRole("rowheader")).toHaveText(["variant", "size"])
+  await expect(
+    api.getByRole("link", { name: "UI SDK Button API Reference" }),
+  ).toHaveAttribute(
+    "href",
+    "https://ui-sdk.dev/docs/react/components/button#api-reference",
+  )
 })
 
 test("the save preview becomes pending and can run again after saving", async ({

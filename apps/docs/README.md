@@ -3,9 +3,8 @@
 Use Node.js 22.12 or later and the pnpm version pinned in `package.json`. From the repository root, install the registry and site dependencies, then start the Next.js app.
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm --dir apps/docs install --frozen-lockfile
-pnpm --dir apps/docs run dev
+pnpm setup:deps
+pnpm dev
 ```
 
 The build generates the live Button source from the registry item. Restart the development server to pick up registry source edits.
@@ -13,15 +12,15 @@ The build generates the live Button source from the registry item. Restart the d
 Build and run the production site locally.
 
 ```sh
-pnpm --dir apps/docs run build
-pnpm --dir apps/docs run start
+pnpm build:docs
+pnpm start
 ```
 
 Run the production HTTP and browser checks from the repository root. The Docs Site suite uses the root Playwright runner because it shares the consumer test harness with the registry suite.
 
 ```sh
-pnpm exec playwright install chromium
-pnpm --dir apps/docs test
+pnpm setup:browsers
+pnpm test:docs
 ```
 
 Set `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` to use an existing Google Chrome installation.
@@ -31,10 +30,10 @@ Set `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` to use an existing Google Chrome instal
 After installing the registry and site dependencies, run these commands from the repository root.
 
 ```sh
-pnpm --dir apps/docs run storybook
-pnpm --dir apps/docs run build-storybook
-pnpm --dir apps/docs exec playwright install chromium
-pnpm --dir apps/docs test:storybook
+pnpm storybook
+pnpm build:storybook
+pnpm setup:browsers
+pnpm test:storybook
 ```
 
 The development server uses port 6006. The static build goes to `apps/docs/storybook-static/`.
