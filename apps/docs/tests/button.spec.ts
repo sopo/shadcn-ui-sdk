@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test"
 
-test("visitors can open the Button docs from the sidebar", async ({ page }) => {
-  await page.goto("/introduction")
+test("visitors can open the Button docs and copy its install command", async ({ context, page }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await page.goto("/installation")
 
   const navigation = page.getByRole("navigation", { name: "Documentation" })
   const buttonLink = navigation.getByRole("link", { name: "Button", exact: true })
@@ -10,6 +11,19 @@ test("visitors can open the Button docs from the sidebar", async ({ page }) => {
   await expect(page).toHaveURL(/\/button$/)
   await expect(page.getByRole("heading", { name: "Button", level: 1 })).toBeVisible()
   await expect(buttonLink).toHaveAttribute("aria-current", "page")
+
+  const copyCommand = page
+    .getByRole("region", { name: "Install Button" })
+    .getByRole("button", { name: "Copy command" })
+  await copyCommand.click()
+  await expect(copyCommand).toHaveAttribute("title", "Copied")
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    "pnpm dlx shadcn@latest add @ui-sdk/button",
+  )
+
+  const usage = page.getByRole("group", { name: "Usage preview" })
+  await expect(usage.getByRole("button", { name: "Add item" })).toBeVisible()
+  await expect(usage.getByRole("status")).toHaveCount(0)
 })
 
 test("the save preview becomes pending and can run again after saving", async ({

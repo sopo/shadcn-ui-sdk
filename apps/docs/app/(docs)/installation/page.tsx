@@ -16,7 +16,7 @@ export default function InstallationPage() {
           Installation
         </h1>
         <p className="text-lg leading-relaxed text-muted-foreground">
-          Add UI SDK Button to your project with the shadcn CLI.
+          Add components from the shadcn UI SDK registry with the shadcn CLI.
         </p>
       </div>
 
@@ -51,20 +51,17 @@ export default function InstallationPage() {
       </section>
 
       <section
-        aria-labelledby="install-button"
+        aria-labelledby="install-component"
         className="flex flex-col gap-3 border-t border-border pt-7"
       >
-        <h2 id="install-button" className="text-xl font-semibold tracking-tight">
-          Install Button
+        <h2 id="install-component" className="text-xl font-semibold tracking-tight">
+          Install a component
         </h2>
-        <Bash code="pnpm dlx shadcn@latest add @ui-sdk/button" />
         <p className="leading-relaxed text-muted-foreground">
-          The CLI writes <code>button.tsx</code> to the directory configured by{" "}
-          <code>aliases.ui</code>. If that file already exists with different
-          contents, the CLI asks whether to overwrite it. Answer yes to
-          replace it at the same import path, or answer no to keep your
-          existing Button.
+          Replace <code>component-name</code> with the name of the component
+          you want to install.
         </p>
+        <Bash code="pnpm dlx shadcn@latest add @ui-sdk/component-name" />
       </section>
     </article>
   )

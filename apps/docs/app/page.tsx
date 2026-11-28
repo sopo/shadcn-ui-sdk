@@ -9,8 +9,7 @@ export default function HomePage() {
     <main className="mx-auto w-full max-w-4xl px-5">
       <header className="border-b border-border pt-12 pb-10 sm:pt-20 sm:pb-14">
         <h1 className="max-w-3xl text-4xl leading-[1.08] font-semibold tracking-[-0.035em] text-pretty sm:text-5xl lg:text-6xl">
-          Shadcn on top of <span className="whitespace-nowrap">UI-SDK</span>{" "}
-          <span className="whitespace-nowrap text-muted-foreground">that simple</span>
+          shadcn, built on <span className="whitespace-nowrap">UI SDK</span>
         </h1>
         <p className="mt-4 max-w-2xl leading-relaxed text-pretty text-muted-foreground sm:text-lg">
           Editable React components with shadcn styling and UI SDK interaction

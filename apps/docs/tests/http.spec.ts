@@ -6,7 +6,14 @@ test("the production server serves the homepage", async ({ request }) => {
   expect(response.ok()).toBe(true)
   expect(new URL(response.url()).pathname).toBe("/")
   expect(response.headers()["content-type"]).toContain("text/html")
-  expect(await response.text()).toContain("Shadcn on top of")
+  expect(await response.text()).toContain("Get Started")
+})
+
+test("the old introduction URL redirects to Installation", async ({ request }) => {
+  const response = await request.get("/introduction", { maxRedirects: 0 })
+
+  expect(response.status()).toBe(308)
+  expect(response.headers().location).toBe("/installation")
 })
 
 test("the production server serves the registry catalog and Button item", async ({ request }) => {

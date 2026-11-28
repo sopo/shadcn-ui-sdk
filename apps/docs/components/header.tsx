@@ -1,4 +1,4 @@
-import { ArrowUpRight, Layers3 } from "lucide-react"
+import { ChevronRight, Layers3 } from "lucide-react"
 import Link from "next/link"
 
 import { LINKS } from "@/lib/links"
@@ -22,17 +22,14 @@ export default function Header() {
           className="hidden items-center gap-5 text-sm sm:flex"
         >
           <Link
-            href={LINKS.DOCS}
+            href={LINKS.INSTALLATION}
             className="text-muted-foreground hover:text-foreground"
           >
             Docs
           </Link>
-          <a
-            href={LINKS.GITHUB}
-            className="flex items-center gap-1 text-muted-foreground hover:text-foreground"
-          >
+          <a href={LINKS.GITHUB} className="docs-nav-link">
             GitHub
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
           </a>
         </nav>
       </div>

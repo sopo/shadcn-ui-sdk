@@ -3,22 +3,8 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
-import { LINKS } from "@/lib/links"
+import { DOCS_SECTIONS } from "@/lib/links"
 import { cn } from "@/lib/utils"
-
-const sections = [
-  {
-    title: "Docs",
-    links: [
-      { href: LINKS.DOCS, label: "Introduction" },
-      { href: LINKS.INSTALLATION, label: "Installation" },
-    ],
-  },
-  {
-    title: "Components",
-    links: [{ href: LINKS.BUTTON, label: "Button" }],
-  },
-]
 
 export default function Sidenav({
   onNavigate,
@@ -29,7 +15,7 @@ export default function Sidenav({
 
   return (
     <nav aria-label="Documentation" className="flex flex-col gap-8">
-      {sections.map((section) => (
+      {DOCS_SECTIONS.map((section) => (
         <div key={section.title} className="flex flex-col gap-2">
           <h2 className="px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             {section.title}

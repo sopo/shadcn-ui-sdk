@@ -155,3 +155,7 @@
     @apply outline-2 outline-offset-2 outline-brand;
   }
 }
+
+@utility docs-nav-link {
+  @apply inline-flex min-h-6 items-center rounded-xs text-[#0068d3] hover:underline dark:text-brand;
+}

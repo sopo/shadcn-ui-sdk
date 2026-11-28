@@ -46,10 +46,6 @@ export const Disabled: Story = {
 
 export const Usage: Story = {
   render: () => <UsageExample />,
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Add item" }))
-    await expect(canvas.getByRole("status")).toHaveTextContent("Items added: 1")
-  },
 }
 
 export const Pending: Story = {

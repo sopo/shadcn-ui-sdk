@@ -17,6 +17,13 @@ export default function Footer() {
         <a href="/LICENSE" className="hover:text-foreground">
           Docs license
         </a>
+        <a
+          href="https://x.com/sopocodes"
+          className="flex items-center gap-1 hover:text-foreground sm:ml-auto"
+        >
+          Created by @sopocodes
+          <ArrowUpRight className="size-3.5" aria-hidden="true" />
+        </a>
       </div>
     </footer>
   )

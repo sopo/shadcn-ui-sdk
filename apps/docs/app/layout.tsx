@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     template: "%s | shadcn UI SDK",
   },
   description:
-    "Editable React components with shadcn styling and UI SDK interaction behavior.",
+    "In active development...",
 }
 
 export default function RootLayout({

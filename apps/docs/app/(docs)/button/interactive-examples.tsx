@@ -1,7 +1,6 @@
 "use client"
 
 import { PlusIcon } from "lucide-react"
-import { useState } from "react"
 
 import { Button } from "@/components/generated/button"
 import {
@@ -28,18 +27,11 @@ export function DropdownExample() {
 }
 
 export function UsageExample() {
-  const [count, setCount] = useState(0)
-
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button onClick={() => setCount((value) => value + 1)}>
-        <PlusIcon data-icon="inline-start" aria-hidden="true" />
-        Add item
-      </Button>
-      <output className="text-sm text-muted-foreground">
-        Items added: {count}
-      </output>
-    </div>
+    <Button>
+      <PlusIcon data-icon="inline-start" aria-hidden="true" />
+      Add item
+    </Button>
   )
 }
 

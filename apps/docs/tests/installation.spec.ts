@@ -19,12 +19,12 @@ test("visitors can find the installation guide and copy the install command", as
   ).toHaveAttribute("href", "https://ui.shadcn.com/docs/installation")
 
   const copyCommand = page
-    .getByRole("region", { name: "Install Button" })
+    .getByRole("region", { name: "Install a component" })
     .getByRole("button", { name: "Copy command" })
   await copyCommand.click()
   await expect(copyCommand).toHaveAttribute("title", "Copied")
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    "pnpm dlx shadcn@latest add @ui-sdk/button",
+    "pnpm dlx shadcn@latest add @ui-sdk/component-name",
   )
 })
 
@@ -50,7 +50,7 @@ test("a delayed clipboard failure does not replace newer copy feedback", async (
   })
   await page.goto("/installation")
   const copyCommand = page
-    .getByRole("region", { name: "Install Button" })
+    .getByRole("region", { name: "Install a component" })
     .getByRole("button", { name: "Copy command" })
 
   await copyCommand.click()

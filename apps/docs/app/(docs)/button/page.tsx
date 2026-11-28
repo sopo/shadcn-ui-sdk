@@ -2,10 +2,12 @@ import { ArrowUpIcon } from "lucide-react"
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
 
+import Bash from "@/components/bash"
 import Code from "@/components/code-block"
 import DocsSection from "@/components/docs-section"
 import DocsShell from "@/components/docs-shell"
 import { Button, buttonVariants } from "@/components/generated/button"
+import { LINKS } from "@/lib/links"
 
 import {
   DropdownExample,
@@ -59,6 +61,30 @@ export default function ButtonPage() {
           Trigger an action with shadcn Vega styles and UI SDK behavior.
         </p>
       </div>
+
+      <section aria-labelledby="install-button" className="flex flex-col gap-3">
+        <h2 id="install-button" className="text-xl font-semibold tracking-tight">
+          Install Button
+        </h2>
+        <p className="leading-relaxed text-muted-foreground">
+          Follow the{" "}
+          <a
+            href={LINKS.INSTALLATION}
+            className="font-medium text-brand underline underline-offset-4"
+          >
+            installation guide
+          </a>{" "}
+          to configure the registry namespace before running this command.
+        </p>
+        <Bash code="pnpm dlx shadcn@latest add @ui-sdk/button" />
+        <p className="leading-relaxed text-muted-foreground">
+          The CLI writes <code>button.tsx</code> to the directory configured by{" "}
+          <code>aliases.ui</code>. If that file already exists with different
+          contents, the CLI asks whether to overwrite it. Answer yes to
+          replace it at the same import path, or answer no to keep your
+          existing Button.
+        </p>
+      </section>
 
       <Example
         title="Usage"
@@ -152,8 +178,11 @@ export default function ButtonPage() {
         code={linkCode}
         filename="button-link.tsx"
       >
-        <a href="/introduction" className={buttonVariants({ variant: "outline" })}>
-          Read the introduction
+        <a
+          href={LINKS.INSTALLATION}
+          className={buttonVariants({ variant: "outline" })}
+        >
+          Read the installation guide
         </a>
       </Example>
 
@@ -217,24 +246,16 @@ export default function ButtonPage() {
   )
 }
 
-const usageCode = `"use client"
-
-import { PlusIcon } from "lucide-react"
-import { useState } from "react"
+const usageCode = `import { PlusIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 
 export function AddItemButton() {
-  const [count, setCount] = useState(0)
-
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button onClick={() => setCount((value) => value + 1)}>
-        <PlusIcon data-icon="inline-start" aria-hidden="true" />
-        Add item
-      </Button>
-      <output>Items added: {count}</output>
-    </div>
+    <Button>
+      <PlusIcon data-icon="inline-start" aria-hidden="true" />
+      Add item
+    </Button>
   )
 }`
 
@@ -286,10 +307,10 @@ export function ButtonSizes() {
 
 const linkCode = `import { buttonVariants } from "@/components/ui/button"
 
-export function IntroductionLink() {
+export function InstallationLink() {
   return (
-    <a href="/introduction" className={buttonVariants({ variant: "outline" })}>
-      Read the introduction
+    <a href="/installation" className={buttonVariants({ variant: "outline" })}>
+      Read the installation guide
     </a>
   )
 }`

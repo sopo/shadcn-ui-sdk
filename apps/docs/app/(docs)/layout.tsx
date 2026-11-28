@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 
+import DocsPagination from "@/components/docs-pagination"
 import Sidenav from "@/components/sidenav"
 
 export default function DocsLayout({
@@ -13,7 +14,10 @@ export default function DocsLayout({
         </div>
       </aside>
 
-      <main className="min-w-0 sm:col-span-3">{children}</main>
+      <main className="min-w-0 sm:col-span-3">
+        {children}
+        <DocsPagination />
+      </main>
     </div>
   )
 }
