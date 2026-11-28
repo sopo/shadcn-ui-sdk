@@ -4,17 +4,17 @@ Include descriptions and explanatory prose only when explicitly requested.
 
 Use the [shadcn Base UI Button page](https://ui.shadcn.com/docs/components/base/button) as a layout reference. Put the component name first, then follow this order.
 
-## 1. Live preview
-
-Show a representative use of the Registry Component before Installation. Render the generated registry component and let readers view and copy the example code.
-
-## 2. Installation
+## 1. Installation
 
 Show only the copyable registry install command. For Button, use `pnpm dlx shadcn@latest add @ui-sdk/button`.
 
-## 3. Usage
+## 2. Usage
 
 Show only a minimal import and working JSX snippet. Import from the consumer’s configured shadcn UI directory. Use `@/components/ui` as the example alias when appropriate.
+
+## 3. Live preview
+
+Show a representative use of the Registry Component. Render the generated registry component and let readers view and copy the example code.
 
 ## 4. Examples
 

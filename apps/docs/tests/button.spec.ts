@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-test("visitors can preview, install, and look up the Button API", async ({
+test("visitors can install, preview, and look up the Button API", async ({
   context,
   page,
 }) => {
@@ -16,16 +16,7 @@ test("visitors can preview, install, and look up the Button API", async ({
   await expect(buttonLink).toHaveAttribute("aria-current", "page")
 
   const article = page.getByRole("article")
-  const preview = article.locator(":scope > section").first()
-  await expect(preview).toHaveAccessibleName("Button preview")
-  await expect(preview.getByRole("button", { name: "Add item" })).toBeVisible()
-  const copyPreview = preview.getByRole("button", { name: "Copy code" })
-  await copyPreview.click()
-  await expect(copyPreview).toHaveAttribute("title", "Copied")
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
-    'import { Button } from "@/components/ui/button"',
-  )
-
+  const sections = article.locator(":scope > section")
   await expect(article.getByRole("heading", { level: 2 })).toHaveText([
     "Installation",
     "Usage",
@@ -33,21 +24,32 @@ test("visitors can preview, install, and look up the Button API", async ({
     "API Reference",
   ])
 
-  const copyCommand = article
-    .getByRole("region", { name: "Installation" })
-    .getByRole("button", { name: "Copy command" })
+  const installation = sections.nth(0)
+  await expect(installation).toHaveAccessibleName("Installation")
+  const copyCommand = installation.getByRole("button", { name: "Copy command" })
   await copyCommand.click()
   await expect(copyCommand).toHaveAttribute("title", "Copied")
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     "pnpm dlx shadcn@latest add @ui-sdk/button",
   )
 
-  const usage = article.getByRole("region", { name: "Usage" })
+  const usage = sections.nth(1)
+  await expect(usage).toHaveAccessibleName("Usage")
   const copyUsage = usage.getByRole("button", { name: "Copy code" })
   await copyUsage.click()
   await expect(copyUsage).toHaveAttribute("title", "Copied")
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
     "<Button>Save</Button>",
+  )
+
+  const preview = sections.nth(2)
+  await expect(preview).toHaveAccessibleName("Button preview")
+  await expect(preview.getByRole("button", { name: "Add item" })).toBeVisible()
+  const copyPreview = preview.getByRole("button", { name: "Copy code" })
+  await copyPreview.click()
+  await expect(copyPreview).toHaveAttribute("title", "Copied")
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+    'import { Button } from "@/components/ui/button"',
   )
 
   const api = article.getByRole("region", { name: "API Reference" })

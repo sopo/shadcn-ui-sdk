@@ -50,13 +50,6 @@ export default function ButtonPage() {
         Button
       </h1>
 
-      <section aria-label="Button preview" className="flex flex-col gap-4">
-        <DocsShell>
-          <UsageExample />
-        </DocsShell>
-        <Code code={previewCode} filename="button-preview.tsx" />
-      </section>
-
       <section aria-labelledby="install-button" className="flex flex-col gap-3">
         <h2 id="install-button" className="text-xl font-semibold tracking-tight">
           Installation
@@ -69,6 +62,13 @@ export default function ButtonPage() {
           Usage
         </h2>
         <Code code={usageCode} filename="button-usage.tsx" />
+      </section>
+
+      <section aria-label="Button preview" className="flex flex-col gap-4">
+        <DocsShell>
+          <UsageExample />
+        </DocsShell>
+        <Code code={previewCode} filename="button-preview.tsx" />
       </section>
 
       <ButtonExamples />
