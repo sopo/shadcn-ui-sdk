@@ -18,7 +18,6 @@ const addButtonArgs = [shadcn, "add", "@ui-sdk/button", "--yes"]
 type Consumer = {
   directory: string
   url: string
-  registryUrl: string
 }
 
 async function serveRegistry(directory: string) {
@@ -77,44 +76,56 @@ export function answerOverwritePrompt(directory: string, answer: "y" | "n") {
   })
 }
 
-export const test = base.extend<{}, { consumer: Consumer }>({
+export async function withInstalledButton(
+  registryTemplate: string,
+  use: (consumer: Consumer) => Promise<void>,
+) {
+  const directory = await mkdtemp(join(tmpdir(), "ui-sdk-consumer-"))
+  try {
+    await cp(fixture, directory, {
+      recursive: true,
+      filter: (path) => !["node_modules", "dist", "button.tsx"].includes(basename(path)),
+    })
+    const configPath = join(directory, "components.json")
+    const config = JSON.parse(await readFile(configPath, "utf8"))
+    config.registries["@ui-sdk"] = registryTemplate
+    await writeFile(configPath, JSON.stringify(config, null, 2) + "\n")
+
+    await run("npm", ["ci", "--no-audit", "--no-fund"], { cwd: directory })
+    await run(process.execPath, addButtonArgs, { cwd: directory })
+    await run("npm", ["run", "build"], { cwd: directory })
+    const resolve = createRequire(join(directory, "package.json")).resolve
+    const { createServer: createViteServer } = await import(pathToFileURL(resolve("vite")).href)
+    const vite = await createViteServer({ root: directory, server: { host: "127.0.0.1", port: 0 } })
+    try {
+      await vite.listen()
+      await use({ directory, url: vite.resolvedUrls.local[0] })
+    } finally {
+      await vite.close()
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+}
+
+export const test = base.extend<{}, { consumer: Consumer & { registryUrl: string } }>({
   consumer: [
     async ({}, use) => {
-      const scratch = await mkdtemp(join(tmpdir(), "ui-sdk-registry-"))
-      const registryDirectory = join(scratch, "registry")
-      const directory = join(scratch, "consumer")
+      const registryDirectory = await mkdtemp(join(tmpdir(), "ui-sdk-registry-"))
       try {
         await run(process.execPath, [shadcn, "build", "--output", registryDirectory], { cwd: repo })
         const { server: registry, url: registryUrl } = await serveRegistry(registryDirectory)
         try {
-          await cp(fixture, directory, {
-            recursive: true,
-            filter: (path) => !["node_modules", "dist", "button.tsx"].includes(basename(path)),
-          })
-          const configPath = join(directory, "components.json")
-          const config = JSON.parse(await readFile(configPath, "utf8"))
-          config.registries["@ui-sdk"] = registryUrl + "{name}.json"
-          await writeFile(configPath, JSON.stringify(config, null, 2) + "\n")
-
-          await run("npm", ["ci", "--no-audit", "--no-fund"], { cwd: directory })
-          await run(process.execPath, addButtonArgs, { cwd: directory })
-          await run("npm", ["run", "build"], { cwd: directory })
-          const resolve = createRequire(join(directory, "package.json")).resolve
-          const { createServer: createViteServer } = await import(pathToFileURL(resolve("vite")).href)
-          const vite = await createViteServer({ root: directory, server: { host: "127.0.0.1", port: 0 } })
-          try {
-            await vite.listen()
-            await use({ directory, url: vite.resolvedUrls.local[0], registryUrl })
-          } finally {
-            await vite.close()
-          }
+          await withInstalledButton(registryUrl + "{name}.json", (consumer) =>
+            use({ ...consumer, registryUrl }),
+          )
         } finally {
           await new Promise<void>((resolve, reject) =>
             registry.close((error) => error ? reject(error) : resolve()),
           )
         }
       } finally {
-        await rm(scratch, { recursive: true, force: true })
+        await rm(registryDirectory, { recursive: true, force: true })
       }
     },
     { scope: "worker", timeout: 120_000 },

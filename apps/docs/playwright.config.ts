@@ -1,6 +1,7 @@
 import { defineConfig } from "@playwright/test"
 
-const baseURL = "http://127.0.0.1:3100"
+const port = Number(process.env.PLAYWRIGHT_DOCS_PORT ?? 3100)
+const baseURL = `http://127.0.0.1:${port}`
 
 export default defineConfig({
   testDir: "./tests",
@@ -9,7 +10,7 @@ export default defineConfig({
     channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL,
   },
   webServer: {
-    command: "npm start -- --hostname 127.0.0.1 --port 3100",
+    command: `npm start -- --hostname 127.0.0.1 --port ${port}`,
     url: baseURL,
   },
 })

@@ -38,3 +38,23 @@ npm test
 ```
 
 The tests build and serve the registry, install Button into a temporary copy of the Vite consumer, and exercise the installed source in Chromium. Set `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` to use an existing Chrome installation.
+
+## Build and release the Docs Site
+
+From the repository root, install the workspace dependencies and start the Docs Site in development mode.
+
+```sh
+npm ci
+npm run dev -w apps/docs
+```
+
+Build and start the production site locally.
+
+```sh
+npm run build -w apps/docs
+npm run start -w apps/docs
+```
+
+For a release, deploy the Next.js app in `apps/docs` from the full repository so the workspace build can read the registry source. Use the production build command above. Both the development and production builds run the stock shadcn registry build and write its output to `apps/docs/public/r/`. The deployment serves that output at `/r/registry.json` and `/r/{name}.json`. The `/installation` guide uses the same site origin in its namespace configuration.
+
+Run `npm run test -w apps/docs` to build the production site and test the guide, registry URLs, and installation into the Vite consumer. This suite uses the same Chromium setup as the registry tests.
