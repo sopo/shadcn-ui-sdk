@@ -1,48 +1,49 @@
-import { ArrowRight } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 import Link from "next/link"
 
-import { Button, buttonVariants } from "@/components/generated/button"
 import { LINKS } from "@/lib/links"
+
+import { UsageExample } from "./(docs)/button/interactive-examples"
 
 export default function HomePage() {
   return (
-    <main className="mx-auto w-full max-w-4xl px-5">
-      <header className="border-b border-border pt-12 pb-10 sm:pt-20 sm:pb-14">
-        <h1 className="max-w-3xl text-4xl leading-[1.08] font-semibold tracking-[-0.035em] text-pretty sm:text-5xl lg:text-6xl">
+    <main className="mx-auto flex w-full max-w-4xl flex-col gap-14 px-4 pt-16 sm:gap-20 sm:pt-26">
+      <header className="flex flex-col items-center gap-4 text-center">
+        <h1 className="text-4xl leading-tight font-medium tracking-tight text-balance sm:text-6xl">
           shadcn, built on <span className="whitespace-nowrap">UI SDK</span>
         </h1>
-        <span className="mt-4 inline-flex rounded-full bg-brand-subtle px-2.5 py-1 text-xs font-medium text-brand">
-          Still in early development
-        </span>
-        <p className="mt-4 max-w-2xl leading-relaxed text-pretty text-muted-foreground sm:text-lg">
+        <p className="max-w-xl text-lg leading-snug font-medium text-pretty text-muted-foreground sm:text-2xl">
           Editable React components with shadcn styling and UI SDK interaction
           behavior.
         </p>
         <Link
           href={LINKS.INSTALLATION}
-          className={buttonVariants({ size: "lg", className: "mt-6 min-h-11" })}
+          className="inline-flex min-h-11 items-center rounded-full bg-brand px-5 text-sm font-medium text-white transition-[filter,scale] hover:brightness-90 motion-safe:active:scale-95 dark:text-background dark:hover:brightness-110"
         >
           Get Started
-          <ArrowRight data-icon="inline-end" aria-hidden="true" />
         </Link>
+        <p className="text-xs text-muted-foreground">Still in early development</p>
       </header>
 
-      <section aria-labelledby="components" className="flex flex-col gap-4 pt-8 sm:pt-10">
-        <h2 id="components" className="text-xl font-semibold tracking-tight">
+      <section aria-labelledby="components" className="flex flex-col gap-4">
+        <h2 id="components" className="text-lg font-medium tracking-tight">
           Components
         </h2>
-        <article className="grid rounded-xl border border-border sm:grid-cols-[minmax(0,1fr)_14rem]">
-          <div className="flex flex-col justify-center gap-1.5 p-5 sm:p-6">
-            <h3 className="text-base font-semibold">Button</h3>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Trigger actions with shadcn variants and pending states.
-            </p>
+        <article className="flex flex-col rounded-3xl bg-primary/4">
+          <div className="flex min-h-52 items-center justify-center p-6 sm:min-h-72">
+            <UsageExample />
           </div>
-          <div className="flex items-center justify-center rounded-b-xl border-t border-border bg-muted/45 p-5 sm:rounded-r-xl sm:rounded-bl-none sm:border-t-0 sm:border-l">
-            <Button variant="outline" render={<Link href={LINKS.BUTTON} />}>
+          <div className="flex flex-wrap items-end justify-between gap-3 px-5 pb-5 sm:px-6 sm:pb-6">
+            <div className="flex flex-col gap-1">
+              <h3 className="font-medium">Button</h3>
+              <p className="text-sm text-muted-foreground">
+                Trigger actions with shadcn variants and pending states.
+              </p>
+            </div>
+            <Link href={LINKS.BUTTON} className="docs-nav-link gap-0.5 text-sm">
               View Button
-              <ArrowRight data-icon="inline-end" aria-hidden="true" />
-            </Button>
+              <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
+            </Link>
           </div>
         </article>
       </section>

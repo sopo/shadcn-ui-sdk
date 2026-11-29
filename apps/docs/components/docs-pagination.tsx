@@ -26,14 +26,14 @@ export default function DocsPagination() {
     >
       {previous ? (
         <div className="col-start-1 flex flex-col items-start gap-2">
-          <span className="text-lg font-medium text-muted-foreground">
+          <span className="text-sm font-medium text-muted-foreground">
             Previous
           </span>
           <Link
             href={previous.href}
             rel="prev"
             aria-label={`Previous ${previous.label}`}
-            className="docs-nav-link"
+            className="docs-nav-link text-sm"
           >
             <ChevronLeft aria-hidden="true" className="size-4 shrink-0" />
             {previous.label}
@@ -42,12 +42,12 @@ export default function DocsPagination() {
       ) : null}
       {next ? (
         <div className="col-start-2 flex flex-col items-end gap-2 text-right">
-          <span className="text-lg font-medium text-muted-foreground">Next</span>
+          <span className="text-sm font-medium text-muted-foreground">Next</span>
           <Link
             href={next.href}
             rel="next"
             aria-label={`Next ${next.label}`}
-            className="docs-nav-link"
+            className="docs-nav-link text-sm"
           >
             {next.label}
             <ChevronRight aria-hidden="true" className="size-4 shrink-0" />

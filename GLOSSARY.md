@@ -24,3 +24,9 @@ The Base UI variant of shadcn/ui, whose examples define the public API expectati
 
 **Documented-example compatibility**:
 The promise that a supported example from the **Reference Variant** works with the corresponding **Registry Component** after changing only its import, where needed.
+
+**Docs Site**:
+The website that introduces the **Registry**, hosts its installable files, and documents how to use its components.
+
+**Docs Page**:
+A guide or **Registry Component** reference on the **Docs Site**.

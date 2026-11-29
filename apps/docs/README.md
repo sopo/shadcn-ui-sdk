@@ -38,4 +38,4 @@ pnpm test:storybook
 
 The development server uses port 6006. The static build goes to `apps/docs/storybook-static/`.
 
-The Docs Site adapts the [shadcn-animated docs app at commit 75df1e3](https://github.com/sopo/shadcn-animated/tree/75df1e32319d63cdff2de04d5a5f52de6d1aa906/apps/docs). The upstream [repository license](LICENSE) and [site license](public/LICENSE) retain the original MIT notices.
+The Docs Site adapts the [shadcn-animated docs app at commit 75df1e3](https://github.com/sopo/shadcn-animated/tree/75df1e32319d63cdff2de04d5a5f52de6d1aa906/apps/docs). The home page and Docs Pages take their visual design from the [current shadcn-animated docs app](https://github.com/sopo/shadcn-animated/tree/main/apps/docs). The upstream [repository license](LICENSE) and [site license](public/LICENSE) retain the original MIT notices.

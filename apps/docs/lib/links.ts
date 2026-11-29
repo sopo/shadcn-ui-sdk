@@ -5,6 +5,12 @@ export const LINKS = {
   ISSUES: "https://github.com/sopo/shadcn-ui-sdk/issues",
 } as const
 
+export const SITE_NAV_ITEMS = [
+  { href: "/", label: "Home" },
+  { href: LINKS.INSTALLATION, label: "Docs" },
+  { href: LINKS.BUTTON, label: "Components" },
+] as const
+
 export const DOCS_SECTIONS: {
   title: string
   links: { href: string; label: string }[]

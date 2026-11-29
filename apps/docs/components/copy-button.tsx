@@ -53,6 +53,7 @@ export default function CopyButton({
         type="button"
         variant="ghost"
         size="icon"
+        className="bg-background hover:bg-background/65"
         aria-label={label}
         title={status === "copied" ? "Copied" : label}
         onClick={() => void copy()}

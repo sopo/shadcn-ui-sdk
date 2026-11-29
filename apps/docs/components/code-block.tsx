@@ -28,7 +28,7 @@ export default function Code({
 
   return (
     <CodeBlock code={code} language={language} theme={themes.vsLight}>
-      <div className="relative min-w-0 overflow-hidden rounded-xl border border-border bg-muted/40">
+      <div className="relative min-w-0 overflow-hidden rounded-xl bg-primary/4">
         <div className="flex min-h-12 items-center justify-between gap-2 border-b border-border px-3">
           <span className="truncate font-mono text-xs text-muted-foreground">
             {filename}
@@ -40,7 +40,7 @@ export default function Code({
           tabIndex={0}
           aria-label={filename ?? "Source code"}
           className={cn(
-            "overflow-auto p-4",
+            "overflow-auto p-4 font-mono",
             collapsed && "max-h-52 overflow-y-hidden",
           )}
         >
@@ -64,6 +64,7 @@ export default function Code({
             <Button
               type="button"
               variant="outline"
+              className="rounded-full px-4"
               aria-controls={codeId}
               aria-expanded={expanded}
               onClick={() => setExpanded((value) => !value)}

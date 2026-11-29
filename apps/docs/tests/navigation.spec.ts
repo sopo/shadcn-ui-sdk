@@ -56,3 +56,22 @@ test("visitors can move between adjacent docs pages", async ({ page }) => {
   await pagination.getByRole("link", { name: "Previous Installation" }).click()
   await expect(page).toHaveURL(/\/installation$/)
 })
+
+test("the desktop sidebar uses compact links and sticks below the header", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/button")
+
+  const navigation = page.getByRole("navigation", { name: "Documentation", exact: true })
+  const button = navigation.getByRole("link", { name: "Button", exact: true })
+  await expect(button).toHaveAttribute("aria-current", "page")
+  await expect(button).toHaveCSS("height", "30px")
+
+  await page.getByRole("heading", { name: "Usage", exact: true }).evaluate(
+    (heading) => heading.scrollIntoView(),
+  )
+  const header = page.getByRole("banner")
+  await expect.poll(async () => {
+    const [sidebar, banner] = await Promise.all([navigation.boundingBox(), header.boundingBox()])
+    return sidebar && banner ? sidebar.y - (banner.y + banner.height) : -1
+  }).toBeCloseTo(9.6, 1)
+})

@@ -1,23 +1,17 @@
 import type { ReactNode } from "react"
 
-import DocsPagination from "@/components/docs-pagination"
 import Sidenav from "@/components/sidenav"
 
 export default function DocsLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   return (
-    <div className="mx-auto grid max-w-4xl grid-cols-1 gap-8 px-5 pt-10 sm:grid-cols-4 sm:pt-16">
-      <aside className="hidden sm:block">
-        <div className="sticky top-24">
-          <Sidenav />
-        </div>
+    <div className="mx-auto grid max-w-4xl grid-cols-1 gap-8 px-4 pt-10 [--docs-section-offset:6rem] sm:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] xl:max-w-6xl xl:grid-cols-[12rem_minmax(0,1fr)]">
+      <aside className="sticky top-[calc(var(--header-height)+0.6rem)] hidden max-h-[calc(100svh-var(--header-height)-1.2rem)] self-start overflow-y-auto overscroll-contain sm:block">
+        <Sidenav />
       </aside>
 
-      <main className="min-w-0 sm:col-span-3">
-        {children}
-        <DocsPagination />
-      </main>
+      <main className="min-w-0">{children}</main>
     </div>
   )
 }

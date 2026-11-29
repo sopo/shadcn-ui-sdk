@@ -4,6 +4,8 @@ import type { ReactNode } from "react"
 
 import Bash from "@/components/bash"
 import Code from "@/components/code-block"
+import DocsArticle from "@/components/docs-article"
+import DocsHeading, { type SectionHeading } from "@/components/docs-heading"
 import DocsSection from "@/components/docs-section"
 import DocsShell from "@/components/docs-shell"
 import { Button, buttonVariants } from "@/components/generated/button"
@@ -19,8 +21,28 @@ export const metadata: Metadata = {
   title: "Button",
 }
 
+const exampleHeadings = {
+  variants: { id: "variants", title: "Variants" },
+  sizes: { id: "sizes", title: "Sizes" },
+  styledLink: { id: "styled-link", title: "Styled link" },
+  dropdownTrigger: { id: "dropdown-trigger", title: "Dropdown trigger" },
+  disabled: { id: "disabled", title: "Disabled" },
+  pending: { id: "pending", title: "Pending" },
+}
+
+const headings = {
+  installation: { id: "install-button", title: "Installation" },
+  usage: { id: "usage", title: "Usage" },
+  examples: {
+    id: "examples",
+    title: "Examples",
+    children: Object.values(exampleHeadings),
+  },
+  apiReference: { id: "api-reference", title: "API Reference" },
+}
+
 type ExampleProps = {
-  title: string
+  heading: SectionHeading
   code: string
   filename: string
   expandable?: boolean
@@ -28,7 +50,7 @@ type ExampleProps = {
 }
 
 function Example({
-  title,
+  heading,
   code,
   filename,
   expandable,
@@ -36,8 +58,8 @@ function Example({
 }: ExampleProps) {
   return (
     <DocsSection>
-      <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
-      <DocsShell label={`${title} preview`}>{children}</DocsShell>
+      <DocsHeading as="h3" heading={heading} />
+      <DocsShell label={`${heading.title} preview`}>{children}</DocsShell>
       <Code code={code} filename={filename} expandable={expandable} />
     </DocsSection>
   )
@@ -45,46 +67,36 @@ function Example({
 
 export default function ButtonPage() {
   return (
-    <article className="flex flex-col gap-12">
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-        Button
-      </h1>
-
+    <DocsArticle title="Button" headings={Object.values(headings)}>
       <section aria-label="Button preview" className="flex flex-col gap-4">
-        <DocsShell>
+        <DocsShell className="sm:min-h-100">
           <UsageExample />
         </DocsShell>
         <Code code={previewCode} filename="button-preview.tsx" />
       </section>
 
-      <section aria-labelledby="install-button" className="flex flex-col gap-3">
-        <h2 id="install-button" className="text-xl font-semibold tracking-tight">
-          Installation
-        </h2>
+      <section aria-labelledby={headings.installation.id} className="flex flex-col gap-3">
+        <DocsHeading heading={headings.installation} />
         <Bash code="pnpm dlx shadcn@latest add @ui-sdk/button" />
       </section>
 
-      <section aria-labelledby="usage" className="flex flex-col gap-3">
-        <h2 id="usage" className="text-xl font-semibold tracking-tight">
-          Usage
-        </h2>
+      <section aria-labelledby={headings.usage.id} className="flex flex-col gap-3">
+        <DocsHeading heading={headings.usage} />
         <Code code={usageCode} filename="button-usage.tsx" />
       </section>
 
       <ButtonExamples />
       <ButtonApiReference />
-    </article>
+    </DocsArticle>
   )
 }
 
 function ButtonExamples() {
   return (
-    <section aria-labelledby="examples" className="flex flex-col gap-8">
-      <h2 id="examples" className="text-xl font-semibold tracking-tight">
-        Examples
-      </h2>
+    <section aria-labelledby={headings.examples.id} className="flex flex-col gap-8">
+      <DocsHeading heading={headings.examples} />
       <Example
-        title="Variants"
+        heading={exampleHeadings.variants}
         code={variantsCode}
         filename="button-variants.tsx"
       >
@@ -99,7 +111,7 @@ function ButtonExamples() {
       </Example>
 
       <Example
-        title="Sizes"
+        heading={exampleHeadings.sizes}
         code={sizesCode}
         filename="button-sizes.tsx"
         expandable
@@ -129,7 +141,7 @@ function ButtonExamples() {
       </Example>
 
       <Example
-        title="Styled link"
+        heading={exampleHeadings.styledLink}
         code={linkCode}
         filename="button-link.tsx"
       >
@@ -142,7 +154,7 @@ function ButtonExamples() {
       </Example>
 
       <Example
-        title="Dropdown trigger"
+        heading={exampleHeadings.dropdownTrigger}
         code={dropdownCode}
         filename="button-dropdown.tsx"
         expandable
@@ -151,7 +163,7 @@ function ButtonExamples() {
       </Example>
 
       <Example
-        title="Disabled"
+        heading={exampleHeadings.disabled}
         code={disabledCode}
         filename="button-disabled.tsx"
       >
@@ -159,7 +171,7 @@ function ButtonExamples() {
       </Example>
 
       <Example
-        title="Pending"
+        heading={exampleHeadings.pending}
         code={pendingCode}
         filename="button-pending.tsx"
         expandable
@@ -172,19 +184,17 @@ function ButtonExamples() {
 
 function ButtonApiReference() {
   return (
-    <section aria-labelledby="api-reference" className="flex flex-col gap-3">
-      <h2 id="api-reference" className="text-xl font-semibold tracking-tight">
-        API Reference
-      </h2>
+    <section aria-labelledby={headings.apiReference.id} className="flex flex-col gap-3">
+      <DocsHeading heading={headings.apiReference} />
       <div
         role="region"
         aria-label="Button props table"
         tabIndex={0}
-        className="overflow-x-auto rounded-xl border border-border"
+        className="overflow-x-auto rounded-xl bg-primary/4"
       >
-        <table className="w-full min-w-lg text-left text-sm">
+        <table className="w-full min-w-80 text-left text-sm">
           <caption className="sr-only">Button props</caption>
-          <thead className="bg-muted/40">
+          <thead>
             <tr>
               <th scope="col" className="p-3 font-semibold">
                 Prop
@@ -216,7 +226,7 @@ function ButtonApiReference() {
       </div>
       <a
         href="https://ui-sdk.dev/docs/react/components/button#api-reference"
-        className="self-start font-medium text-brand underline underline-offset-4"
+        className="docs-nav-link self-start text-sm"
       >
         UI SDK Button API Reference
       </a>
