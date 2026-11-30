@@ -6,6 +6,7 @@ import { ButtonExamples } from "./button-examples"
 import { CheckboxForm } from "./checkbox-examples/checkbox-form"
 import { CheckboxInvalid } from "./checkbox-examples/checkbox-invalid"
 import { CheckboxTable } from "./checkbox-examples/checkbox-table"
+import { SwitchExamples } from "./switch-examples"
 import { TooltipExamples } from "./tooltip-examples"
 import "./index.css"
 
@@ -27,5 +28,15 @@ function Consumer() {
   )
 }
 
-const App = window.location.pathname === "/tooltip" ? TooltipExamples : Consumer
+function App() {
+  switch (window.location.pathname) {
+    case "/switch":
+      return <SwitchExamples />
+    case "/tooltip":
+      return <TooltipExamples />
+    default:
+      return <Consumer />
+  }
+}
+
 createRoot(document.getElementById("root")!).render(<App />)

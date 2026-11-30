@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test"
 
 import { withInstalledComponents } from "../../../tests/consumer"
 
-test("the stock shadcn CLI installs Button, Checkbox, and Tooltip from the production Docs Site into Vite", async ({
+test("the stock shadcn CLI installs Button, Checkbox, Switch, and Tooltip from the production Docs Site into Vite", async ({
   context,
   page,
 }) => {
@@ -25,6 +25,10 @@ test("the stock shadcn CLI installs Button, Checkbox, and Tooltip from the produ
     const checkbox = page.getByRole("checkbox", { name: "Receive product updates" })
     await checkbox.click()
     await expect(checkbox).toBeChecked()
+    await page.goto(new URL("/switch", url).href)
+    const toggle = page.getByRole("switch", { name: "Airplane Mode" })
+    await toggle.press("Space")
+    await expect(toggle).toBeChecked()
     await page.goto(new URL("/tooltip", url).href)
     const tooltipTrigger = page.getByRole("button", { name: "Hover", exact: true })
     await expect(tooltipTrigger).toHaveAccessibleDescription("Add to library")
