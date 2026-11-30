@@ -1,6 +1,25 @@
 import { expect } from "@playwright/test"
 import { test } from "./consumer"
 
+test("Button scales on press and respects reduced motion", async ({ consumer, page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto(consumer.url)
+
+  const button = page.getByRole("button", { name: "Default", exact: true })
+  await button.hover()
+  await expect(button).toHaveCSS("scale", "none")
+  await page.mouse.down()
+  await expect(button).toHaveCSS("scale", "0.97")
+  await page.mouse.up()
+  await expect(button).toHaveCSS("scale", "none")
+
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.mouse.down()
+  await expect(button).toHaveCSS("scale", "none")
+  await expect(button).toHaveCSS("translate", "none")
+  await page.mouse.up()
+})
+
 test("a disabled Button suppresses click, Enter, and Space", async ({ consumer, page }) => {
   await page.goto(consumer.url)
 
