@@ -1,6 +1,6 @@
 # shadcn UI SDK
 
-Install editable React components with the shadcn CLI. The registry currently provides Button and Checkbox, with Vega styles and UI SDK interaction behavior.
+Install editable React components with the shadcn CLI. The registry provides Button, Checkbox, and Tooltip, with Vega styles and UI SDK interaction behavior.
 
 ## Install Button
 
