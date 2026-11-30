@@ -63,6 +63,26 @@ test("row selection reflects partial selection and skips a disabled row", async 
   await expect(all).not.toBeChecked()
 })
 
+test("mixed Checkbox uses the consumer's primary colors in dark mode", async ({ consumer, page }) => {
+  await page.goto(consumer.url)
+  await page.evaluate(() => document.documentElement.classList.add("dark"))
+
+  const mixed = page.getByRole("checkbox", { name: "Select all members" })
+  const { background, foreground } = await mixed.evaluate((checkbox) => {
+    const probe = document.createElement("span")
+    probe.style.backgroundColor = "var(--primary)"
+    probe.style.color = "var(--primary-foreground)"
+    checkbox.after(probe)
+    const { backgroundColor: background, color: foreground } = getComputedStyle(probe)
+    probe.remove()
+    return { background, foreground }
+  })
+
+  await expect(mixed).toHaveAttribute("aria-checked", "mixed")
+  await expect(mixed).toHaveCSS("background-color", background)
+  await expect(mixed).toHaveCSS("color", foreground)
+})
+
 test("invalid Checkbox uses the consumer's destructive theme color", async ({ consumer, page }) => {
   await page.goto(consumer.url)
   const invalid = page.getByRole("checkbox", { name: "Accept terms and conditions" })

@@ -12,8 +12,8 @@ import { test as base } from "@playwright/test"
 const run = promisify(execFile)
 const repo = fileURLToPath(new URL("../", import.meta.url))
 const fixture = join(repo, "fixtures/consumer")
-const shadcn = join(repo, "node_modules/shadcn/dist/index.js")
-const addButtonArgs = [shadcn, "add", "@ui-sdk/button", "--yes"]
+const registryItems = ["button", "checkbox"]
+const fixtureExclusions = new Set(["node_modules", "dist", ...registryItems.map((item) => item + ".tsx")])
 
 type Consumer = {
   directory: string
@@ -21,9 +21,10 @@ type Consumer = {
 }
 
 async function serveRegistry(directory: string) {
+  const filenames = ["registry.json", ...registryItems.map((item) => item + ".json")]
   const files = new Map(
     await Promise.all(
-      ["registry.json", "button.json", "checkbox.json"].map(async (name) => [
+      filenames.map(async (name) => [
         "/r/" + name,
         await readFile(join(directory, name)),
       ] as const),
@@ -50,9 +51,9 @@ async function serveRegistry(directory: string) {
 export function answerOverwritePrompt(directory: string, answer: "y" | "n") {
   return new Promise<void>((resolve, reject) => {
     const child = spawn(
-      process.execPath,
-      addButtonArgs,
-      { cwd: directory, stdio: ["pipe", "pipe", "pipe"], timeout: 30_000 },
+      "pnpm",
+      ["exec", "shadcn", "add", "@ui-sdk/button", "--yes", "--cwd", directory],
+      { cwd: repo, stdio: ["pipe", "pipe", "pipe"], timeout: 30_000 },
     )
     let output = ""
     let answered = false
@@ -84,7 +85,7 @@ export async function withInstalledComponents(
   try {
     await cp(fixture, directory, {
       recursive: true,
-      filter: (path) => !["node_modules", "dist", "button.tsx", "checkbox.tsx"].includes(basename(path)),
+      filter: (path) => !fixtureExclusions.has(basename(path)),
     })
     const configPath = join(directory, "components.json")
     const config = JSON.parse(await readFile(configPath, "utf8"))
@@ -92,7 +93,8 @@ export async function withInstalledComponents(
     await writeFile(configPath, JSON.stringify(config, null, 2) + "\n")
 
     await run("pnpm", ["install", "--frozen-lockfile"], { cwd: directory })
-    await run(process.execPath, [shadcn, "add", "@ui-sdk/button", "@ui-sdk/checkbox", "--yes"], { cwd: directory })
+    const items = registryItems.map((item) => "@ui-sdk/" + item)
+    await run("pnpm", ["exec", "shadcn", "add", ...items, "--yes", "--cwd", directory], { cwd: repo })
     await run("pnpm", ["run", "build"], { cwd: directory })
     const resolve = createRequire(join(directory, "package.json")).resolve
     const { createServer: createViteServer } = await import(pathToFileURL(resolve("vite")).href)
@@ -113,7 +115,7 @@ export const test = base.extend<{}, { consumer: Consumer & { registryUrl: string
     async ({}, use) => {
       const registryDirectory = await mkdtemp(join(tmpdir(), "ui-sdk-registry-"))
       try {
-        await run(process.execPath, [shadcn, "build", "--output", registryDirectory], { cwd: repo })
+        await run("pnpm", ["exec", "shadcn", "build", "--output", registryDirectory], { cwd: repo })
         const { server: registry, url: registryUrl } = await serveRegistry(registryDirectory)
         try {
           await withInstalledComponents(registryUrl + "{name}.json", (consumer) =>
