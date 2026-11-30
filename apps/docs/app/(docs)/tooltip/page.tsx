@@ -92,7 +92,19 @@ export default function TooltipPage() {
         </section>
 
         <section aria-labelledby={headings.examples.id} className="flex flex-col gap-8">
-          <DocsHeading heading={headings.examples} />
+          <div className="flex flex-col gap-3">
+            <DocsHeading heading={headings.examples} />
+            <p className="text-sm text-muted-foreground">
+              Wrap copied examples in one shared <code>TooltipProvider</code> in your app layout
+              or around the section that renders them. The provider gives the previews a 0 ms
+              hover delay. Outside a provider, UI SDK defaults to 600 ms.
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Install the stock shadcn/ui Base UI <code>Button</code> to run the copied examples.
+              The keyboard shortcut example also requires shadcn/ui <code>Kbd</code> and
+              the <code>lucide-react</code> package.
+            </p>
+          </div>
           {examples.map(({ id, title, filename, Component }) => (
             <DocsSection key={id}>
               <DocsHeading as="h3" heading={{ id, title }} />
@@ -134,9 +146,11 @@ export default function TooltipPage() {
           </table>
         </div>
         <p className="text-sm text-muted-foreground">
-          Set hover timing for a group with <code>TooltipProvider</code> or for a single tooltip
-          with <code>Tooltip</code>. Remove the Base UI provider&apos;s <code>timeout</code> prop
-          when migrating to UI SDK&apos;s automatic tooltip grouping.
+          Set shared hover delays with <code>TooltipProvider</code> or set delays for one
+          tooltip with <code>Tooltip</code>. UI SDK groups tooltips automatically across providers,
+          so hovering another trigger while a tooltip is open or just after it closes can open
+          the next tooltip instantly. Remove the Base UI provider&apos;s <code>timeout</code> prop
+          when migrating.
         </p>
         <a
           href="https://ui-sdk.dev/docs/react/components/tooltip#delay-and-grouping"
