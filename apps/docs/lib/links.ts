@@ -2,6 +2,7 @@ export const LINKS = {
   INSTALLATION: "/installation",
   BUTTON: "/button",
   CHECKBOX: "/checkbox",
+  TOOLTIP: "/tooltip",
   GITHUB: "https://github.com/sopo/shadcn-ui-sdk",
   ISSUES: "https://github.com/sopo/shadcn-ui-sdk/issues",
 } as const
@@ -25,6 +26,7 @@ export const DOCS_SECTIONS: {
     links: [
       { href: LINKS.BUTTON, label: "Button" },
       { href: LINKS.CHECKBOX, label: "Checkbox" },
+      { href: LINKS.TOOLTIP, label: "Tooltip" },
     ],
   },
 ]

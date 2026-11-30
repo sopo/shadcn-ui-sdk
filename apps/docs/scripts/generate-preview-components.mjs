@@ -20,24 +20,33 @@ async function generateCompanion(name) {
   await writeFile(new URL(filename, output), source.replaceAll('from "@/design/ui/', 'from "./'))
 }
 
-async function generateCheckboxExamples() {
-  const filenames = ["checkbox-form.tsx", "checkbox-invalid.tsx", "checkbox-table.tsx"]
+async function generateExamples(name, filenames) {
   const examples = await Promise.all(
     filenames.map(async (filename) => {
-      const source = await readFile(new URL(`checkbox-examples/${filename}`, fixture), "utf8")
+      const source = await readFile(new URL(`${name}-examples/${filename}`, fixture), "utf8")
       await writeFile(new URL(filename, output), source.replaceAll('from "@/design/ui/', 'from "./'))
-      return [filename, source.replaceAll('from "@/design/ui/', 'from "@/components/ui/')]
+      const example = source
+        .replaceAll('from "@/design/ui/stock-button"', 'from "@/design/ui/button"')
+        .replaceAll('from "@/design/ui/', 'from "@/components/ui/')
+      return [filename, example]
     }),
   )
   await writeFile(
-    new URL("checkbox-example-code.ts", output),
-    `export const checkboxExampleCode = ${JSON.stringify(Object.fromEntries(examples), null, 2)}\n`,
+    new URL(`${name}-example-code.ts`, output),
+    `export const ${name}ExampleCode = ${JSON.stringify(Object.fromEntries(examples), null, 2)}\n`,
   )
 }
 
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["button", "checkbox"].map(generateRegistryComponent),
-  ...["dropdown-menu", "field", "label", "separator", "table"].map(generateCompanion),
-  generateCheckboxExamples(),
+  ...["button", "checkbox", "tooltip"].map(generateRegistryComponent),
+  ...["dropdown-menu", "field", "kbd", "label", "separator", "stock-button", "table"].map(generateCompanion),
+  generateExamples("checkbox", ["checkbox-form.tsx", "checkbox-invalid.tsx", "checkbox-table.tsx"]),
+  generateExamples("tooltip", [
+    "tooltip-demo.tsx",
+    "tooltip-disabled.tsx",
+    "tooltip-keyboard.tsx",
+    "tooltip-rtl.tsx",
+    "tooltip-sides.tsx",
+  ]),
 ])
