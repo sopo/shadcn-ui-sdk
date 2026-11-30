@@ -6,7 +6,8 @@ export default function DocsShell({
   children,
   label,
   className,
-}: PropsWithChildren<{ label?: string; className?: string }>) {
+  contentClassName,
+}: PropsWithChildren<{ label?: string; className?: string; contentClassName?: string }>) {
   return (
     <div
       role={label ? "group" : undefined}
@@ -16,7 +17,7 @@ export default function DocsShell({
         className,
       )}
     >
-      <div className="min-w-0">{children}</div>
+      <div className={cn("min-w-0", contentClassName)}>{children}</div>
     </div>
   )
 }
