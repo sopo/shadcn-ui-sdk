@@ -1,5 +1,27 @@
 import { expect, test } from "@playwright/test"
 
+test("Switch choice cards fit the preview at desktop and mobile widths", async ({ page }) => {
+  await page.goto("/switch")
+  const preview = page.getByRole("group", { name: "Choice Card preview" })
+  const cards = preview.locator("label")
+  await expect(cards).toHaveCount(2)
+
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 })
+
+    const previewBox = (await preview.boundingBox())!
+    for (const card of await cards.all()) {
+      const cardBox = (await card.boundingBox())!
+      const switchBox = (await card.getByRole("switch").boundingBox())!
+
+      expect(cardBox.width).toBeGreaterThan(previewBox.width / 2)
+      expect(cardBox.x).toBeGreaterThan(previewBox.x)
+      expect(switchBox.x + switchBox.width).toBeLessThan(cardBox.x + cardBox.width)
+      expect(cardBox.x + cardBox.width).toBeLessThan(previewBox.x + previewBox.width)
+    }
+  }
+})
+
 test("Switch is navigable and exposes working previews and copyable examples", async ({ context, page }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"])
   await page.goto("/checkbox")

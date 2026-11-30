@@ -71,7 +71,10 @@ export default function SwitchPage() {
         {examples.map(({ id, title, filenames, Component }) => (
           <DocsSection key={id}>
             <DocsHeading as="h3" heading={{ id, title }} />
-            <DocsShell label={`${title} preview`}>
+            <DocsShell
+              label={`${title} preview`}
+              contentClassName={id === "choice-card" ? "w-full max-w-sm" : undefined}
+            >
               <Component />
             </DocsShell>
             {filenames.map((filename) => (
