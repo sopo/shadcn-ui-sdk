@@ -23,7 +23,7 @@ type Consumer = {
 async function serveRegistry(directory: string) {
   const files = new Map(
     await Promise.all(
-      ["registry.json", "button.json"].map(async (name) => [
+      ["registry.json", "button.json", "checkbox.json"].map(async (name) => [
         "/r/" + name,
         await readFile(join(directory, name)),
       ] as const),
@@ -76,7 +76,7 @@ export function answerOverwritePrompt(directory: string, answer: "y" | "n") {
   })
 }
 
-export async function withInstalledButton(
+export async function withInstalledComponents(
   registryTemplate: string,
   use: (consumer: Consumer) => Promise<void>,
 ) {
@@ -84,7 +84,7 @@ export async function withInstalledButton(
   try {
     await cp(fixture, directory, {
       recursive: true,
-      filter: (path) => !["node_modules", "dist", "button.tsx"].includes(basename(path)),
+      filter: (path) => !["node_modules", "dist", "button.tsx", "checkbox.tsx"].includes(basename(path)),
     })
     const configPath = join(directory, "components.json")
     const config = JSON.parse(await readFile(configPath, "utf8"))
@@ -92,7 +92,7 @@ export async function withInstalledButton(
     await writeFile(configPath, JSON.stringify(config, null, 2) + "\n")
 
     await run("pnpm", ["install", "--frozen-lockfile"], { cwd: directory })
-    await run(process.execPath, addButtonArgs, { cwd: directory })
+    await run(process.execPath, [shadcn, "add", "@ui-sdk/button", "@ui-sdk/checkbox", "--yes"], { cwd: directory })
     await run("pnpm", ["run", "build"], { cwd: directory })
     const resolve = createRequire(join(directory, "package.json")).resolve
     const { createServer: createViteServer } = await import(pathToFileURL(resolve("vite")).href)
@@ -116,7 +116,7 @@ export const test = base.extend<{}, { consumer: Consumer & { registryUrl: string
         await run(process.execPath, [shadcn, "build", "--output", registryDirectory], { cwd: repo })
         const { server: registry, url: registryUrl } = await serveRegistry(registryDirectory)
         try {
-          await withInstalledButton(registryUrl + "{name}.json", (consumer) =>
+          await withInstalledComponents(registryUrl + "{name}.json", (consumer) =>
             use({ ...consumer, registryUrl }),
           )
         } finally {

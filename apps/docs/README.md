@@ -7,7 +7,7 @@ pnpm setup:deps
 pnpm dev
 ```
 
-The build generates the live Button source from the registry item. Restart the development server to pick up registry source edits.
+The build generates the live component source from the registry items. Restart the development server to pick up registry source edits.
 
 Build and run the production site locally.
 
