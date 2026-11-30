@@ -3,6 +3,9 @@ import { useState } from "react"
 import { createRoot } from "react-dom/client"
 import { Button } from "@/design/ui/button"
 import { ButtonExamples } from "./button-examples"
+import { CheckboxForm } from "./checkbox-examples/checkbox-form"
+import { CheckboxInvalid } from "./checkbox-examples/checkbox-invalid"
+import { CheckboxTable } from "./checkbox-examples/checkbox-table"
 import "./index.css"
 
 function Consumer() {
@@ -16,6 +19,9 @@ function Consumer() {
       </Button>
       <output>Activations: {activations}</output>
       <ButtonExamples />
+      <CheckboxForm />
+      <CheckboxInvalid />
+      <CheckboxTable />
     </main>
   )
 }

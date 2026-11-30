@@ -1,6 +1,6 @@
 # shadcn UI SDK
 
-Install editable React components with the shadcn CLI. The registry currently provides Button, with Vega styles and UI SDK interaction behavior.
+Install editable React components with the shadcn CLI. The registry currently provides Button and Checkbox, with Vega styles and UI SDK interaction behavior.
 
 ## Install Button
 
@@ -39,7 +39,7 @@ pnpm exec playwright install chromium
 pnpm test
 ```
 
-The tests require Node.js 22.12 or later for the consumer fixture. They build and serve the registry, install Button into a temporary copy of the Vite consumer, and exercise the installed source in Chromium. Set `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` to use an existing Chrome installation.
+The tests require Node.js 22.12 or later for the consumer fixture. They build and serve the registry, install the registry components into a temporary copy of the Vite consumer, and exercise the installed source in Chromium. Set `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` to use an existing Chrome installation.
 
 ### Create a shadcn project for manual testing
 
@@ -69,6 +69,6 @@ pnpm build:docs
 pnpm start
 ```
 
-For a release, deploy the Next.js app in `apps/docs` from the full repository so the build can read the registry source. Run `pnpm setup:deps` and `pnpm build:docs` from the repository root. Both the development and production builds run the stock shadcn registry build and write its output to `apps/docs/public/r/`. The build uses the generated Button item as the source for live previews. Restart the development server to pick up registry source edits. The deployment serves that output at `/r/registry.json` and `/r/{name}.json`. The `/installation` guide uses the same site origin in its namespace configuration.
+For a release, deploy the Next.js app in `apps/docs` from the full repository so the build can read the registry source. Run `pnpm setup:deps` and `pnpm build:docs` from the repository root. Both the development and production builds run the stock shadcn registry build and write its output to `apps/docs/public/r/`. The build uses the generated registry items as the source for live previews. Restart the development server to pick up registry source edits. The deployment serves that output at `/r/registry.json` and `/r/{name}.json`. The `/installation` guide uses the same site origin in its namespace configuration.
 
 Run `pnpm test:docs` to build the production site and test the guide, registry URLs, and installation into the Vite consumer. Run `pnpm setup:browsers` to install Chromium for the Docs Site, registry, and Storybook tests. See the [Storybook commands](apps/docs/README.md#storybook).

@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test"
 
-import { withInstalledButton } from "../../../tests/consumer"
+import { withInstalledComponents } from "../../../tests/consumer"
 
-test("the stock shadcn CLI installs Button from the production Docs Site into Vite", async ({
+test("the stock shadcn CLI installs Button and Checkbox from the production Docs Site into Vite", async ({
   context,
   page,
 }) => {
@@ -18,9 +18,12 @@ test("the stock shadcn CLI installs Button from the production Docs Site into Vi
   const namespace = registries["@ui-sdk"]
   expect(namespace).toBe(new URL(page.url()).origin + "/r/{name}.json")
 
-  await withInstalledButton(namespace, async ({ url }) => {
+  await withInstalledComponents(namespace, async ({ url }) => {
     await page.goto(url)
     await page.getByRole("button", { name: "Count activation" }).click()
     await expect(page.getByText("Activations: 1")).toBeVisible()
+    const checkbox = page.getByRole("checkbox", { name: "Receive product updates" })
+    await checkbox.click()
+    await expect(checkbox).toBeChecked()
   })
 })

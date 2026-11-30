@@ -4,6 +4,7 @@ public/r/
 playwright-report/
 test-results/
 fixtures/consumer/src/design/ui/button.tsx
+fixtures/consumer/src/design/ui/checkbox.tsx
 
 # Generated shadcn consumer projects
 /consumer-playground/
