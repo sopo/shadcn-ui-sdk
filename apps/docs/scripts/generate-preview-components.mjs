@@ -39,9 +39,19 @@ async function generateExamples(name, filenames) {
 
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["button", "checkbox", "tooltip"].map(generateRegistryComponent),
+  ...["button", "checkbox", "switch", "tooltip"].map(generateRegistryComponent),
   ...["dropdown-menu", "field", "kbd", "label", "separator", "stock-button", "table"].map(generateCompanion),
   generateExamples("checkbox", ["checkbox-form.tsx", "checkbox-invalid.tsx", "checkbox-table.tsx"]),
+  generateExamples("switch", [
+    "switch-choice-card.tsx",
+    "switch-demo.tsx",
+    "switch-description.tsx",
+    "switch-disabled.tsx",
+    "switch-form.tsx",
+    "switch-invalid.tsx",
+    "switch-rtl.tsx",
+    "switch-sizes.tsx",
+  ]),
   generateExamples("tooltip", [
     "tooltip-demo.tsx",
     "tooltip-disabled.tsx",
