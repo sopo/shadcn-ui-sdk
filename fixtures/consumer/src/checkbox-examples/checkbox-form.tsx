@@ -7,17 +7,9 @@ import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@
 
 function CheckboxForm() {
   const [checked, setChecked] = useState(false)
-  const [submission, setSubmission] = useState("")
 
   return (
-    <form
-      className="grid justify-items-start gap-4"
-      onSubmit={(event) => {
-        event.preventDefault()
-        const entries = [...new FormData(event.currentTarget)]
-        setSubmission(entries.map(([name, value]) => `${name}=${value}`).join("&"))
-      }}
-    >
+    <form className="w-72 max-w-full" onSubmit={(event) => event.preventDefault()}>
       <FieldGroup>
         <Field orientation="horizontal">
           <Checkbox
@@ -36,13 +28,6 @@ function CheckboxForm() {
           </FieldContent>
         </Field>
       </FieldGroup>
-      <button
-        type="submit"
-        className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      >
-        Save preferences
-      </button>
-      <output className="text-sm text-muted-foreground">{submission}</output>
     </form>
   )
 }

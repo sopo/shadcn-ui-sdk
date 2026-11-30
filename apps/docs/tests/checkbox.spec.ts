@@ -12,6 +12,7 @@ test("Checkbox is navigable and exposes working previews and copyable examples",
 
   const preview = page.getByRole("region", { name: "Checkbox preview" })
   const updates = preview.getByRole("checkbox", { name: "Receive product updates" })
+  await expect(preview.getByRole("button", { name: "Save preferences" })).toHaveCount(0)
   await expect(updates).toHaveAccessibleDescription("Receive a monthly email about new features.")
   await updates.press("Space")
   await expect(updates).toBeChecked()
