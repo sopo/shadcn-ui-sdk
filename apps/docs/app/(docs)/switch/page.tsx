@@ -13,7 +13,7 @@ import { SwitchDisabled } from "@/components/generated/switch-disabled"
 import { switchExampleCode } from "@/components/generated/switch-example-code"
 import { SwitchForm } from "@/components/generated/switch-form"
 import { SwitchInvalid } from "@/components/generated/switch-invalid"
-import { SwitchRtl } from "@/components/generated/switch-rtl"
+import { SwitchRtlExample } from "@/components/generated/switch-rtl-example"
 import { SwitchSizes } from "@/components/generated/switch-sizes"
 
 export const metadata: Metadata = {
@@ -21,13 +21,18 @@ export const metadata: Metadata = {
 }
 
 const examples = [
-  { id: "description", title: "Description", filename: "switch-description.tsx", Component: SwitchDescription },
-  { id: "choice-card", title: "Choice Card", filename: "switch-choice-card.tsx", Component: SwitchChoiceCard },
-  { id: "disabled", title: "Disabled", filename: "switch-disabled.tsx", Component: SwitchDisabled },
-  { id: "invalid", title: "Invalid", filename: "switch-invalid.tsx", Component: SwitchInvalid },
-  { id: "size", title: "Size", filename: "switch-sizes.tsx", Component: SwitchSizes },
-  { id: "rtl", title: "RTL", filename: "switch-rtl.tsx", Component: SwitchRtl },
-  { id: "controlled-form", title: "Controlled form", filename: "switch-form.tsx", Component: SwitchForm },
+  { id: "description", title: "Description", filenames: ["switch-description.tsx"], Component: SwitchDescription },
+  { id: "choice-card", title: "Choice Card", filenames: ["switch-choice-card.tsx"], Component: SwitchChoiceCard },
+  { id: "disabled", title: "Disabled", filenames: ["switch-disabled.tsx"], Component: SwitchDisabled },
+  { id: "invalid", title: "Invalid", filenames: ["switch-invalid.tsx"], Component: SwitchInvalid },
+  { id: "size", title: "Size", filenames: ["switch-sizes.tsx"], Component: SwitchSizes },
+  {
+    id: "rtl",
+    title: "RTL",
+    filenames: ["switch-rtl.tsx", "language-selector.tsx", "switch-rtl-example.tsx"],
+    Component: SwitchRtlExample,
+  },
+  { id: "controlled-form", title: "Controlled form", filenames: ["switch-form.tsx"], Component: SwitchForm },
 ] as const
 
 const headings = {
@@ -63,13 +68,15 @@ export default function SwitchPage() {
 
       <section aria-labelledby={headings.examples.id} className="flex flex-col gap-8">
         <DocsHeading heading={headings.examples} />
-        {examples.map(({ id, title, filename, Component }) => (
+        {examples.map(({ id, title, filenames, Component }) => (
           <DocsSection key={id}>
             <DocsHeading as="h3" heading={{ id, title }} />
             <DocsShell label={`${title} preview`}>
               <Component />
             </DocsShell>
-            <Code code={switchExampleCode[filename]} filename={filename} expandable />
+            {filenames.map((filename) => (
+              <Code key={filename} code={switchExampleCode[filename]} filename={filename} expandable />
+            ))}
           </DocsSection>
         ))}
       </section>

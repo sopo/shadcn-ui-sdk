@@ -35,6 +35,9 @@ export function SwitchForm() {
       </Field>
       <div className="flex gap-3">
         <button type="submit">Save</button>
+        <button type="button" onClick={() => setChecked(false)}>
+          Turn off product updates
+        </button>
         <button type="reset">Reset</button>
       </div>
       <output>{submitted}</output>

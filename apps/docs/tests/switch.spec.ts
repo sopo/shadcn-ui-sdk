@@ -26,12 +26,21 @@ test("Switch is navigable and exposes working previews and copyable examples", a
   await choice.getByText("Enable notifications").click()
   await expect(notifications).not.toBeChecked()
 
-  const rtl = page.getByRole("group", { name: "RTL preview" }).getByRole("switch", {
-    name: "المشاركة عبر الأجهزة",
-  })
-  await expect(rtl).toHaveAttribute("dir", "rtl")
+  const rtlPreview = page.getByRole("group", { name: "RTL preview" })
+  const rtl = rtlPreview.getByRole("switch", { name: "المشاركة عبر الأجهزة" })
+  await expect(rtl).toHaveCSS("direction", "rtl")
   await rtl.press("Space")
   await expect(rtl).toBeChecked()
+
+  const language = rtlPreview.getByRole("combobox", { name: "Language" })
+  await language.selectOption("en")
+  const english = rtlPreview.getByRole("switch", { name: "Share across devices" })
+  await expect(english).toHaveCSS("direction", "ltr")
+  await expect(english).toBeChecked()
+
+  await language.selectOption("he")
+  const hebrew = rtlPreview.getByRole("switch", { name: "שיתוף בין מכשירים" })
+  await expect(hebrew).toHaveCSS("direction", "rtl")
 
   await expect(page.getByRole("row", { name: /size.*default/ })).toBeVisible()
   await expect(page.getByRole("link", { name: "UI SDK Switch API Reference" }))

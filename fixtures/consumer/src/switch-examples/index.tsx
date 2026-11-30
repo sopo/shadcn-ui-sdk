@@ -4,7 +4,7 @@ import { SwitchDescription } from "./switch-description"
 import { SwitchDisabled } from "./switch-disabled"
 import { SwitchForm } from "./switch-form"
 import { SwitchInvalid } from "./switch-invalid"
-import { SwitchRtl } from "./switch-rtl"
+import { SwitchRtlExample } from "./switch-rtl-example"
 import { SwitchSizes } from "./switch-sizes"
 
 export function SwitchExamples() {
@@ -17,7 +17,7 @@ export function SwitchExamples() {
       <SwitchDisabled />
       <SwitchInvalid />
       <SwitchSizes />
-      <SwitchRtl />
+      <SwitchRtlExample />
     </main>
   )
 }

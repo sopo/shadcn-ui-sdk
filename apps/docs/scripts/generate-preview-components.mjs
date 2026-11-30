@@ -43,6 +43,7 @@ await Promise.all([
   ...["dropdown-menu", "field", "kbd", "label", "separator", "stock-button", "table"].map(generateCompanion),
   generateExamples("checkbox", ["checkbox-form.tsx", "checkbox-invalid.tsx", "checkbox-table.tsx"]),
   generateExamples("switch", [
+    "language-selector.tsx",
     "switch-choice-card.tsx",
     "switch-demo.tsx",
     "switch-description.tsx",
@@ -50,6 +51,7 @@ await Promise.all([
     "switch-form.tsx",
     "switch-invalid.tsx",
     "switch-rtl.tsx",
+    "switch-rtl-example.tsx",
     "switch-sizes.tsx",
   ]),
   generateExamples("tooltip", [

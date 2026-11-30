@@ -6,7 +6,7 @@ import { SwitchChoiceCard } from "@/components/generated/switch-choice-card"
 import { SwitchDisabled } from "@/components/generated/switch-disabled"
 import { SwitchForm } from "@/components/generated/switch-form"
 import { SwitchInvalid } from "@/components/generated/switch-invalid"
-import { SwitchRtl } from "@/components/generated/switch-rtl"
+import { SwitchRtlExample } from "@/components/generated/switch-rtl-example"
 import { SwitchSizes } from "@/components/generated/switch-sizes"
 
 const meta = {
@@ -62,7 +62,7 @@ export const Sizes: Story = {
 }
 
 export const RightToLeft: Story = {
-  render: () => <SwitchRtl />,
+  render: () => <SwitchRtlExample />,
 }
 
 export const ControlledForm: Story = {

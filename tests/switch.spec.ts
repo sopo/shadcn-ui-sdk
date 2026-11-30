@@ -38,6 +38,12 @@ test("installs Switch at the UI alias and includes its controlled value in nativ
 
   await submit.click()
   await expect(submitted).toHaveText("weekly")
+
+  await form.getByRole("button", { name: "Turn off product updates" }).click()
+  await expect(updates).not.toBeChecked()
+  await submit.click()
+  await expect(submitted).toHaveText("No updates")
+
   const security = form.getByRole("switch", { name: "Security alerts" })
   await expect(security).toBeChecked()
   await security.press("Space")
@@ -46,7 +52,7 @@ test("installs Switch at the UI alias and includes its controlled value in nativ
   await expect(security).toBeChecked()
 })
 
-test("stretches the thumb during both transitions and honors reduced motion", async ({ consumer, page }) => {
+test("animates thumb travel and stretch in both directions and honors reduced motion", async ({ consumer, page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" })
   await page.goto(new URL("/switch", consumer.url).href)
   const toggle = page.getByRole("switch", { name: "Product updates" })
@@ -58,12 +64,16 @@ test("stretches the thumb during both transitions and honors reduced motion", as
 
     const initial = element.getBoundingClientRect()
     let widest = initial.width
+    let hasTravelTransition = false
     control.click()
 
     const start = performance.now()
     await new Promise<void>((resolve) => {
       const sample = (now: number) => {
         widest = Math.max(widest, element.getBoundingClientRect().width)
+        hasTravelTransition ||= element.getAnimations().some(
+          (animation) => animation instanceof CSSTransition && animation.transitionProperty === "translate",
+        )
         if (now - start >= 250) resolve()
         else requestAnimationFrame(sample)
       }
@@ -71,18 +81,25 @@ test("stretches the thumb during both transitions and honors reduced motion", as
     })
     const final = element.getBoundingClientRect()
 
-    return { travel: final.x - initial.x, stretch: widest / initial.width, finalWidth: final.width }
+    return {
+      travel: final.x - initial.x,
+      stretch: widest / initial.width,
+      finalWidth: final.width,
+      hasTravelTransition,
+    }
   })
 
   const on = await toggleAndMeasure()
   await expect(toggle).toBeChecked()
   expect(on.travel).toBeCloseTo(14)
+  expect(on.hasTravelTransition).toBe(true)
   expect(on.stretch).toBeGreaterThan(1.1)
   expect(on.finalWidth).toBeCloseTo(16)
 
   const off = await toggleAndMeasure()
   await expect(toggle).not.toBeChecked()
   expect(off.travel).toBeCloseTo(-14)
+  expect(off.hasTravelTransition).toBe(true)
   expect(off.stretch).toBeGreaterThan(1.1)
   expect(off.finalWidth).toBeCloseTo(16)
 
@@ -90,6 +107,7 @@ test("stretches the thumb during both transitions and honors reduced motion", as
   const reduced = await toggleAndMeasure()
   await expect(toggle).toBeChecked()
   expect(reduced.travel).toBeCloseTo(14)
+  expect(reduced.hasTravelTransition).toBe(false)
   expect(reduced.stretch).toBe(1)
 })
 
