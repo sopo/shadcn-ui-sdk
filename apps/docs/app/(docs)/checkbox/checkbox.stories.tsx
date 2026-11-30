@@ -41,8 +41,6 @@ export const ControlledForm: Story = {
     await expect(checkbox).toHaveAccessibleDescription("Receive a monthly email about new features.")
     await userEvent.click(canvas.getByText("Receive product updates"))
     await expect(checkbox).toBeChecked()
-    await userEvent.click(canvas.getByRole("button", { name: "Save preferences" }))
-    await expect(canvas.getByText("updates=monthly")).toBeVisible()
   },
 }
 

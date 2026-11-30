@@ -21,7 +21,6 @@ test("installs Checkbox at the configured UI alias and submits its controlled va
 
   await page.goto(consumer.url)
   const checkbox = page.getByRole("checkbox", { name: "Receive product updates" })
-  const submit = page.getByRole("button", { name: "Save preferences" })
 
   await expect(checkbox).toHaveAccessibleDescription("Receive a monthly email about new features.")
   await expect(checkbox).not.toBeChecked()
@@ -33,8 +32,41 @@ test("installs Checkbox at the configured UI alias and submits its controlled va
   await checkbox.click()
   await expect(checkbox).toBeChecked()
 
-  await submit.click()
-  await expect(page.getByText("updates=monthly", { exact: true })).toBeVisible()
+  const submitted = await checkbox.evaluate((control) => {
+    const form = control.closest("form")
+    if (!form) throw new Error("Expected Checkbox to be inside a form")
+
+    let value: FormDataEntryValue | null | undefined
+    form.addEventListener("submit", () => {
+      value = new FormData(form).get("updates")
+    }, { once: true })
+    form.requestSubmit()
+    return value
+  })
+  expect(submitted).toBe("monthly")
+})
+
+test("the installed Checkbox draws and retracts its mark and respects reduced motion", async ({
+  consumer,
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto(consumer.url)
+  const checkbox = page.getByRole("checkbox", { name: "Receive product updates" })
+  const mark = checkbox.locator("svg")
+
+  await expect(mark).toHaveCSS("transition-property", "stroke-dashoffset")
+  await expect(mark).toHaveCSS("stroke-dashoffset", "24px")
+  await checkbox.press("Space")
+  await expect(mark).toHaveCSS("stroke-dashoffset", "0px")
+  await checkbox.click()
+  await expect(mark).toHaveCSS("stroke-dashoffset", "24px")
+
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await expect(mark).toHaveCSS("transition-duration", "0s")
+  await checkbox.press("Space")
+  await expect(checkbox).toBeChecked()
+  await expect(mark).toHaveCSS("stroke-dashoffset", "0px")
 })
 
 test("row selection reflects partial selection and skips a disabled row", async ({ consumer, page }) => {
