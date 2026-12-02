@@ -21,18 +21,23 @@ function mergeClassName<State>(
 }
 
 type Layout = Record<string, number>
-type GroupProps = Omit<ComponentProps<typeof GroupPrimitive>, "onLayoutChange"> & {
+type GroupProps = Omit<ComponentProps<typeof GroupPrimitive>, "step" | "largeStep" | "onLayoutChange"> & {
+  step?: number
+  largeStep?: number
   onLayoutChange?: (layout: Layout) => void
   onLayoutChanged?: (layout: Layout, details: { isUserInteraction: boolean }) => void
 }
 
+const panelSizeProperty = "--resizable-panel-size"
+
 function panelLayout(group: HTMLDivElement, sizes?: number[]): Layout | undefined {
-  const panels = group.querySelectorAll<HTMLDivElement>(':scope > [data-slot="resizable-panel"]')
+  // The primitive writes a live size to each registered panel.
+  const panels = group.querySelectorAll<HTMLDivElement>(`:scope > [style*="${panelSizeProperty}:"]`)
   if (!panels.length || (sizes && sizes.length !== panels.length)) return
 
   const entries: [string, number][] = []
   for (const [index, panel] of panels.entries()) {
-    const size = sizes?.[index] ?? Number.parseFloat(panel.style.getPropertyValue("--resizable-panel-size"))
+    const size = sizes?.[index] ?? Number.parseFloat(panel.style.getPropertyValue(panelSizeProperty))
     if (!panel.id || !Number.isFinite(size)) return
     entries.push([panel.id, size])
   }
@@ -187,7 +192,7 @@ function ResizablePanel({
   return (
     <PanelPrimitive
       data-slot="resizable-panel"
-      className={mergeClassName(verticalSizing, className)}
+      className={mergeClassName(`overflow-auto ${verticalSizing}`, className)}
       style={style}
       ref={needsMeasurement ? mergeProps({ ref: panel }, { ref }).ref : ref}
       defaultSize={normalizeSize(defaultSize, units)}

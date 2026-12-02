@@ -49,7 +49,7 @@ const usageCode = `import {
 
 <ResizablePanelGroup orientation="horizontal">
   <ResizablePanel>One</ResizablePanel>
-  <ResizableHandle aria-label="Resize first panel" />
+  <ResizableHandle />
   <ResizablePanel>Two</ResizablePanel>
 </ResizablePanelGroup>`
 
@@ -136,8 +136,11 @@ export default function ResizablePage() {
         <p className="text-sm text-muted-foreground">
           <code>onLayoutChange</code> reports each panel’s percentage by ID.{" "}
           <code>onLayoutChanged</code> reports the initial and committed layouts with{" "}
-          <code>isUserInteraction</code>. If a v4 callback reads <code>requestedLayout</code>,
-          update it to use the resolved layout from the first callback argument.
+          <code>isUserInteraction</code>. Both callbacks receive the layout resolved under the
+          current panel constraints as their first argument. When migrating from v4’s{" "}
+          <code>requestedLayout</code>, store the user’s preferred split separately if you need
+          to restore it after a temporary clamp. Saving the resolved layout while clamped can
+          replace that preference.
         </p>
         <a
           href="https://ui-sdk.dev/docs/react/components/resizable#api-reference"

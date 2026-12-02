@@ -41,6 +41,12 @@ test("installs editable Resizable and resizes the horizontal reference panels", 
   await dragHandle(page, handle, 38, 0)
   await expect.poll(async () => Number(await handle.getAttribute("aria-valuenow"))).toBeGreaterThan(35)
 
+  const withHandle = page.getByRole("region", { name: "With Handle", exact: true })
+  const visibleGripHandle = withHandle.getByRole("separator", { name: "Resize panels" })
+  await expect(visibleGripHandle.locator(":scope > [aria-hidden=true]")).toBeVisible()
+  await visibleGripHandle.press("ArrowRight")
+  await expect(visibleGripHandle).toHaveAttribute("aria-valuenow", "30")
+
   const demo = page.getByRole("region", { name: "Resizable demo", exact: true })
   const outer = demo.getByRole("separator").first()
   const inner = demo.getByRole("separator").last()
@@ -72,6 +78,30 @@ test("fills the reference min-height group and moves its horizontal handle", asy
   await expect(handle).toHaveAttribute("aria-valuenow", "30")
   await dragHandle(page, handle, 0, 30)
   await expect.poll(async () => (await header.boundingBox())!.height).toBeGreaterThan(80)
+})
+
+test("contains padded content when a reference panel shrinks to zero", async ({ consumer, page }) => {
+  await page.goto(new URL("/resizable", consumer.url).href)
+  for (const [name, leadingContent] of [["Horizontal", "Sidebar"], ["Vertical", "Header"]]) {
+    const example = page.getByRole("region", { name, exact: true })
+    const handle = example.getByRole("separator")
+    const contentIsHit = (text: string) => example.getByText(text, { exact: true }).evaluate((element) => {
+      const { left, top, width, height } = element.getBoundingClientRect()
+      return document.elementsFromPoint(left + width / 2, top + height / 2).includes(element)
+    })
+
+    await handle.scrollIntoViewIfNeeded()
+    await expect.poll(() => contentIsHit(leadingContent)).toBe(true)
+    await handle.press("Home")
+    await expect(handle).toHaveAttribute("aria-valuenow", "0")
+    await expect.poll(() => contentIsHit(leadingContent)).toBe(false)
+    await expect.poll(() => contentIsHit("Content")).toBe(true)
+
+    await handle.press("End")
+    await expect(handle).toHaveAttribute("aria-valuenow", "100")
+    await expect.poll(() => contentIsHit("Content")).toBe(false)
+    await expect.poll(() => contentIsHit(leadingContent)).toBe(true)
+  }
 })
 
 test("updates the published Controlled example with panel IDs and honors its minimums", async ({
@@ -106,12 +136,14 @@ test("converts the v4 sizing units and retains constraints when writing directio
   const handle = sizing.getByRole("separator", { name: "Resize pixels" })
   const width = (panel: Locator) => expect.poll(async () => (await panel.boundingBox())!.width)
 
+  await expect(pixels).toHaveAttribute("data-slot", "pixel-panel")
   await width(pixels).toBeCloseTo(96, 1)
   await expect(sizing.getByRole("status", { name: "Layout" })).toContainText('"pixels":24.')
   await expect(sizing.getByRole("status", { name: "User commit" })).toHaveText("false")
   await handle.focus()
   await page.keyboard.down("Home")
   await width(pixels).toBeCloseTo(64, 1)
+  await expect(sizing.getByRole("status", { name: "Layout" })).toContainText('"pixels":16.')
   await expect(sizing.getByRole("status", { name: "User commit" })).toHaveText("true")
   await page.keyboard.up("Home")
 

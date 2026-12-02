@@ -24,7 +24,13 @@ export function ResizableSizing() {
         onLayoutChange={setLayout}
         onLayoutChanged={(_, { isUserInteraction }) => setCommittedByUser(isUserInteraction)}
       >
-        <ResizablePanel id="pixels" defaultSize={96} minSize="64px" maxSize="8rem">
+        <ResizablePanel
+          id="pixels"
+          render={<div data-slot="pixel-panel" />}
+          defaultSize={96}
+          minSize="64px"
+          maxSize="8rem"
+        >
           Pixels
         </ResizablePanel>
         <ResizableHandle aria-label="Resize pixels" />
