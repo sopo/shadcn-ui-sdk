@@ -13,6 +13,7 @@ import { ComboboxExamples } from "./combobox-examples"
 import { CollapsibleExamples } from "./collapsible-examples"
 import { DropdownMenuExamples } from "./dropdown-menu-examples"
 import { RadioGroupExamples } from "./radio-group-examples"
+import { ResizableExamples } from "./resizable-examples"
 import { SeparatorExamples } from "./separator-examples"
 import { SwitchExamples } from "./switch-examples"
 import { TextareaExamples } from "./textarea-examples"
@@ -57,6 +58,8 @@ function App() {
       return <DropdownMenuExamples />
     case "/radio-group":
       return <RadioGroupExamples />
+    case "/resizable":
+      return <ResizableExamples />
     case "/separator":
       return <SeparatorExamples />
     case "/switch":
