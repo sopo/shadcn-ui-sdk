@@ -136,6 +136,31 @@ for (const { name, triggerName, parentName, childName, openKey, closeKey } of [
   })
 }
 
+test("an explicit submenu portal container preserves modal keyboard and pointer interaction", async ({ consumer, page }) => {
+  await page.goto(new URL("/dropdown-menu", consumer.url).href)
+  const trigger = page.getByRole("button", { name: "Open targeted menu" })
+  const parent = page.getByRole("menuitem", { name: "More actions" })
+  const container = page.getByTestId("submenu-container")
+  const popup = container.getByRole("menu")
+  const action = popup.getByRole("menuitem", { name: "Select action" })
+  const outside = container.getByRole("button", { name: "Outside action" })
+
+  await trigger.press("ArrowDown")
+  await expect(parent).toBeFocused()
+  await page.keyboard.press("ArrowRight")
+  await expect(action).toBeFocused()
+  await expect(popup).toHaveAttribute("data-slot", "dropdown-menu-sub-content")
+  await expect(outside).toHaveAttribute("inert", "")
+  await page.keyboard.press("Escape")
+  await expect(parent).toBeFocused()
+
+  await parent.hover()
+  await action.click()
+  await expect(page.getByText("Selections: 1")).toBeVisible()
+  await expect(trigger).toBeFocused()
+  await expect(outside).not.toHaveAttribute("inert", "")
+})
+
 test("resolves logical sides relative to the trigger", async ({ consumer, page }) => {
   await page.goto(new URL("/dropdown-menu", consumer.url).href)
   const example = page.getByRole("region", { name: "Sides", exact: true })

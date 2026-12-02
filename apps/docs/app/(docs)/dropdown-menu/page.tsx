@@ -96,7 +96,7 @@ const props = [
   ["Content and SubContent", "alignOffset", "number", "0 / -3"],
   ["Content and SubContent", "sideOffset", "number", "4 / 0"],
   ["Portal", "container", "HTMLElement | ShadowRoot | RefObject | null", "—"],
-  ["Portal", "keepMounted", "boolean", "false"],
+  ["Portal", "keepMounted", "boolean", "false (see dialog exception)"],
   ["Label, Item, CheckboxItem, RadioItem and SubTrigger", "inset", "boolean", "false"],
   ["Item", "variant", '"default" | "destructive"', '"default"'],
   ["Item, CheckboxItem and RadioItem", "closeOnClick", "boolean", "true / false / false"],
@@ -173,6 +173,20 @@ export default function DropdownMenuPage() {
             </tbody>
           </table>
         </div>
+        <p className="text-sm text-muted-foreground">
+          A custom portal container places root content or a popover submenu in the supplied element.
+          Pass <code>null</code> or an unresolved ref to defer rendering. Sheet submenus stay inside
+          their parent menu. Inside a dialog, choose a container within the dialog’s focus scope.
+        </p>
+        <p className="text-sm text-muted-foreground">
+          Root content rendered inside a dialog stays mounted after its first open so focus can
+          return to the menu trigger. Set <code>{"keepMounted={false}"}</code> on the portal or
+          content to override this default.
+        </p>
+        <p className="text-sm text-muted-foreground">
+          When migrating a Base UI <code>alignOffset</code> or <code>sideOffset</code> callback,
+          calculate the offset in your component and pass the resulting number.
+        </p>
         <a href="https://ui-sdk.dev/docs/react/components/menu#api-reference" className="docs-nav-link self-start text-sm">
           UI SDK Menu API Reference
         </a>

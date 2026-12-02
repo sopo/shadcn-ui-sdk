@@ -1,5 +1,6 @@
 "use client"
 
+import { bindPersistentLayer } from "@ui-sdk/core"
 import {
   createMenuController,
   Menu,
@@ -24,25 +25,29 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useId,
+  useLayoutEffect,
   useState,
   type ComponentProps,
   type PropsWithChildren,
   type RefObject,
 } from "react"
+import { createPortal } from "react-dom"
 
 type MenuProps = ComponentProps<typeof Menu>
 type MenuContentProps = ComponentProps<typeof MenuContent>
 type ContentProps = Omit<MenuContentProps, "side"> & {
   side?: MenuContentProps["side"] | "inline-start" | "inline-end"
+  "data-slot"?: string
 }
 type PortalOptions = Pick<MenuContentProps, "container" | "keepMounted">
 type PortalContainer = HTMLElement | ShadowRoot
+type PortalContainerRef = RefObject<PortalContainer | null>
 type ItemOptions = { inset?: boolean; closeOnClick?: boolean }
 
 const MenuContext = createContext<Pick<MenuProps, "controller" | "dismissible" | "onDismissAttempt">>({})
-const PortalContext = createContext<PortalOptions>({})
+const defaultPortalOptions: PortalOptions = {}
+const PortalContext = createContext(defaultPortalOptions)
 
 const contentClassName =
   "max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md bg-popover p-1 text-popover-foreground ring-1 ring-foreground/10 outline-none motion-safe:transition-[opacity,scale] motion-safe:duration-100 motion-safe:data-starting-style:scale-95 motion-safe:data-starting-style:opacity-0 motion-safe:data-ending-style:scale-95 motion-safe:data-ending-style:opacity-0"
@@ -124,17 +129,26 @@ function DropdownMenuPortal({
   container,
   keepMounted,
 }: PropsWithChildren<{
-  container?: PortalContainer | RefObject<PortalContainer | null> | null
+  container?: PortalContainer | PortalContainerRef | null
   keepMounted?: boolean
 }>) {
-  const [target, setTarget] = useState<PortalContainer | null>(null)
-  const portalContainer = container && "current" in container ? target : container
+  const [resolved, setResolved] = useState<{ ref: PortalContainerRef; node: PortalContainer | null }>()
+  let portalContainer: PortalContainer | null | undefined
+  if (container && "current" in container) {
+    portalContainer = resolved?.ref === container ? resolved.node : null
+  } else {
+    portalContainer = container
+  }
 
-  useEffect(() => {
-    if (container && "current" in container) setTarget(container.current)
-  }, [container])
+  // Resolve after the host ref is attached, before displaying the popup.
+  useLayoutEffect(() => {
+    if (!container || !("current" in container)) return
+    const node = container.current
+    if (resolved?.ref !== container || resolved.node !== node) {
+      setResolved({ ref: container, node })
+    }
+  })
 
-  // Let MenuContent place the popup in its top layer and retain submenu focus scope.
   return (
     <PortalContext value={{ container: portalContainer, keepMounted }}>
       {children}
@@ -148,10 +162,22 @@ function DropdownMenuPopup({
   side = "bottom",
   sideOffset = 4,
   onKeyDown,
+  container,
+  children,
+  keepMounted,
+  render,
+  popupSlot,
+  "data-slot": dataSlot = popupSlot,
   ...props
-}: ContentProps) {
+}: ContentProps & { popupSlot: "dropdown-menu-content" | "dropdown-menu-sub-content" }) {
   const portal = useContext(PortalContext)
+  const target = container === undefined ? portal.container : container ?? undefined
   const position = side === "inline-start" ? "start" : side === "inline-end" ? "end" : side
+  const keepAccessible = useCallback((element: HTMLDivElement | null) => {
+    if (element) return bindPersistentLayer(element)
+  }, [])
+
+  if (target === null) return null
 
   return (
     <MenuContent
@@ -164,9 +190,26 @@ function DropdownMenuPopup({
         // A containing Dialog should handle Escape after its menu has closed.
         if (event.key === "Escape") event.stopPropagation()
       }}
-      {...portal}
+      container={target}
+      keepMounted={keepMounted ?? portal.keepMounted}
+      render={(elementProps, state) => {
+        const popupProps = { ...elementProps, "data-slot": dataSlot }
+        // SDK sheet submenus drill into their parent and need to stay inline.
+        if (target && state.nested && state.presentation === "popover") {
+          // Preserve root modality by keeping only the open submenu accessible in its host.
+          const portalProps = state.open ? mergeProps({ ref: keepAccessible }, popupProps) : popupProps
+          return createPortal(renderElement("div", portalProps, render, state), target)
+        }
+        return renderElement("div", popupProps, render, state)
+      }}
       {...props}
-    />
+    >
+      {(state) => (
+        <PortalContext value={defaultPortalOptions}>
+          {typeof children === "function" ? children(state) : children}
+        </PortalContext>
+      )}
+    </MenuContent>
   )
 }
 
@@ -174,7 +217,6 @@ function DropdownMenuContent({
   className,
   keepMounted,
   ref,
-  render,
   ...props
 }: ContentProps) {
   const portal = useContext(PortalContext)
@@ -186,12 +228,10 @@ function DropdownMenuContent({
 
   return (
     <DropdownMenuPopup
+      popupSlot="dropdown-menu-content"
       className={partClassName(cn(contentClassName, "w-(--anchor-width) min-w-32 shadow-md"), className)}
       ref={mergeProps({ ref: detectDialog }, { ref }).ref}
       keepMounted={keepMounted ?? portal.keepMounted ?? insideDialog}
-      render={(elementProps, state) =>
-        renderElement("div", { ...elementProps, "data-slot": "dropdown-menu-content" }, render, state)
-      }
       {...props}
     />
   )
@@ -379,6 +419,7 @@ function DropdownMenuSubContent({
 }: ContentProps) {
   return (
     <DropdownMenuPopup
+      popupSlot="dropdown-menu-sub-content"
       alignOffset={alignOffset}
       side={side}
       sideOffset={sideOffset}

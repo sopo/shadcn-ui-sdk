@@ -33,6 +33,7 @@ async function generateExamples(name, filenames) {
       const example = source
         .replaceAll('from "@/design/ui/stock-button"', 'from "@/design/ui/button"')
         .replaceAll('from "@/design/ui/stock-avatar"', 'from "@/design/ui/avatar"')
+        .replaceAll('from "@/design/ui/stock-dropdown-menu"', 'from "@/design/ui/dropdown-menu"')
         .replaceAll('from "@/design/ui/', 'from "@/components/ui/')
       return [filename, example]
     }),

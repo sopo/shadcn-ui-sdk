@@ -14,6 +14,7 @@ import { DropdownMenuRtlExample } from "./dropdown-menu-rtl-example"
 import { DropdownMenuShortcuts } from "./dropdown-menu-shortcuts"
 import { DropdownMenuSides } from "./dropdown-menu-sides"
 import { DropdownMenuSubmenu } from "./dropdown-menu-submenu"
+import { PortalContainer } from "./portal-container"
 import { ProjectActions } from "./project-actions"
 
 const examples = [
@@ -22,6 +23,7 @@ const examples = [
   ["Project Actions", ProjectActions],
   ["Sides", DropdownMenuSides],
   ["Submenu", DropdownMenuSubmenu],
+  ["Portal Container", PortalContainer],
   ["Shortcuts", DropdownMenuShortcuts],
   ["Icons", DropdownMenuIcons],
   ["Checkboxes", DropdownMenuCheckboxes],
