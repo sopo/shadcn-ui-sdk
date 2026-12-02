@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
-import { createAgent } from "@ui-sdk/react/agent"
 import { expect, waitFor } from "storybook/test"
 
-import { Accordion } from "@/components/generated/accordion"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/generated/accordion"
 import { AccordionBorders } from "@/components/generated/accordion-borders"
 import { AccordionCard } from "@/components/generated/accordion-card"
 import { AccordionControlled } from "@/components/generated/accordion-controlled"
@@ -26,8 +25,6 @@ const meta = {
 
 export default meta
 type Story = StoryObj<typeof meta>
-
-const agent = createAgent()
 
 export const Single: Story = {
   render: () => <AccordionDemo />,
@@ -57,14 +54,7 @@ export const ControlledState: Story = {
     await expect(state).toHaveTextContent("Open section: billing")
     await userEvent.click(canvas.getByRole("button", { name: "Delivery address" }))
     await expect(state).toHaveTextContent("Open section: delivery")
-
-    const checkout = agent.snapshot().find(({ label }) => label === "Checkout addresses")
-    const billing = checkout?.items?.find(({ label }) => label === "Billing address")
-    if (!checkout || !billing) {
-      throw new Error("The agent could not find the checkout accordion and its billing section")
-    }
-    const result = await agent.act({ steps: [{ ref: checkout.ref, action: "open", args: [billing.value] }] })
-    await expect(result.ok).toBe(true)
+    await userEvent.click(canvas.getByRole("button", { name: "Billing address" }))
     await expect(state).toHaveTextContent("Open section: billing")
   },
 }
@@ -81,13 +71,49 @@ export const Multiple: Story = {
 export const Disabled: Story = {
   render: () => <AccordionDisabled />,
   play: async ({ canvas, userEvent }) => {
-    canvas.getByRole("button", { name: "Can I access my account history?" }).focus()
-    await userEvent.tab()
+    const history = canvas.getByRole("button", { name: "Can I access my account history?" })
     const disabled = canvas.getByRole("button", { name: "Premium feature information" })
-    await expect(disabled).toHaveAttribute("aria-disabled", "true")
-    await expect(disabled).toHaveFocus()
-    await userEvent.keyboard("{Enter}")
+    const email = canvas.getByRole("button", { name: "How do I update my email address?" })
+
+    history.focus()
+    await userEvent.tab()
+    await expect(email).toHaveFocus()
+    await userEvent.tab({ shift: true })
+    await expect(history).toHaveFocus()
+    await expect(disabled).toBeDisabled()
+    disabled.click()
     await expect(disabled).toHaveAttribute("aria-expanded", "false")
+  },
+}
+
+export const LockedOpen: Story = {
+  render: () => (
+    <Accordion defaultValue={["history"]} collapsible={false}>
+      <AccordionItem value="history">
+        <AccordionTrigger render={<button id="history-trigger" />}>Account history</AccordionTrigger>
+        <AccordionContent render={<section id="history-panel" />}>Review your past activity.</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="premium" disabled>
+        <AccordionTrigger render={(props) => <button {...props} />}>Premium features</AccordionTrigger>
+        <AccordionContent>Review your premium features.</AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const history = canvas.getByRole("button", { name: "Account history" })
+    const premium = canvas.getByRole("button", { name: "Premium features" })
+    const panel = canvas.getByRole("region", { name: "Account history" })
+    await expect(history).toHaveAttribute("id", "history-trigger")
+    await expect(history).toHaveAttribute("aria-controls", "history-panel")
+    await expect(panel).toHaveAttribute("id", "history-panel")
+    await expect(panel).toHaveAttribute("aria-labelledby", "history-trigger")
+    await expect(history).toHaveAttribute("aria-disabled", "true")
+    await expect(history).not.toHaveAttribute("disabled")
+    history.focus()
+    await expect(history).toHaveFocus()
+    await userEvent.keyboard("{Enter}")
+    await expect(panel).toBeVisible()
+    await expect(premium).toBeDisabled()
   },
 }
 

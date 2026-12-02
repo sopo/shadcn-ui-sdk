@@ -74,16 +74,18 @@ const items = [
 ] as const
 
 export function AccordionRtl() {
-  const { t } = useTranslation(translations, "ar")
+  const { dir, t } = useTranslation(translations, "ar")
 
   return (
-    <Accordion defaultValue={["item-1"]} className="max-w-md">
-      {items.map((item) => (
-        <AccordionItem key={item.value} value={item.value}>
-          <AccordionTrigger>{t[item.questionKey]}</AccordionTrigger>
-          <AccordionContent>{t[item.answerKey]}</AccordionContent>
-        </AccordionItem>
-      ))}
-    </Accordion>
+    <div dir={dir}>
+      <Accordion defaultValue={["item-1"]} className="max-w-md">
+        {items.map((item) => (
+          <AccordionItem key={item.value} value={item.value}>
+            <AccordionTrigger>{t[item.questionKey]}</AccordionTrigger>
+            <AccordionContent>{t[item.answerKey]}</AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    </div>
   )
 }

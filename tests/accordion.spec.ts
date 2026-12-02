@@ -61,7 +61,7 @@ test("controlled and multiple accordions update independently through value arra
   await expect(privacy).toBeVisible()
 })
 
-test("Tab reaches disabled and enabled triggers without activating the disabled section", async ({
+test("Tab and Shift+Tab skip the disabled trigger and it cannot open its section", async ({
   consumer,
   page,
 }) => {
@@ -73,17 +73,18 @@ test("Tab reaches disabled and enabled triggers without activating the disabled 
 
   await history.focus()
   await page.keyboard.press("Tab")
-  await expect(premium).toBeFocused()
-  await expect(premium).toBeDisabled()
-  await page.keyboard.press("Enter")
-  await page.keyboard.press("Space")
-  await expect(premium).toHaveAttribute("aria-expanded", "false")
-  await page.keyboard.press("Tab")
   await expect(email).toBeFocused()
+  await page.keyboard.press("Shift+Tab")
+  await expect(history).toBeFocused()
+
+  await expect(premium).toHaveAttribute("disabled", "")
+  await expect(premium).toBeDisabled()
+  await premium.evaluate((button: HTMLButtonElement) => button.click())
+  await expect(premium).toHaveAttribute("aria-expanded", "false")
+
+  await page.keyboard.press("Tab")
   await page.keyboard.press("Enter")
   await expect(example.getByRole("region", { name: "How do I update my email address?" })).toBeVisible()
-  await page.keyboard.press("Shift+Tab")
-  await expect(premium).toBeFocused()
 })
 
 for (const { language, direction, first, second } of [

@@ -19,7 +19,6 @@ export default defineConfig({
             '@base-ui/react/input',
             '@base-ui/react/tabs',
             '@ui-sdk/react/accordion',
-            '@ui-sdk/react/agent',
             '@ui-sdk/react/avatar',
             '@ui-sdk/react/collapsible',
             '@ui-sdk/react/primitive',

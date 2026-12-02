@@ -10,7 +10,7 @@ import {
 import { renderElement } from "@ui-sdk/react/primitive"
 import { cn } from "cn"
 import { ChevronDownIcon, ChevronUpIcon } from "lucide-react"
-import type { ComponentProps } from "react"
+import { cloneElement, isValidElement, type ComponentProps } from "react"
 
 function mergeClassName<State>(
   styles: string,
@@ -50,8 +50,12 @@ function AccordionItem({
 function AccordionTrigger({
   className,
   children,
+  render,
   ...props
 }: ComponentProps<typeof AccordionTriggerPrimitive>) {
+  // Register a custom trigger ID before the primitive links the panel.
+  const renderId = isValidElement<{ id?: string }>(render) ? render.props.id : undefined
+
   return (
     <AccordionHeader className="flex">
       <AccordionTriggerPrimitive
@@ -61,6 +65,13 @@ function AccordionTrigger({
           className,
         )}
         {...props}
+        id={renderId ?? props.id}
+        render={(elementProps, state) => {
+          const element = renderElement("button", elementProps, render, state)
+          return element.type === "button" && state.disabled
+            ? cloneElement(element, { disabled: true })
+            : element
+        }}
       >
         {(state) => (
           <>
