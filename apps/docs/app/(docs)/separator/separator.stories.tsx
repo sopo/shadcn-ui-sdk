@@ -44,7 +44,21 @@ export const Menu: Story = {
 }
 
 export const List: Story = {
+  parameters: { layout: "padded" },
+  decorators: [
+    (Story) => (
+      <div className="flex justify-center">
+        <Story />
+      </div>
+    ),
+  ],
   render: () => <SeparatorList />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole("separator")).toHaveLength(2)
+    const label = canvas.getByText("Item 1").getBoundingClientRect()
+    const value = canvas.getByText("Value 1").getBoundingClientRect()
+    await expect(value.left - label.right).toBeGreaterThan(16)
+  },
 }
 
 export const Decorative: Story = {
