@@ -15,6 +15,7 @@ import { DropdownMenuExamples } from "./dropdown-menu-examples"
 import { RadioGroupExamples } from "./radio-group-examples"
 import { SeparatorExamples } from "./separator-examples"
 import { SwitchExamples } from "./switch-examples"
+import { ToastExamples } from "./toast-examples"
 import { ToggleExamples } from "./toggle-examples"
 import { TooltipExamples } from "./tooltip-examples"
 import { TraceExamples } from "./trace-examples"
@@ -58,6 +59,8 @@ function App() {
       return <SeparatorExamples />
     case "/switch":
       return <SwitchExamples />
+    case "/toast":
+      return <ToastExamples />
     case "/toggle":
       return <ToggleExamples />
     case "/tooltip":
