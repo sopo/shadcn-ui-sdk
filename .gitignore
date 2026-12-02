@@ -3,6 +3,7 @@ dist/
 public/r/
 playwright-report/
 test-results/
+fixtures/consumer/src/design/ui/alert-dialog.tsx
 fixtures/consumer/src/design/ui/avatar.tsx
 fixtures/consumer/src/design/ui/button.tsx
 fixtures/consumer/src/design/ui/checkbox.tsx

@@ -52,7 +52,7 @@ test("visitors can move between adjacent docs pages", async ({ page }) => {
 
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(pagination.getByRole("link")).toHaveCount(2)
-  await expect(pagination.getByRole("link", { name: "Next Avatar" })).toBeVisible()
+  await expect(pagination.getByRole("link", { name: "Next Alert Dialog" })).toBeVisible()
   await pagination.getByRole("link", { name: "Previous Installation" }).click()
   await expect(page).toHaveURL(/\/installation$/)
 })

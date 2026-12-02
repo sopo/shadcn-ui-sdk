@@ -1,6 +1,7 @@
 export const LINKS = {
   INSTALLATION: "/installation",
   ACCORDION: "/accordion",
+  ALERT_DIALOG: "/alert-dialog",
   AVATAR: "/avatar",
   BUTTON: "/button",
   CHECKBOX: "/checkbox",
@@ -30,6 +31,7 @@ export const DOCS_SECTIONS: {
     title: "Components",
     links: [
       { href: LINKS.ACCORDION, label: "Accordion" },
+      { href: LINKS.ALERT_DIALOG, label: "Alert Dialog" },
       { href: LINKS.AVATAR, label: "Avatar" },
       { href: LINKS.BUTTON, label: "Button" },
       { href: LINKS.CHECKBOX, label: "Checkbox" },

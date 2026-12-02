@@ -3,6 +3,7 @@ import { useState } from "react"
 import { createRoot } from "react-dom/client"
 import { Button } from "@/design/ui/button"
 import { AccordionExamples } from "./accordion-examples"
+import { AlertDialogExamples } from "./alert-dialog-examples"
 import { AvatarExamples } from "./avatar-examples"
 import { ButtonExamples } from "./button-examples"
 import { CheckboxForm } from "./checkbox-examples/checkbox-form"
@@ -36,6 +37,8 @@ function App() {
   switch (window.location.pathname) {
     case "/accordion":
       return <AccordionExamples />
+    case "/alert-dialog":
+      return <AlertDialogExamples />
     case "/avatar":
       return <AvatarExamples />
     case "/collapsible":
