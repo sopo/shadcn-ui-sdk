@@ -18,6 +18,7 @@ import { SwitchExamples } from "./switch-examples"
 import { ToastExamples } from "./toast-examples"
 import { ToggleExamples } from "./toggle-examples"
 import { TooltipExamples } from "./tooltip-examples"
+import { TraceExamples } from "./trace-examples"
 import "./index.css"
 
 function Consumer() {
@@ -64,6 +65,8 @@ function App() {
       return <ToggleExamples />
     case "/tooltip":
       return <TooltipExamples />
+    case "/trace":
+      return <TraceExamples />
     default:
       return <Consumer />
   }
