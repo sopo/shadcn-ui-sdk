@@ -1,0 +1,6 @@
+export const avatarPortraits = /https:\/\/github\.com\/[^/]+\.png$/
+
+export const avatarTestImage = {
+  contentType: "image/svg+xml",
+  body: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="teal"/></svg>',
+}
