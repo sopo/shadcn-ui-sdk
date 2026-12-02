@@ -13,6 +13,7 @@ export const LINKS = {
   SWITCH: "/switch",
   TOGGLE: "/toggle",
   TOOLTIP: "/tooltip",
+  TRACE: "/trace",
   GITHUB: "https://github.com/sopo/shadcn-ui-sdk",
   ISSUES: "https://github.com/sopo/shadcn-ui-sdk/issues",
 } as const
@@ -47,6 +48,7 @@ export const DOCS_SECTIONS: {
       { href: LINKS.SWITCH, label: "Switch" },
       { href: LINKS.TOGGLE, label: "Toggle" },
       { href: LINKS.TOOLTIP, label: "Tooltip" },
+      { href: LINKS.TRACE, label: "Trace" },
     ],
   },
 ]
