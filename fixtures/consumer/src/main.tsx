@@ -9,6 +9,7 @@ import { ButtonExamples } from "./button-examples"
 import { CheckboxForm } from "./checkbox-examples/checkbox-form"
 import { CheckboxInvalid } from "./checkbox-examples/checkbox-invalid"
 import { CheckboxTable } from "./checkbox-examples/checkbox-table"
+import { ComboboxExamples } from "./combobox-examples"
 import { CollapsibleExamples } from "./collapsible-examples"
 import { SeparatorExamples } from "./separator-examples"
 import { SwitchExamples } from "./switch-examples"
@@ -43,6 +44,8 @@ function App() {
       return <AvatarExamples />
     case "/collapsible":
       return <CollapsibleExamples />
+    case "/combobox":
+      return <ComboboxExamples />
     case "/separator":
       return <SeparatorExamples />
     case "/switch":

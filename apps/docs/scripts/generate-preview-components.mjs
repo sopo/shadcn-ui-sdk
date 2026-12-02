@@ -11,7 +11,10 @@ async function generateRegistryComponent(name) {
   if (typeof component?.content !== "string") {
     throw new Error(`The ${name} registry item has no component source`)
   }
-  await writeFile(new URL(`${name}.tsx`, output), component.content)
+  const source = component.content
+    .replaceAll('from "@/components/ui/button"', 'from "./stock-button"')
+    .replaceAll('from "@/components/ui/input-group"', 'from "./input-group"')
+  await writeFile(new URL(`${name}.tsx`, output), source)
 }
 
 async function generateCompanion(name) {
@@ -41,8 +44,8 @@ async function generateExamples(name, filenames) {
 
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "separator", "switch", "tooltip"].map(generateRegistryComponent),
-  ...["card", "dropdown-menu", "field", "input", "kbd", "label", "stock-button", "table", "tabs"].map(generateCompanion),
+  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "separator", "switch", "tooltip"].map(generateRegistryComponent),
+  ...["card", "dropdown-menu", "field", "input", "input-group", "item", "kbd", "label", "stock-button", "stock-separator", "table", "tabs", "textarea"].map(generateCompanion),
   generateExamples("accordion", [
     "accordion-basic.tsx",
     "accordion-borders.tsx",
@@ -88,6 +91,20 @@ await Promise.all([
     "collapsible-rtl-example.tsx",
     "collapsible-rtl.tsx",
     "collapsible-settings.tsx",
+  ]),
+  generateExamples("combobox", [
+    "combobox-auto-highlight.tsx",
+    "combobox-basic.tsx",
+    "combobox-clear.tsx",
+    "combobox-custom-items.tsx",
+    "combobox-disabled.tsx",
+    "combobox-groups.tsx",
+    "combobox-input-group.tsx",
+    "combobox-invalid.tsx",
+    "combobox-multiple.tsx",
+    "combobox-popup.tsx",
+    "combobox-rtl-example.tsx",
+    "combobox-rtl.tsx",
   ]),
   generateExamples("separator", [
     "separator-decorative.tsx",
