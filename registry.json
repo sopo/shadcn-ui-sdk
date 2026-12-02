@@ -286,6 +286,31 @@
       ]
     },
     {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "Styled, accessible notifications built on UI SDK.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.17",
+        "@ui-sdk/core@0.1.0-beta.17",
+        "cn@0.5.2",
+        "lucide-react@1.83.0"
+      ],
+      "registryDependencies": ["button"],
+      "files": [
+        {
+          "path": "registry/ui/toast.tsx",
+          "type": "registry:ui",
+          "target": "@ui/toast.tsx"
+        },
+        {
+          "path": "registry/licenses/shadcn-ui.txt",
+          "type": "registry:file",
+          "target": "~/licenses/shadcn-ui.txt"
+        }
+      ]
+    },
+    {
       "name": "toggle",
       "type": "registry:ui",
       "title": "Toggle",
@@ -310,6 +335,33 @@
       ]
     },
     {
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "title": "Toggle Group",
+      "description": "A styled, accessible group of toggle buttons built on UI SDK.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.17",
+        "@ui-sdk/core@0.1.0-beta.17",
+        "class-variance-authority@0.7.1",
+        "cn@0.5.2"
+      ],
+      "registryDependencies": [
+        "@ui-sdk/toggle"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/toggle-group.tsx",
+          "type": "registry:ui",
+          "target": "@ui/toggle-group.tsx"
+        },
+        {
+          "path": "registry/licenses/shadcn-ui.txt",
+          "type": "registry:file",
+          "target": "~/licenses/shadcn-ui.txt"
+        }
+      ]
+    },
+    {
       "name": "tooltip",
       "type": "registry:ui",
       "title": "Tooltip",
@@ -324,6 +376,30 @@
           "path": "registry/ui/tooltip.tsx",
           "type": "registry:ui",
           "target": "@ui/tooltip.tsx"
+        },
+        {
+          "path": "registry/licenses/shadcn-ui.txt",
+          "type": "registry:file",
+          "target": "~/licenses/shadcn-ui.txt"
+        }
+      ]
+    },
+    {
+      "name": "trace",
+      "type": "registry:ui",
+      "title": "Trace",
+      "description": "Activity rows with statuses, links, and expandable details built on UI SDK.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.17",
+        "@ui-sdk/core@0.1.0-beta.17",
+        "cn@0.5.2",
+        "lucide-react@1.83.0"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/trace.tsx",
+          "type": "registry:ui",
+          "target": "@ui/trace.tsx"
         },
         {
           "path": "registry/licenses/shadcn-ui.txt",

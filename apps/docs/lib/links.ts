@@ -12,8 +12,11 @@ export const LINKS = {
   SEPARATOR: "/separator",
   SWITCH: "/switch",
   TEXTAREA: "/textarea",
+  TOAST: "/toast",
   TOGGLE: "/toggle",
+  TOGGLE_GROUP: "/toggle-group",
   TOOLTIP: "/tooltip",
+  TRACE: "/trace",
   GITHUB: "https://github.com/sopo/shadcn-ui-sdk",
   ISSUES: "https://github.com/sopo/shadcn-ui-sdk/issues",
 } as const
@@ -47,8 +50,11 @@ export const DOCS_SECTIONS: {
       { href: LINKS.SEPARATOR, label: "Separator" },
       { href: LINKS.SWITCH, label: "Switch" },
       { href: LINKS.TEXTAREA, label: "Textarea" },
+      { href: LINKS.TOAST, label: "Toast" },
       { href: LINKS.TOGGLE, label: "Toggle" },
+      { href: LINKS.TOGGLE_GROUP, label: "Toggle Group" },
       { href: LINKS.TOOLTIP, label: "Tooltip" },
+      { href: LINKS.TRACE, label: "Trace" },
     ],
   },
 ]

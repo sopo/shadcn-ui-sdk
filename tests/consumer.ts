@@ -12,8 +12,9 @@ import { test as base } from "@playwright/test"
 const run = promisify(execFile)
 const repo = fileURLToPath(new URL("../", import.meta.url))
 const fixture = join(repo, "fixtures/consumer")
-const registryItems = ["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "radio-group", "separator", "switch", "textarea", "toggle", "tooltip"]
-const itemsWithStockDependencies = ["alert-dialog", "combobox"]
+const registryItems = ["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "radio-group", "separator", "switch", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace"]
+const itemsWithStockDependencies = ["alert-dialog", "combobox", "toast"]
+const itemsUsingStockButton = ["alert-dialog", "toast"]
 const fixtureExclusions = new Set(["node_modules", "dist", "input-group.tsx", ...registryItems.map((item) => item + ".tsx")])
 
 type Consumer = {
@@ -96,22 +97,27 @@ export async function withInstalledComponents(
     await run("pnpm", ["install", "--frozen-lockfile"], { cwd: directory })
     const withStock = itemsWithStockDependencies.map((item) => "@ui-sdk/" + item)
     await run("pnpm", ["exec", "shadcn", "add", ...withStock, "--yes", "--cwd", directory], { cwd: repo })
-    // Keep the stock Button and installed Alert Dialog together for runtime tests.
-    const stock = join(directory, "src/design/stock-alert-dialog")
-    await mkdir(stock)
-    await Promise.all(["alert-dialog.tsx", "button.tsx"].map((file) =>
-      cp(join(directory, "src/design/ui", file), join(stock, file)),
-    ))
-    const items = registryItems.filter((item) => !itemsWithStockDependencies.includes(item)).map((item) => "@ui-sdk/" + item)
+    // Preserve the stock Button for the installed components that compose it.
+    const stockAliases = await Promise.all(itemsUsingStockButton.map(async (item) => {
+      const stock = join(directory, "src/design/stock-" + item)
+      const filename = item + ".tsx"
+      await mkdir(stock)
+      await Promise.all([filename, "button.tsx"].map((file) =>
+        cp(join(directory, "src/design/ui", file), join(stock, file)),
+      ))
+      return { find: "@/design/ui/" + item, replacement: join(stock, filename) }
+    }))
+    // Toggle Group installs Toggle through its registry dependency.
+    const items = registryItems
+      .filter((item) => item !== "toggle" && !itemsWithStockDependencies.includes(item))
+      .map((item) => "@ui-sdk/" + item)
     await run("pnpm", ["exec", "shadcn", "add", ...items, "--yes", "--overwrite", "--cwd", directory], { cwd: repo })
     await run("pnpm", ["run", "build"], { cwd: directory })
     const resolve = createRequire(join(directory, "package.json")).resolve
     const { createServer: createViteServer } = await import(pathToFileURL(resolve("vite")).href)
     const vite = await createViteServer({
       root: directory,
-      resolve: {
-        alias: [{ find: "@/design/ui/alert-dialog", replacement: join(stock, "alert-dialog.tsx") }],
-      },
+      resolve: { alias: stockAliases },
       server: { host: "127.0.0.1", port: 0 },
     })
     try {

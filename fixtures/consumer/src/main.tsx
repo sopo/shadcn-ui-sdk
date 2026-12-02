@@ -16,8 +16,11 @@ import { RadioGroupExamples } from "./radio-group-examples"
 import { SeparatorExamples } from "./separator-examples"
 import { SwitchExamples } from "./switch-examples"
 import { TextareaExamples } from "./textarea-examples"
+import { ToastExamples } from "./toast-examples"
 import { ToggleExamples } from "./toggle-examples"
+import { ToggleGroupExamples } from "./toggle-group-examples"
 import { TooltipExamples } from "./tooltip-examples"
+import { TraceExamples } from "./trace-examples"
 import "./index.css"
 
 function Consumer() {
@@ -60,10 +63,16 @@ function App() {
       return <SwitchExamples />
     case "/textarea":
       return <TextareaExamples />
+    case "/toast":
+      return <ToastExamples />
     case "/toggle":
       return <ToggleExamples />
+    case "/toggle-group":
+      return <ToggleGroupExamples />
     case "/tooltip":
       return <TooltipExamples />
+    case "/trace":
+      return <TraceExamples />
     default:
       return <Consumer />
   }
