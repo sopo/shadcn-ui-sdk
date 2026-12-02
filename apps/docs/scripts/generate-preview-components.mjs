@@ -35,6 +35,7 @@ async function generateExamples(name, filenames, stockComponents = []) {
         .replaceAll('from "@/design/ui/stock-button"', 'from "@/design/ui/button"')
         .replaceAll('from "@/design/ui/stock-avatar"', 'from "@/design/ui/avatar"')
         .replaceAll('from "@/design/ui/stock-dropdown-menu"', 'from "@/design/ui/dropdown-menu"')
+        .replaceAll('from "@/design/ui/stock-tabs"', 'from "@/design/ui/tabs"')
         .replaceAll('from "@/design/ui/', 'from "@/components/ui/')
       const companions = stockComponents.filter((component) =>
         example.includes(`from "@/components/ui/${component}"`),
@@ -53,8 +54,8 @@ async function generateExamples(name, filenames, stockComponents = []) {
 
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "radio-group", "resizable", "separator", "switch", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace"].map(generateRegistryComponent),
-  ...["card", "code-block", "dialog", "field", "input", "input-group", "item", "kbd", "label", "sheet", "stock-avatar", "stock-button", "stock-dropdown-menu", "stock-separator", "table", "tabs"].map(generateCompanion),
+  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "radio-group", "resizable", "separator", "switch", "tabs", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace"].map(generateRegistryComponent),
+  ...["card", "code-block", "dialog", "field", "input", "input-group", "item", "kbd", "label", "sheet", "stock-avatar", "stock-button", "stock-dropdown-menu", "stock-separator", "stock-tabs", "table"].map(generateCompanion),
   generateExamples("accordion", [
     "accordion-basic.tsx",
     "accordion-borders.tsx",
@@ -176,6 +177,16 @@ await Promise.all([
     "switch-rtl-example.tsx",
     "switch-sizes.tsx",
   ]),
+  generateExamples("tabs", [
+    "tabs-controlled.tsx",
+    "tabs-demo.tsx",
+    "tabs-disabled.tsx",
+    "tabs-icons.tsx",
+    "tabs-line.tsx",
+    "tabs-rtl-example.tsx",
+    "tabs-rtl.tsx",
+    "tabs-vertical.tsx",
+  ], ["card"]),
   generateExamples("textarea", [
     "textarea-button.tsx",
     "textarea-demo.tsx",

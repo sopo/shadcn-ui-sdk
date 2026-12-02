@@ -16,6 +16,7 @@ import { RadioGroupExamples } from "./radio-group-examples"
 import { ResizableExamples } from "./resizable-examples"
 import { SeparatorExamples } from "./separator-examples"
 import { SwitchExamples } from "./switch-examples"
+import { TabsExamples } from "./tabs-examples"
 import { TextareaExamples } from "./textarea-examples"
 import { ToastExamples } from "./toast-examples"
 import { ToggleExamples } from "./toggle-examples"
@@ -64,6 +65,8 @@ function App() {
       return <SeparatorExamples />
     case "/switch":
       return <SwitchExamples />
+    case "/tabs":
+      return <TabsExamples />
     case "/textarea":
       return <TextareaExamples />
     case "/toast":
