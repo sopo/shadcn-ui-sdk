@@ -31,7 +31,7 @@ export const Action: Story = {
     const title = within(viewport).getByText("Event created", { exact: true })
     await waitFor(() => expect(title).toBeVisible())
     await userEvent.click(action)
-    await waitFor(() => expect(viewport).not.toBeVisible())
+    await waitFor(() => expect(notifications.queryByRole("region", { name: "Notifications" })).toBeNull())
   },
 }
 
