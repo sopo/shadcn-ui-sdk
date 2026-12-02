@@ -31,7 +31,7 @@ test("Textarea docs expose editable previews, copyable installation, and the pri
   await expect(english).toHaveCSS("direction", "ltr")
   await expect(english).toHaveValue("ملاحظات")
 
-  await expect(page.getByRole("link", { name: "UI SDK Textarea API Reference" }))
+  await expect(page.getByRole("link", { name: "UI SDK Textarea primitive API reference", exact: true }))
     .toHaveAttribute("href", "https://ui-sdk.dev/docs/react/components/textarea#api-reference")
 
   const served = await request.get("/r/textarea.json")

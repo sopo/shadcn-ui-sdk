@@ -85,17 +85,30 @@ export default function TextareaPage() {
 
       <section aria-labelledby={headings.apiReference.id} className="flex flex-col gap-3">
         <DocsHeading heading={headings.apiReference} />
+        <p className="text-sm text-muted-foreground">
+          The registry <code>Textarea</code> accepts the props of React’s native <code>{"<textarea>"}</code>.
+        </p>
+        <p className="text-sm text-muted-foreground">
+          Pass <code>rows</code> to use the browser’s native row sizing. Omit it to let the textarea
+          grow with its content. For Vega’s content sizing with a <code>rows</code> prop, pass{" "}
+          <code>{'className="field-sizing-content"'}</code>.
+        </p>
+        <p className="text-sm text-muted-foreground">
+          To associate stock shadcn <code>FieldDescription</code> text with the textarea, give the description
+          an <code>id</code> and set the textarea’s <code>aria-describedby</code> to that ID. See the{" "}
+          <a href="#controlled-form" className="docs-nav-link">Controlled form example</a>.
+        </p>
         <a
-          href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/textarea"
+          href="https://react.dev/reference/react-dom/components/textarea#props"
           className="docs-nav-link self-start text-sm"
         >
-          Native textarea attributes
+          React <code>{"<textarea>"}</code> props
         </a>
         <a
           href="https://ui-sdk.dev/docs/react/components/textarea#api-reference"
           className="docs-nav-link self-start text-sm"
         >
-          UI SDK Textarea API Reference
+          UI SDK Textarea primitive API reference
         </a>
       </section>
     </DocsArticle>
