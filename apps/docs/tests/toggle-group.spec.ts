@@ -33,7 +33,11 @@ test("Toggle Group is navigable and serves its install command, previews, and re
   await expect(underline).toBeFocused()
   await expect(underline).toHaveAttribute("aria-pressed", "false")
 
-  await expect(page.getByRole("row", { name: /spacing.*number.*2/ })).toBeVisible()
+  const groupProps = page.getByRole("table", { name: "ToggleGroup", exact: true })
+  await expect(groupProps.getByRole("row", { name: /spacing.*number.*2/ })).toBeVisible()
+  const itemProps = page.getByRole("table", { name: "ToggleGroupItem", exact: true })
+  await expect(itemProps.getByRole("row", { name: /variant.*Inherited from ToggleGroup/ })).toBeVisible()
+  await expect(itemProps.getByRole("row", { name: /size.*Inherited from ToggleGroup/ })).toBeVisible()
   await expect(page.getByRole("link", { name: "UI SDK Toggle API Reference" }))
     .toHaveAttribute("href", "https://ui-sdk.dev/docs/react/components/toggle#api-reference")
   const item = await request.get("/r/toggle-group.json")

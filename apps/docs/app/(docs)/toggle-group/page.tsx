@@ -45,6 +45,7 @@ const headings = {
   apiReference: { id: "api-reference", title: "API Reference" },
 }
 
+// The tested usage example wraps this JSX in a component. Show the JSX inline here.
 const usageCode = `import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 
 <ToggleGroup type="single">
@@ -55,14 +56,24 @@ const usageCode = `import { ToggleGroup, ToggleGroupItem } from "@/components/ui
 
 const exampleCode = { ...toggleGroupExampleCode, ...sharedExampleCode }
 
+const styleProps = [
+  ["variant", '"default" | "outline"'],
+  ["size", '"default" | "sm" | "lg"'],
+] as const
+
 const groupProps = [
-  ["variant", '"default" | "outline"', '"default"'],
-  ["size", '"default" | "sm" | "lg"', '"default"'],
+  ...styleProps.map(([prop, type]) => [prop, type, '"default"']),
   ["spacing", "number", "2"],
   ["type", '"single" | "multiple"', '"single"'],
   ["loopFocus", "boolean", "true"],
   ["value", "readonly string[]", "—"],
   ["defaultValue", "readonly string[]", "[]"],
+]
+
+const itemProps = styleProps.map(([prop, type]) => [prop, type, "Inherited from ToggleGroup"])
+const apiProps = [
+  { name: "ToggleGroup", props: groupProps },
+  { name: "ToggleGroupItem", props: itemProps },
 ]
 
 export default function ToggleGroupPage() {
@@ -102,47 +113,55 @@ export default function ToggleGroupPage() {
 
       <section aria-labelledby={headings.apiReference.id} className="flex flex-col gap-3">
         <DocsHeading heading={headings.apiReference} />
-        <div
-          role="region"
-          aria-label="ToggleGroup props table"
-          tabIndex={0}
-          className="overflow-x-auto rounded-xl bg-primary/4"
-        >
-          <table className="w-full min-w-80 text-left text-sm">
-            <caption className="sr-only">ToggleGroup props</caption>
-            <thead>
-              <tr>
-                <th scope="col" className="p-3 font-semibold">Prop</th>
-                <th scope="col" className="p-3 font-semibold">Type</th>
-                <th scope="col" className="p-3 font-semibold">Default</th>
-              </tr>
-            </thead>
-            <tbody>
-              {groupProps.map(([prop, type, defaultValue]) => (
-                <tr key={prop} className="border-t border-border align-top">
-                  <th scope="row" className="p-3 font-normal"><code>{prop}</code></th>
-                  <td className="p-3"><code>{type}</code></td>
-                  <td className="p-3"><code>{defaultValue}</code></td>
+        {apiProps.map(({ name, props }) => (
+          <div
+            key={name}
+            role="region"
+            aria-label={`${name} props table`}
+            tabIndex={0}
+            className="overflow-x-auto rounded-xl bg-primary/4"
+          >
+            <table className="w-full min-w-80 text-left text-sm">
+              <caption className="px-3 pt-3 text-left font-semibold">{name}</caption>
+              <thead>
+                <tr>
+                  <th scope="col" className="p-3 font-semibold">Prop</th>
+                  <th scope="col" className="p-3 font-semibold">Type</th>
+                  <th scope="col" className="p-3 font-semibold">Default</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {props.map(([prop, type, defaultValue]) => (
+                  <tr key={prop} className="border-t border-border align-top">
+                    <th scope="row" className="p-3 font-normal"><code>{prop}</code></th>
+                    <td className="p-3"><code>{type}</code></td>
+                    <td className="p-3">{defaultValue}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
         <div className="flex flex-col gap-2 text-sm">
           <p>
-            <code>ToggleGroupItem</code> inherits <code>variant</code> and <code>size</code>.
-            Set either prop on an item to override its group. Use <code>{"spacing={0}"}</code> for connected items.
-          </p>
-          <p>
-            <code>value</code>, <code>defaultValue</code>, and <code>onValueChange</code> use arrays in both
-            selection modes. An explicit <code>multiple</code> prop takes precedence over <code>type</code>.
+            Use <code>{"spacing={0}"}</code> for connected items. An explicit <code>multiple</code> prop
+            takes precedence over <code>type</code>. <code>onValueChange</code> receives an array in both modes.
           </p>
           <h3 className="font-semibold">Migrating from Base UI</h3>
           <ul className="flex list-disc flex-col gap-1 ps-5">
+            <li>
+              In multiple selection, <code>onValueChange</code> reports values in document order.
+              Base UI appends each newly pressed value.
+            </li>
             <li>Disabled items remain reachable with arrow keys and report <code>aria-disabled</code>. Activation leaves selection unchanged.</li>
             <li>
               In <code>onValueChange</code>, update checks for Base UI’s <code>{'"none"'}</code> reason to check
               UI SDK’s <code>{'"item-press"'}</code> or <code>{'"imperative"'}</code> reason.
+            </li>
+            <li>
+              Call <code>details.cancel()</code> to cancel an uncontrolled change. For controlled selection,
+              keep the current <code>value</code> to decline a change. Read <code>details.canceled</code> in place
+              of <code>details.isCanceled</code>. <code>details.allowPropagation()</code> is specific to Base UI.
             </li>
             <li>
               Remove <code>nativeButton</code> from an item with a custom <code>render</code> and forward

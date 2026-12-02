@@ -1,6 +1,7 @@
 "use client"
 
 import { createContext, useContext, type ComponentProps, type CSSProperties } from "react"
+import { renderElement } from "@ui-sdk/react/primitive"
 import {
   Toggle as TogglePrimitive,
   ToggleGroup as ToggleGroupPrimitive,
@@ -85,6 +86,7 @@ function ToggleGroup<Value extends string = string>({
 
 function ToggleGroupItem({
   className,
+  render,
   size,
   variant,
   ...props
@@ -96,7 +98,9 @@ function ToggleGroupItem({
 
   return (
     <TogglePrimitive
-      render={<button data-slot="toggle-group-item" />}
+      render={(elementProps, state) =>
+        renderElement("button", { ...elementProps, "data-slot": "toggle-group-item" }, render, state)
+      }
       data-variant={resolvedVariant}
       data-size={resolvedSize}
       data-spacing={context.spacing}
