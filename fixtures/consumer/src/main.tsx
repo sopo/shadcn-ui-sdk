@@ -13,6 +13,7 @@ import { ComboboxExamples } from "./combobox-examples"
 import { CollapsibleExamples } from "./collapsible-examples"
 import { SeparatorExamples } from "./separator-examples"
 import { SwitchExamples } from "./switch-examples"
+import { ToggleExamples } from "./toggle-examples"
 import { TooltipExamples } from "./tooltip-examples"
 import "./index.css"
 
@@ -50,6 +51,8 @@ function App() {
       return <SeparatorExamples />
     case "/switch":
       return <SwitchExamples />
+    case "/toggle":
+      return <ToggleExamples />
     case "/tooltip":
       return <TooltipExamples />
     default:

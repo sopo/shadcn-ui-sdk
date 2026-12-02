@@ -27,6 +27,7 @@ export default defineConfig({
             '@ui-sdk/react/collapsible',
             '@ui-sdk/react/combobox',
             '@ui-sdk/react/primitive',
+            '@ui-sdk/react/toggle',
             '@ui-sdk/react/tooltip',
           ],
         },
