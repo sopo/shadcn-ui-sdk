@@ -18,8 +18,9 @@ export type Translations = Record<
 const LanguageContext = createContext<Language | undefined>(undefined)
 
 export function useTranslation(translations: Translations, defaultLanguage: Language) {
-  const { dir, values: t } = translations[useContext(LanguageContext) ?? defaultLanguage]
-  return { dir, t }
+  const language = useContext(LanguageContext) ?? defaultLanguage
+  const { dir, values: t } = translations[language]
+  return { dir, t, language }
 }
 
 export function LanguageSelector({

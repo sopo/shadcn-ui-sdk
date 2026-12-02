@@ -21,6 +21,7 @@ async function generateCompanion(name) {
 }
 
 async function generateExamples(name, filenames) {
+  const exportName = name.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())
   const examples = await Promise.all(
     filenames.map(async (filename) => {
       const source = (await readFile(new URL(`${name}-examples/${filename}`, fixture), "utf8"))
@@ -34,13 +35,13 @@ async function generateExamples(name, filenames) {
   )
   await writeFile(
     new URL(`${name}-example-code.ts`, output),
-    `export const ${name}ExampleCode = ${JSON.stringify(Object.fromEntries(examples), null, 2)}\n`,
+    `export const ${exportName}ExampleCode = ${JSON.stringify(Object.fromEntries(examples), null, 2)}\n`,
   )
 }
 
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["accordion", "avatar", "button", "checkbox", "collapsible", "separator", "switch", "tooltip"].map(generateRegistryComponent),
+  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "separator", "switch", "tooltip"].map(generateRegistryComponent),
   ...["card", "dropdown-menu", "field", "input", "kbd", "label", "stock-button", "table", "tabs"].map(generateCompanion),
   generateExamples("accordion", [
     "accordion-basic.tsx",
@@ -52,6 +53,18 @@ await Promise.all([
     "accordion-multiple.tsx",
     "accordion-rtl-example.tsx",
     "accordion-rtl.tsx",
+  ]),
+  generateExamples("alert-dialog", [
+    "alert-dialog-basic.tsx",
+    "alert-dialog-confirmation.tsx",
+    "alert-dialog-demo.tsx",
+    "alert-dialog-destructive.tsx",
+    "alert-dialog-media.tsx",
+    "alert-dialog-portal.tsx",
+    "alert-dialog-rtl-example.tsx",
+    "alert-dialog-rtl.tsx",
+    "alert-dialog-small-media.tsx",
+    "alert-dialog-small.tsx",
   ]),
   generateExamples("avatar", [
     "avatar-badge-icon.tsx",
