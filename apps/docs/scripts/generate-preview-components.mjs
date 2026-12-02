@@ -53,8 +53,8 @@ async function generateExamples(name, filenames, stockComponents = []) {
 
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "radio-group", "separator", "switch", "toggle", "toggle-group", "tooltip"].map(generateRegistryComponent),
-  ...["card", "dialog", "field", "input", "input-group", "item", "kbd", "label", "stock-avatar", "stock-button", "stock-dropdown-menu", "stock-separator", "table", "tabs", "textarea"].map(generateCompanion),
+  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "radio-group", "separator", "switch", "toast", "toggle", "toggle-group", "tooltip", "trace"].map(generateRegistryComponent),
+  ...["card", "code-block", "dialog", "field", "input", "input-group", "item", "kbd", "label", "sheet", "stock-avatar", "stock-button", "stock-dropdown-menu", "stock-separator", "table", "tabs", "textarea"].map(generateCompanion),
   generateExamples("accordion", [
     "accordion-basic.tsx",
     "accordion-borders.tsx",
@@ -166,6 +166,11 @@ await Promise.all([
     "switch-rtl-example.tsx",
     "switch-sizes.tsx",
   ]),
+  generateExamples("toast", [
+    "toast-demo.tsx",
+    "toast-promise.tsx",
+    "toast-types.tsx",
+  ]),
   generateExamples("toggle", [
     "toggle-controlled.tsx",
     "toggle-demo.tsx",
@@ -197,4 +202,15 @@ await Promise.all([
     "tooltip-rtl.tsx",
     "tooltip-sides.tsx",
   ]),
+  generateExamples("trace", [
+    "trace-collapsible.tsx",
+    "trace-description.tsx",
+    "trace-dialog.tsx",
+    "trace-link.tsx",
+    "trace-open.tsx",
+    "trace-sheet.tsx",
+    "trace-static.tsx",
+    "trace-status.tsx",
+    "trace-turn.tsx",
+  ], ["button", "code-block", "dialog", "sheet"]),
 ])
