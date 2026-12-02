@@ -1,6 +1,16 @@
 "use client"
 
-import type { ComponentProps } from "react"
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useId,
+  useLayoutEffect,
+  useState,
+  type ComponentProps,
+  type Dispatch,
+  type SetStateAction,
+} from "react"
 import { renderElement } from "@ui-sdk/react/primitive"
 import {
   Tabs as TabsPrimitive,
@@ -43,6 +53,20 @@ const triggerStyles = [
 
 const contentStyles = "flex-1 text-sm outline-none"
 
+const TabsFocusContext = createContext<{
+  focusedTab: string | null
+  setFocusedTab: Dispatch<SetStateAction<string | null>>
+} | null>(null)
+
+function mergeClassName<State>(
+  styles: string | string[],
+  className: string | ((state: State) => string | undefined) | undefined,
+) {
+  return typeof className === "function"
+    ? (state: State) => cn(styles, className(state))
+    : cn(styles, className)
+}
+
 function Tabs<Value extends string = string>({
   className,
   activation = "manual",
@@ -52,9 +76,7 @@ function Tabs<Value extends string = string>({
     <TabsPrimitive<Value>
       data-slot="tabs"
       activation={activation}
-      className={typeof className === "function"
-        ? (state) => cn(rootStyles, className(state))
-        : cn(rootStyles, className)}
+      className={mergeClassName(rootStyles, className)}
       {...props}
     />
   )
@@ -65,30 +87,55 @@ function TabsList({
   variant = "default",
   ...props
 }: ComponentProps<typeof TabsListPrimitive> & VariantProps<typeof tabsListVariants>) {
-  const styles = tabsListVariants({ variant })
+  const [focusedTab, setFocusedTab] = useState<string | null>(null)
 
   return (
-    <TabsListPrimitive
-      data-slot="tabs-list"
-      data-variant={variant}
-      className={typeof className === "function"
-        ? (state) => cn(styles, className(state))
-        : cn(styles, className)}
-      {...props}
-    />
+    <TabsFocusContext value={{ focusedTab, setFocusedTab }}>
+      <TabsListPrimitive
+        data-slot="tabs-list"
+        data-variant={variant}
+        className={mergeClassName(tabsListVariants({ variant }), className)}
+        {...props}
+      />
+    </TabsFocusContext>
   )
 }
 
-function TabsTrigger({ className, render, ...props }: ComponentProps<typeof TabsTabPrimitive>) {
+function TabsTrigger({
+  className,
+  onFocusCapture,
+  onBlurCapture,
+  render,
+  ...props
+}: ComponentProps<typeof TabsTabPrimitive>) {
+  const { focusedTab, setFocusedTab } = useContext(TabsFocusContext) ?? {}
+  const focusId = useId()
+  const clearFocus = useCallback(() => {
+    setFocusedTab?.((current) => current === focusId ? null : current)
+  }, [focusId, setFocusedTab])
+
+  // Removing a focused trigger may not dispatch a blur event.
+  useLayoutEffect(() => clearFocus, [clearFocus])
+
+  // While a trigger has focus, put the tab stop there so Tab can leave the list.
+  const focusedTabIndex = focusedTab == null ? undefined : focusedTab === focusId ? 0 : -1
+
   return (
     <TabsTabPrimitive
-      className={typeof className === "function"
-        ? (state) => cn(triggerStyles, className(state))
-        : cn(triggerStyles, className)}
+      className={mergeClassName(triggerStyles, className)}
       {...props}
+      onFocusCapture={(event) => {
+        if (event.target === event.currentTarget) setFocusedTab?.(focusId)
+        onFocusCapture?.(event)
+      }}
+      onBlurCapture={(event) => {
+        if (event.target === event.currentTarget) clearFocus()
+        onBlurCapture?.(event)
+      }}
       render={(elementProps, state) =>
         renderElement("button", {
           ...elementProps,
+          tabIndex: focusedTabIndex ?? elementProps.tabIndex,
           "data-slot": "tabs-trigger",
           "data-active": state.selected ? "" : undefined,
         }, render, state)
@@ -100,9 +147,7 @@ function TabsTrigger({ className, render, ...props }: ComponentProps<typeof Tabs
 function TabsContent({ className, render, ...props }: ComponentProps<typeof TabsPanelPrimitive>) {
   return (
     <TabsPanelPrimitive
-      className={typeof className === "function"
-        ? (state) => cn(contentStyles, className(state))
-        : cn(contentStyles, className)}
+      className={mergeClassName(contentStyles, className)}
       {...props}
       render={(elementProps, state) =>
         renderElement("div", { ...elementProps, "data-slot": "tabs-content" }, render, state)

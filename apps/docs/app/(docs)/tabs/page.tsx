@@ -53,12 +53,13 @@ const usageCode = `import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/c
 </Tabs>`
 
 const exampleCode = { ...tabsExampleCode, ...sharedExampleCode }
+const previewClassName = "px-3 sm:px-6 max-[360px]:[&_[data-slot=tabs-trigger][data-orientation=horizontal]]:px-0.5"
 
 export default function TabsPage() {
   return (
     <DocsArticle title="Tabs" headings={Object.values(headings)}>
       <section aria-label="Tabs preview" className="flex flex-col gap-4">
-        <DocsShell className="px-3 sm:px-6" contentClassName="w-full max-w-[400px] [&>*]:max-w-full">
+        <DocsShell className={previewClassName} contentClassName="w-full max-w-[400px] [&>*]:max-w-full">
           <TabsDemo />
         </DocsShell>
         <Code code={exampleCode["tabs-demo.tsx"]} filename="tabs-demo.tsx" expandable />
@@ -79,7 +80,7 @@ export default function TabsPage() {
         {examples.map(({ id, title, filenames, Component }) => (
           <DocsSection key={id}>
             <DocsHeading as="h3" heading={{ id, title }} />
-            <DocsShell label={`${title} preview`} className="px-3 sm:px-6">
+            <DocsShell label={`${title} preview`} className={previewClassName}>
               <Component />
             </DocsShell>
             {filenames.map((filename) => (
@@ -115,6 +116,11 @@ export default function TabsPage() {
             </tbody>
           </table>
         </div>
+        <p className="text-sm text-muted-foreground">
+          When migrating from Base UI, replace <code>TabsList activateOnFocus</code> with{" "}
+          <code>Tabs activation="automatic"</code> and <code>TabsList loopFocus={"{false}"}</code> with{" "}
+          <code>Tabs loop={"{false}"}</code>.
+        </p>
         <a
           href="https://ui-sdk.dev/docs/react/components/tabs#api-reference"
           className="docs-nav-link self-start text-sm"

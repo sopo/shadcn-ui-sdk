@@ -68,6 +68,29 @@ test("controlled Tabs follow keyboard selection and changes from the consumer", 
   await expect(panel).toBeHidden()
 })
 
+for (const { arrow, exit, focusedTab, returnKey } of [
+  { arrow: "ArrowRight", exit: "Tab", focusedTab: "نظرة عامة", returnKey: "Shift+Tab" },
+  { arrow: "ArrowLeft", exit: "Shift+Tab", focusedTab: "التقارير", returnKey: "Tab" },
+]) {
+  test(`${exit} leaves a manual tab list after moving focus with an arrow key`, async ({ consumer, page }) => {
+    await page.goto(new URL("/tabs", consumer.url).href)
+    const example = page.getByRole("region", { name: "RTL", exact: true })
+    const selected = example.getByRole("tab", { name: "التحليلات" })
+    const panel = example.getByRole("tabpanel", { name: "التحليلات" })
+
+    await selected.click()
+    await page.keyboard.press(arrow)
+    await expect(example.getByRole("tab", { name: focusedTab })).toBeFocused()
+    await expect(selected).toHaveAttribute("aria-selected", "true")
+
+    await page.keyboard.press(exit)
+    await expect(exit === "Tab" ? panel : example.getByRole("combobox", { name: "Language" })).toBeFocused()
+    await page.keyboard.press(returnKey)
+    await expect(selected).toBeFocused()
+    await expect(panel).toBeVisible()
+  })
+}
+
 test("Line, Vertical, Disabled, and Icons retain their published composition", async ({ consumer, page }) => {
   await page.goto(new URL("/tabs", consumer.url).href)
 

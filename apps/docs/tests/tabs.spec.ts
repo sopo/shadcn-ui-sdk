@@ -47,3 +47,29 @@ test("Tabs is navigable and publishes its install command, examples, and registr
     })]),
   })
 })
+
+test("Tabs previews fit within the page and the RTL preview padding at 320 pixels", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto("/tabs")
+  await page.evaluate(() => document.fonts.ready)
+
+  await expect(page.getByRole("region", { name: "Tabs preview" }).getByRole("tablist")).toBeVisible()
+  const pageOverflows = await page.evaluate(() =>
+    document.documentElement.scrollWidth > document.documentElement.clientWidth,
+  )
+  expect.soft(pageOverflows).toBe(false)
+
+  const rtl = page.getByRole("group", { name: "RTL preview" })
+  const fits = () => rtl.evaluate((shell) => {
+    const list = shell.querySelector('[role="tablist"]')?.getBoundingClientRect()
+    const bounds = shell.getBoundingClientRect()
+    const { paddingLeft, paddingRight } = getComputedStyle(shell)
+    return list !== undefined &&
+      list.left >= bounds.left + parseFloat(paddingLeft) - 1 &&
+      list.right <= bounds.right - parseFloat(paddingRight) + 1
+  })
+
+  await expect.soft(await fits()).toBe(true)
+  await rtl.getByRole("combobox", { name: "Language" }).selectOption("en")
+  await expect.poll(fits).toBe(true)
+})
