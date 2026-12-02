@@ -32,6 +32,7 @@ export default defineConfig({
             '@ui-sdk/react/menu',
             '@ui-sdk/react/primitive',
             '@ui-sdk/react/radio',
+            '@ui-sdk/react/textarea',
             '@ui-sdk/react/toggle',
             '@ui-sdk/react/tooltip',
           ],

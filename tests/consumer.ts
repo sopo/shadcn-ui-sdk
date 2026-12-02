@@ -12,9 +12,9 @@ import { test as base } from "@playwright/test"
 const run = promisify(execFile)
 const repo = fileURLToPath(new URL("../", import.meta.url))
 const fixture = join(repo, "fixtures/consumer")
-const registryItems = ["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "radio-group", "separator", "switch", "toggle", "tooltip"]
+const registryItems = ["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "radio-group", "separator", "switch", "textarea", "toggle", "tooltip"]
 const itemsWithStockDependencies = ["alert-dialog", "combobox"]
-const fixtureExclusions = new Set(["node_modules", "dist", "input-group.tsx", "textarea.tsx", ...registryItems.map((item) => item + ".tsx")])
+const fixtureExclusions = new Set(["node_modules", "dist", "input-group.tsx", ...registryItems.map((item) => item + ".tsx")])
 
 type Consumer = {
   directory: string
