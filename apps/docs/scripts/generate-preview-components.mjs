@@ -23,7 +23,8 @@ async function generateCompanion(name) {
 async function generateExamples(name, filenames) {
   const examples = await Promise.all(
     filenames.map(async (filename) => {
-      const source = await readFile(new URL(`${name}-examples/${filename}`, fixture), "utf8")
+      const source = (await readFile(new URL(`${name}-examples/${filename}`, fixture), "utf8"))
+        .replaceAll('from "../shared-examples/', 'from "./')
       await writeFile(new URL(filename, output), source.replaceAll('from "@/design/ui/', 'from "./'))
       const example = source
         .replaceAll('from "@/design/ui/stock-button"', 'from "@/design/ui/button"')
@@ -39,11 +40,20 @@ async function generateExamples(name, filenames) {
 
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["button", "checkbox", "switch", "tooltip"].map(generateRegistryComponent),
-  ...["dropdown-menu", "field", "kbd", "label", "separator", "stock-button", "table"].map(generateCompanion),
+  ...["button", "checkbox", "separator", "switch", "tooltip"].map(generateRegistryComponent),
+  ...["dropdown-menu", "field", "kbd", "label", "stock-button", "table"].map(generateCompanion),
   generateExamples("checkbox", ["checkbox-form.tsx", "checkbox-invalid.tsx", "checkbox-table.tsx"]),
+  generateExamples("separator", [
+    "separator-decorative.tsx",
+    "separator-demo.tsx",
+    "separator-list.tsx",
+    "separator-menu.tsx",
+    "separator-rtl-example.tsx",
+    "separator-rtl.tsx",
+    "separator-vertical.tsx",
+  ]),
+  generateExamples("shared", ["language-selector.tsx"]),
   generateExamples("switch", [
-    "language-selector.tsx",
     "switch-choice-card.tsx",
     "switch-demo.tsx",
     "switch-description.tsx",

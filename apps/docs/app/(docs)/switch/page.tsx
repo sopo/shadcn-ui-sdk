@@ -6,6 +6,7 @@ import DocsArticle from "@/components/docs-article"
 import DocsHeading from "@/components/docs-heading"
 import DocsSection from "@/components/docs-section"
 import DocsShell from "@/components/docs-shell"
+import { sharedExampleCode } from "@/components/generated/shared-example-code"
 import { SwitchChoiceCard } from "@/components/generated/switch-choice-card"
 import { SwitchDemo } from "@/components/generated/switch-demo"
 import { SwitchDescription } from "@/components/generated/switch-description"
@@ -46,6 +47,8 @@ const usageCode = `import { Switch } from "@/components/ui/switch"
 
 <Switch aria-label="Airplane Mode" />`
 
+const exampleCode = { ...switchExampleCode, ...sharedExampleCode }
+
 export default function SwitchPage() {
   return (
     <DocsArticle title="Switch" headings={Object.values(headings)}>
@@ -78,7 +81,7 @@ export default function SwitchPage() {
               <Component />
             </DocsShell>
             {filenames.map((filename) => (
-              <Code key={filename} code={switchExampleCode[filename]} filename={filename} expandable />
+              <Code key={filename} code={exampleCode[filename]} filename={filename} expandable />
             ))}
           </DocsSection>
         ))}

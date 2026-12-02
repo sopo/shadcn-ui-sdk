@@ -6,6 +6,7 @@ import { ButtonExamples } from "./button-examples"
 import { CheckboxForm } from "./checkbox-examples/checkbox-form"
 import { CheckboxInvalid } from "./checkbox-examples/checkbox-invalid"
 import { CheckboxTable } from "./checkbox-examples/checkbox-table"
+import { SeparatorExamples } from "./separator-examples"
 import { SwitchExamples } from "./switch-examples"
 import { TooltipExamples } from "./tooltip-examples"
 import "./index.css"
@@ -30,6 +31,8 @@ function Consumer() {
 
 function App() {
   switch (window.location.pathname) {
+    case "/separator":
+      return <SeparatorExamples />
     case "/switch":
       return <SwitchExamples />
     case "/tooltip":
