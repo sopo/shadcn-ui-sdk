@@ -12,6 +12,7 @@ fixtures/consumer/src/design/ui/dropdown-menu.tsx
 fixtures/consumer/src/design/ui/radio-group.tsx
 fixtures/consumer/src/design/ui/separator.tsx
 fixtures/consumer/src/design/ui/switch.tsx
+fixtures/consumer/src/design/ui/textarea.tsx
 fixtures/consumer/src/design/ui/toast.tsx
 fixtures/consumer/src/design/ui/tooltip.tsx
 fixtures/consumer/src/design/ui/trace.tsx

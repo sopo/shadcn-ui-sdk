@@ -53,8 +53,8 @@ async function generateExamples(name, filenames, stockComponents = []) {
 
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "radio-group", "separator", "switch", "toast", "toggle", "toggle-group", "tooltip", "trace"].map(generateRegistryComponent),
-  ...["card", "code-block", "dialog", "field", "input", "input-group", "item", "kbd", "label", "sheet", "stock-avatar", "stock-button", "stock-dropdown-menu", "stock-separator", "table", "tabs", "textarea"].map(generateCompanion),
+  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "radio-group", "separator", "switch", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace"].map(generateRegistryComponent),
+  ...["card", "code-block", "dialog", "field", "input", "input-group", "item", "kbd", "label", "sheet", "stock-avatar", "stock-button", "stock-dropdown-menu", "stock-separator", "table", "tabs"].map(generateCompanion),
   generateExamples("accordion", [
     "accordion-basic.tsx",
     "accordion-borders.tsx",
@@ -166,6 +166,16 @@ await Promise.all([
     "switch-rtl-example.tsx",
     "switch-sizes.tsx",
   ]),
+  generateExamples("textarea", [
+    "textarea-button.tsx",
+    "textarea-demo.tsx",
+    "textarea-disabled.tsx",
+    "textarea-field.tsx",
+    "textarea-form.tsx",
+    "textarea-invalid.tsx",
+    "textarea-rtl-example.tsx",
+    "textarea-rtl.tsx",
+  ], ["field", "button"]),
   generateExamples("toast", [
     "toast-demo.tsx",
     "toast-promise.tsx",
