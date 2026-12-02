@@ -12,9 +12,10 @@ test("visitors can find Trace, try the live preview, and copy its source and ins
   await expect(page).toHaveTitle("Trace | shadcn UI SDK")
 
   const preview = page.getByRole("region", { name: "Trace preview" })
-  const trigger = preview.getByRole("button", { name: "Ran node --version" })
+  const livePreview = preview.getByRole("group", { name: "Collapsible preview" })
+  const trigger = livePreview.getByRole("button", { name: "Ran node --version" })
   await trigger.press("Enter")
-  await expect(preview.getByText(/v24\.18\.0/)).toBeVisible()
+  await expect(livePreview.getByText(/v24\.18\.0/)).toBeVisible()
 
   const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
   await preview.getByRole("button", { name: "Copy code" }).click()
