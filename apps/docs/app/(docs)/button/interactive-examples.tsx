@@ -9,7 +9,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/generated/dropdown-menu"
+} from "@/components/generated/stock-dropdown-menu"
 
 export function DropdownExample() {
   return (

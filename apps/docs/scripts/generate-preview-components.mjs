@@ -32,6 +32,7 @@ async function generateExamples(name, filenames) {
       await writeFile(new URL(filename, output), source.replaceAll('from "@/design/ui/', 'from "./'))
       const example = source
         .replaceAll('from "@/design/ui/stock-button"', 'from "@/design/ui/button"')
+        .replaceAll('from "@/design/ui/stock-avatar"', 'from "@/design/ui/avatar"')
         .replaceAll('from "@/design/ui/', 'from "@/components/ui/')
       return [filename, example]
     }),
@@ -44,8 +45,8 @@ async function generateExamples(name, filenames) {
 
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "separator", "switch", "toggle", "tooltip"].map(generateRegistryComponent),
-  ...["card", "dropdown-menu", "field", "input", "input-group", "item", "kbd", "label", "stock-button", "stock-separator", "table", "tabs", "textarea"].map(generateCompanion),
+  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "separator", "switch", "toggle", "tooltip"].map(generateRegistryComponent),
+  ...["card", "dialog", "field", "input", "input-group", "item", "kbd", "label", "stock-avatar", "stock-button", "stock-dropdown-menu", "stock-separator", "table", "tabs", "textarea"].map(generateCompanion),
   generateExamples("accordion", [
     "accordion-basic.tsx",
     "accordion-borders.tsx",
@@ -105,6 +106,25 @@ await Promise.all([
     "combobox-popup.tsx",
     "combobox-rtl-example.tsx",
     "combobox-rtl.tsx",
+  ]),
+  generateExamples("dropdown-menu", [
+    "dropdown-menu-avatar.tsx",
+    "dropdown-menu-basic.tsx",
+    "dropdown-menu-checkboxes.tsx",
+    "dropdown-menu-checkboxes-icons.tsx",
+    "dropdown-menu-complex.tsx",
+    "dropdown-menu-demo.tsx",
+    "dropdown-menu-destructive.tsx",
+    "dropdown-menu-icons.tsx",
+    "dropdown-menu-in-dialog.tsx",
+    "dropdown-menu-inset.tsx",
+    "dropdown-menu-radio-group.tsx",
+    "dropdown-menu-radio-icons.tsx",
+    "dropdown-menu-rtl-example.tsx",
+    "dropdown-menu-rtl.tsx",
+    "dropdown-menu-shortcuts.tsx",
+    "dropdown-menu-sides.tsx",
+    "dropdown-menu-submenu.tsx",
   ]),
   generateExamples("separator", [
     "separator-decorative.tsx",

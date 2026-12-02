@@ -11,6 +11,7 @@ import { CheckboxInvalid } from "./checkbox-examples/checkbox-invalid"
 import { CheckboxTable } from "./checkbox-examples/checkbox-table"
 import { ComboboxExamples } from "./combobox-examples"
 import { CollapsibleExamples } from "./collapsible-examples"
+import { DropdownMenuExamples } from "./dropdown-menu-examples"
 import { SeparatorExamples } from "./separator-examples"
 import { SwitchExamples } from "./switch-examples"
 import { ToggleExamples } from "./toggle-examples"
@@ -47,6 +48,8 @@ function App() {
       return <CollapsibleExamples />
     case "/combobox":
       return <ComboboxExamples />
+    case "/dropdown-menu":
+      return <DropdownMenuExamples />
     case "/separator":
       return <SeparatorExamples />
     case "/switch":

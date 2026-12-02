@@ -15,7 +15,10 @@ export default defineConfig({
         optimizeDeps: {
           // Prebundle dependencies used by generated previews to avoid reloading tests.
           include: [
+            '@base-ui/react/avatar',
             '@base-ui/react/button',
+            '@base-ui/react/dialog',
+            '@base-ui/react/menu',
             '@base-ui/react/input',
             '@base-ui/react/merge-props',
             '@base-ui/react/tabs',
@@ -26,6 +29,7 @@ export default defineConfig({
             '@ui-sdk/react/avatar',
             '@ui-sdk/react/collapsible',
             '@ui-sdk/react/combobox',
+            '@ui-sdk/react/menu',
             '@ui-sdk/react/primitive',
             '@ui-sdk/react/toggle',
             '@ui-sdk/react/tooltip',
