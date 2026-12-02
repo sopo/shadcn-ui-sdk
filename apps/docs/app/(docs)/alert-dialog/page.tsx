@@ -91,6 +91,7 @@ const alertDialogProps = [
   { name: "AlertDialogCancel.size", type: "Button size", defaultValue: '"default"' },
   { name: "AlertDialogPortal.container", type: "HTMLElement | ShadowRoot | RefObject | null", defaultValue: "document.body" },
   { name: "AlertDialogPortal.keepMounted", type: "boolean", defaultValue: "false" },
+  { name: "AlertDialogOverlay.forceRender", type: "boolean", defaultValue: "false" },
 ]
 
 export default function AlertDialogPage() {

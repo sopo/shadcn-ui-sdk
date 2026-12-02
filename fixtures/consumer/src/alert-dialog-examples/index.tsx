@@ -3,7 +3,9 @@ import { AlertDialogConfirmation } from "./alert-dialog-confirmation"
 import { AlertDialogDemo } from "./alert-dialog-demo"
 import { AlertDialogDestructive } from "./alert-dialog-destructive"
 import { AlertDialogWithMedia } from "./alert-dialog-media"
+import { AlertDialogNested } from "./alert-dialog-nested"
 import { AlertDialogPortalExample } from "./alert-dialog-portal"
+import { AlertDialogPortalLifecycle } from "./alert-dialog-portal-lifecycle"
 import { AlertDialogRtlExample } from "./alert-dialog-rtl-example"
 import { AlertDialogSmall } from "./alert-dialog-small"
 import { AlertDialogSmallWithMedia } from "./alert-dialog-small-media"
@@ -31,6 +33,15 @@ export function AlertDialogExamples() {
       </section>
       <section aria-label="Custom portal">
         <AlertDialogPortalExample />
+      </section>
+      <section aria-label="Temporary portal">
+        <AlertDialogPortalLifecycle />
+      </section>
+      <section aria-label="Nested dialogs">
+        <AlertDialogNested />
+      </section>
+      <section aria-label="Nested dialogs with forced overlay">
+        <AlertDialogNested forceOverlay />
       </section>
       <section aria-label="RTL">
         <AlertDialogRtlExample />

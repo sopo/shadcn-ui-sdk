@@ -1,6 +1,6 @@
 import { execFile, spawn } from "node:child_process"
 import { once } from "node:events"
-import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { createServer } from "node:http"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
@@ -18,7 +18,6 @@ const fixtureExclusions = new Set(["node_modules", "dist", ...registryItems.map(
 type Consumer = {
   directory: string
   url: string
-  stockButtonSource: string
 }
 
 async function serveRegistry(directory: string) {
@@ -94,18 +93,28 @@ export async function withInstalledComponents(
     await writeFile(configPath, JSON.stringify(config, null, 2) + "\n")
 
     await run("pnpm", ["install", "--frozen-lockfile"], { cwd: directory })
-    // Install Alert Dialog's stock Button before replacing it with the registry Button.
     await run("pnpm", ["exec", "shadcn", "add", "@ui-sdk/alert-dialog", "--yes", "--cwd", directory], { cwd: repo })
-    const stockButtonSource = await readFile(join(directory, "src/design/ui/button.tsx"), "utf8")
+    // Keep the stock Button and installed Alert Dialog together for runtime tests.
+    const stock = join(directory, "src/design/stock-alert-dialog")
+    await mkdir(stock)
+    await Promise.all(["alert-dialog.tsx", "button.tsx"].map((file) =>
+      cp(join(directory, "src/design/ui", file), join(stock, file)),
+    ))
     const items = registryItems.filter((item) => item !== "alert-dialog").map((item) => "@ui-sdk/" + item)
     await run("pnpm", ["exec", "shadcn", "add", ...items, "--yes", "--overwrite", "--cwd", directory], { cwd: repo })
     await run("pnpm", ["run", "build"], { cwd: directory })
     const resolve = createRequire(join(directory, "package.json")).resolve
     const { createServer: createViteServer } = await import(pathToFileURL(resolve("vite")).href)
-    const vite = await createViteServer({ root: directory, server: { host: "127.0.0.1", port: 0 } })
+    const vite = await createViteServer({
+      root: directory,
+      resolve: {
+        alias: [{ find: "@/design/ui/alert-dialog", replacement: join(stock, "alert-dialog.tsx") }],
+      },
+      server: { host: "127.0.0.1", port: 0 },
+    })
     try {
       await vite.listen()
-      await use({ directory, url: vite.resolvedUrls.local[0], stockButtonSource })
+      await use({ directory, url: vite.resolvedUrls.local[0] })
     } finally {
       await vite.close()
     }

@@ -1,5 +1,6 @@
 "use client"
 
+import { alertDialog } from "@ui-sdk/core/alert-dialog"
 import {
   AlertDialog as AlertDialogPrimitive,
   AlertDialogBackdrop,
@@ -9,14 +10,32 @@ import {
   AlertDialogTitle as AlertDialogTitlePrimitive,
   AlertDialogTrigger as AlertDialogTriggerPrimitive,
 } from "@ui-sdk/react/alert-dialog"
-import { renderElement, type PartProps } from "@ui-sdk/react/primitive"
+import { mergeProps, renderElement, usePart, type PartProps } from "@ui-sdk/react/primitive"
 import { cn } from "cn"
-import { createContext, useContext, useEffect, useState, type ComponentProps, type RefObject } from "react"
+import {
+  Children,
+  createContext,
+  Fragment,
+  isValidElement,
+  useContext,
+  useEffect,
+  useId,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+  type RefObject,
+} from "react"
 import { createPortal } from "react-dom"
 
 import { Button } from "./button"
 
-const PortalKeepMounted = createContext<boolean | undefined>(undefined)
+const ContainerContext = createContext<ComponentProps<typeof AlertDialogPrimitive>["container"]>(null)
+
+const PortalContext = createContext<{
+  element: HTMLDivElement | null
+  keepMounted: boolean
+  hasOverlay: boolean
+} | null>(null)
 
 function partClassName<State>(
   baseClassName: string,
@@ -27,11 +46,13 @@ function partClassName<State>(
     : cn(baseClassName, className)
 }
 
-function AlertDialog(props: ComponentProps<typeof AlertDialogPrimitive>) {
+function AlertDialog({ container, ...props }: ComponentProps<typeof AlertDialogPrimitive>) {
   return (
-    <PortalKeepMounted value={undefined}>
-      <AlertDialogPrimitive {...props} />
-    </PortalKeepMounted>
+    <ContainerContext value={container}>
+      <PortalContext value={null}>
+        <AlertDialogPrimitive container={container} {...props} />
+      </PortalContext>
+    </ContainerContext>
   )
 }
 
@@ -39,7 +60,18 @@ function AlertDialogTrigger(props: ComponentProps<typeof AlertDialogTriggerPrimi
   return <AlertDialogTriggerPrimitive data-slot="alert-dialog-trigger" {...props} />
 }
 
+function containsOverlay(children: ReactNode): boolean {
+  return Children.toArray(children).some((child) => {
+    if (!isValidElement<{ children?: ReactNode }>(child)) return false
+    if (child.type === AlertDialogOverlay) return true
+
+    const wrapsChildren = child.type === Fragment || typeof child.type === "string"
+    return wrapsChildren && containsOverlay(child.props.children)
+  })
+}
+
 function AlertDialogPortal({
+  children,
   container,
   keepMounted = false,
   render,
@@ -48,38 +80,67 @@ function AlertDialogPortal({
   container?: HTMLElement | ShadowRoot | RefObject<HTMLElement | ShadowRoot | null> | null
   keepMounted?: boolean
 }) {
-  const [target, setTarget] = useState<HTMLElement | ShadowRoot | null>(null)
+  const defaultContainer = useContext(ContainerContext)
+  const [target, setTarget] = useState<Element | DocumentFragment | null>(null)
+  const [element, setElement] = useState<HTMLDivElement | null>(null)
+  const presenceId = useId()
 
   useEffect(() => {
     const element = container && "current" in container ? container.current : container
-    setTarget(element ?? document.body)
-  }, [container])
+    setTarget(element ?? defaultContainer ?? document.body)
+  }, [container, defaultContainer])
 
-  if (!target) return null
+  // Follow the SDK's popup presence, including the exit animation.
+  const presence = usePart(alertDialog, "content", { id: presenceId }, { render: () => <></> })
+  if (!target || (!keepMounted && !presence)) return null
+
+  const content = typeof children === "function" ? children({}) : children
 
   return createPortal(
-    <PortalKeepMounted value={keepMounted}>
-      {renderElement("div", { "data-slot": "alert-dialog-portal", ...props }, render, {})}
-    </PortalKeepMounted>,
+    <PortalContext value={{ element, keepMounted, hasOverlay: containsOverlay(content) }}>
+      {renderElement(
+        "div",
+        mergeProps({ "data-slot": "alert-dialog-portal", ref: setElement, children: content }, props),
+        render,
+        {},
+      )}
+    </PortalContext>,
     target,
   )
 }
 
 function AlertDialogOverlay({
   className,
+  forceRender = false,
   render,
   ...props
-}: ComponentProps<typeof AlertDialogBackdrop>) {
+}: ComponentProps<typeof AlertDialogBackdrop> & { forceRender?: boolean }) {
+  return usePart(alertDialog, "backdrop", {}, {
+    className: partClassName(
+      "fixed inset-0 isolate bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 motion-reduce:animate-none",
+      className,
+    ),
+    ...props,
+    render: (elementProps, state) =>
+      state.nested && !forceRender
+        ? <></>
+        : renderElement("div", { ...elementProps, "data-slot": "alert-dialog-overlay" }, render, state),
+  })
+}
+
+function AlertDialogPopup({
+  container,
+  keepMounted,
+  ...props
+}: ComponentProps<typeof AlertDialogContentPrimitive>) {
+  const portal = useContext(PortalContext)
+  if (!portal?.element) return null
+
   return (
-    <AlertDialogBackdrop
-      className={partClassName(
-        "fixed inset-0 isolate bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 motion-reduce:animate-none",
-        className,
-      )}
+    <AlertDialogContentPrimitive
+      container={container ?? portal.element}
+      keepMounted={keepMounted ?? portal.keepMounted}
       {...props}
-      render={(elementProps, state) =>
-        renderElement("div", { ...elementProps, "data-slot": "alert-dialog-overlay" }, render, state)
-      }
     />
   )
 }
@@ -90,12 +151,12 @@ function AlertDialogContent({
   keepMounted,
   ...props
 }: ComponentProps<typeof AlertDialogContentPrimitive> & { size?: "default" | "sm" }) {
-  const portalKeepMounted = useContext(PortalKeepMounted)
+  const portal = useContext(PortalContext)
   const popup = (
-    <AlertDialogContentPrimitive
+    <AlertDialogPopup
       data-slot="alert-dialog-content"
       data-size={size}
-      keepMounted={keepMounted ?? portalKeepMounted}
+      keepMounted={keepMounted}
       className={partClassName(
         "group/alert-dialog-content fixed inset-auto top-1/2 left-1/2 grid max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 overflow-auto rounded-xl bg-popover p-6 text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-lg data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 motion-reduce:animate-none",
         className,
@@ -104,12 +165,15 @@ function AlertDialogContent({
     />
   )
 
-  return portalKeepMounted === undefined ? (
-    <AlertDialogPortal>
+  if (portal?.hasOverlay) return popup
+
+  const layer = (
+    <>
       <AlertDialogOverlay />
       {popup}
-    </AlertDialogPortal>
-  ) : popup
+    </>
+  )
+  return portal ? layer : <AlertDialogPortal keepMounted={keepMounted}>{layer}</AlertDialogPortal>
 }
 
 function AlertDialogHeader({ className, ...props }: ComponentProps<"div">) {
