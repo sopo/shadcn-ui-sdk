@@ -53,7 +53,7 @@ async function generateExamples(name, filenames, stockComponents = []) {
 
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "radio-group", "separator", "switch", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace"].map(generateRegistryComponent),
+  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "radio-group", "resizable", "separator", "switch", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace"].map(generateRegistryComponent),
   ...["card", "code-block", "dialog", "field", "input", "input-group", "item", "kbd", "label", "sheet", "stock-avatar", "stock-button", "stock-dropdown-menu", "stock-separator", "table", "tabs"].map(generateCompanion),
   generateExamples("accordion", [
     "accordion-basic.tsx",
@@ -145,6 +145,16 @@ await Promise.all([
     "radio-group-rtl-example.tsx",
     "radio-group-rtl.tsx",
   ], ["label", "field"]),
+  generateExamples("resizable", [
+    "resizable-controlled.tsx",
+    "resizable-demo.tsx",
+    "resizable-horizontal.tsx",
+    "resizable-nested.tsx",
+    "resizable-rtl-example.tsx",
+    "resizable-rtl.tsx",
+    "resizable-vertical.tsx",
+    "resizable-with-handle.tsx",
+  ]),
   generateExamples("separator", [
     "separator-decorative.tsx",
     "separator-demo.tsx",
