@@ -7,7 +7,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/design/ui/dropdown-menu"
+} from "@/design/ui/stock-dropdown-menu"
 import { Spinner } from "@/design/ui/spinner"
 
 function ButtonDropdownExample() {

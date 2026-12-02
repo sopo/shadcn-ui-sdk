@@ -34,6 +34,10 @@ test("Avatar is navigable and has live, copyable examples", async ({ context, pa
   const countIcon = page.getByRole("group", { name: "Group Count with Icon preview" })
   await expect(countIcon.locator('[data-slot="avatar-group-count"] svg')).toBeVisible()
 
+  const dropdownCode = page.getByText("avatar-dropdown.tsx", { exact: true }).locator("..")
+  await dropdownCode.getByRole("button", { name: "Copy code" }).click()
+  await expect.poll(clipboard).toContain('from "@/components/ui/dropdown-menu"')
+
   const rtl = page.getByRole("group", { name: "RTL preview" })
   await expect(rtl.getByText("+٣")).toHaveCSS("direction", "rtl")
   await rtl.getByRole("combobox", { name: "Language" }).selectOption("en")

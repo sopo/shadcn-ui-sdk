@@ -8,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/design/ui/dropdown-menu"
+} from "@/design/ui/stock-dropdown-menu"
 import { Button } from "@/design/ui/stock-button"
 
 export function AvatarDropdown() {
