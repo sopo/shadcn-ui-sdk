@@ -180,7 +180,7 @@ function ComboboxInput({
   className,
   children,
   disabled,
-  render = <InputGroupInput />,
+  render,
   showTrigger = true,
   showClear = false,
   ...props
@@ -202,9 +202,8 @@ function ComboboxInput({
       <InputPrimitive
         aria-label={props.id || props["aria-labelledby"] ? undefined : props.placeholder ?? "Search options"}
         autoFocus={popupOpen}
-        data-slot="input-group-control"
         disabled={disabled}
-        render={render}
+        render={render ?? ((inputProps) => <InputGroupInput {...inputProps} data-slot="input-group-control" />)}
         {...props}
       />
       {(showTrigger || showClear) && (

@@ -13,6 +13,7 @@ const run = promisify(execFile)
 const repo = fileURLToPath(new URL("../", import.meta.url))
 const fixture = join(repo, "fixtures/consumer")
 const registryItems = ["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "separator", "switch", "tooltip"]
+const itemsWithStockDependencies = ["alert-dialog", "combobox"]
 const fixtureExclusions = new Set(["node_modules", "dist", "input-group.tsx", "textarea.tsx", ...registryItems.map((item) => item + ".tsx")])
 
 type Consumer = {
@@ -93,16 +94,17 @@ export async function withInstalledComponents(
     await writeFile(configPath, JSON.stringify(config, null, 2) + "\n")
 
     await run("pnpm", ["install", "--frozen-lockfile"], { cwd: directory })
-    await run("pnpm", ["exec", "shadcn", "add", "@ui-sdk/alert-dialog", "@ui-sdk/combobox", "--yes", "--cwd", directory], { cwd: repo })
+    const withStock = itemsWithStockDependencies.map((item) => "@ui-sdk/" + item)
+    await run("pnpm", ["exec", "shadcn", "add", ...withStock, "--yes", "--cwd", directory], { cwd: repo })
     // Keep the stock Button and installed Alert Dialog together for runtime tests.
     const stock = join(directory, "src/design/stock-alert-dialog")
     await mkdir(stock)
     await Promise.all(["alert-dialog.tsx", "button.tsx"].map((file) =>
       cp(join(directory, "src/design/ui", file), join(stock, file)),
     ))
-    const items = registryItems.filter((item) => item !== "alert-dialog" && item !== "combobox").map((item) => "@ui-sdk/" + item)
+    const items = registryItems.filter((item) => !itemsWithStockDependencies.includes(item)).map((item) => "@ui-sdk/" + item)
     await run("pnpm", ["exec", "shadcn", "add", ...items, "--yes", "--overwrite", "--cwd", directory], { cwd: repo })
-    await run("pnpm", ["run", "build"], { cwd: directory }).catch((error) => { throw new Error(error.stdout || error.stderr, { cause: error }) })
+    await run("pnpm", ["run", "build"], { cwd: directory })
     const resolve = createRequire(join(directory, "package.json")).resolve
     const { createServer: createViteServer } = await import(pathToFileURL(resolve("vite")).href)
     const vite = await createViteServer({

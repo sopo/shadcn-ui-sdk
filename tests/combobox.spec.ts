@@ -20,6 +20,10 @@ test("the installed reference combobox filters options and selects with the keyb
   const input = page.getByRole("region", { name: "Basic" }).getByRole("combobox", { name: "Select a framework" })
   await expect(input).toBeVisible()
   await input.fill("vel")
+  const inputGroup = page.getByRole("region", { name: "Basic" }).locator('[data-slot="input-group"]')
+  await expect(inputGroup).toHaveCSS("border-top-color", await inputGroup.evaluate((element) =>
+    getComputedStyle(element).getPropertyValue("--ring").trim(),
+  ))
   const list = page.getByRole("listbox")
   await expect(list.getByRole("option")).toHaveText(["SvelteKit"])
   await input.press("ArrowDown")
