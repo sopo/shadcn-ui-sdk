@@ -28,7 +28,8 @@ export const Action: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Show Toast" }))
     const viewport = await notifications.findByRole("region", { name: "Notifications" })
     const action = await within(viewport).findByRole("button", { name: "Undo" })
-    await expect(within(viewport).getByText("Event created", { exact: true })).toBeVisible()
+    const title = within(viewport).getByText("Event created", { exact: true })
+    await waitFor(() => expect(title).toBeVisible())
     await userEvent.click(action)
     await waitFor(() => expect(viewport).not.toBeVisible())
   },
@@ -40,7 +41,8 @@ export const Types: Story = {
     const notifications = within(canvasElement.ownerDocument.body)
     await userEvent.click(canvas.getByRole("button", { name: "Error" }))
     const viewport = await notifications.findByRole("region", { name: "Notifications" })
-    await expect(within(viewport).getByText("The event could not be created.")).toBeVisible()
+    const description = within(viewport).getByText("The event could not be created.")
+    await waitFor(() => expect(description).toBeVisible())
     const announcement = canvasElement.ownerDocument.querySelector('[aria-live="assertive"]')
     await waitFor(() => expect(announcement).toHaveTextContent("The event could not be created."))
   },
@@ -53,7 +55,8 @@ export const Promise: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Create Event" }))
     const viewport = await notifications.findByRole("region", { name: "Notifications" })
     const content = within(viewport)
-    await expect(content.getByText("Creating event…")).toBeVisible()
+    const pending = content.getByText("Creating event…")
+    await waitFor(() => expect(pending).toBeVisible())
     await content.findByText("Event created.", {}, { timeout: 5000 })
     await expect(content.queryByText("Creating event…")).not.toBeInTheDocument()
   },
