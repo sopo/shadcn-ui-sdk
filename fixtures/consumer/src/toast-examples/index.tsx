@@ -1,7 +1,7 @@
 import { Toaster } from "@/design/ui/toast"
 
 import { ToastDemo } from "./toast-demo"
-import { ToastLifecycle } from "./toast-lifecycle"
+import { EmptyViewport, ToastLifecycle } from "./toast-lifecycle"
 import { ToastPromise } from "./toast-promise"
 import { ToastTypes } from "./toast-types"
 
@@ -12,6 +12,7 @@ export function ToastExamples() {
       <ToastTypes />
       <ToastPromise />
       <ToastLifecycle />
+      <EmptyViewport />
       <Toaster />
     </main>
   )

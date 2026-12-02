@@ -2,19 +2,16 @@
 
 import * as React from "react"
 import { createPortal } from "react-dom"
+import { toastRegion, type ToastRegionState, type ToastState } from "@ui-sdk/core/toast"
 import { createOverlays, OverlayHost } from "@ui-sdk/react/overlays"
-import { mergeProps, renderElement, type PartProps } from "@ui-sdk/react/primitive"
+import { mergeProps, renderElement, usePart, type PartProps } from "@ui-sdk/react/primitive"
 import {
   createToaster,
-  Toast as ToastRoot,
-  ToastAction as ToastActionPrimitive,
-  ToastClose as ToastClosePrimitive,
-  ToastDescription as ToastDescriptionPrimitive,
   ToastRegion,
-  ToastTitle as ToastTitlePrimitive,
+  type ToastAction as ToastActionPrimitive,
+  type ToastClose as ToastClosePrimitive,
   type ToastData,
   type ToastOptions,
-  type ToastType,
 } from "@ui-sdk/react/toast"
 import { cn } from "cn"
 import {
@@ -59,7 +56,7 @@ function createQueue() {
   return { overlays, queue, timeout: defaultTimeout }
 }
 
-function toastRecord<Data extends object>(item: ToastData<React.ReactNode>): ToastObject<Data> {
+function toastRecord<Data extends object>(item: ToastData<unknown>): ToastObject<Data> {
   return { ...(item.data as ToastUpdate<Data>), id: item.id }
 }
 
@@ -73,7 +70,7 @@ function toOptions<Data extends object>(
     type === "error" || type === "loading"
       ? type
       : "default"
-  const duration = record.timeout ?? (knownType === "loading" ? 0 : timeout)
+  const duration = knownType === "loading" ? 0 : record.timeout ?? timeout
   return {
     id,
     title,
@@ -85,6 +82,10 @@ function toOptions<Data extends object>(
     onDismiss: onClose,
     data: record,
   }
+}
+
+function resolveToastMessage<Data extends object>(message: ToastMessage<Data>): ToastUpdate<Data> {
+  return typeof message === "string" ? { description: message } : message
 }
 
 function createToastManager<Data extends object = object>() {
@@ -114,16 +115,21 @@ function createToastManager<Data extends object = object>() {
       options: PromiseOptions<Value, T>,
     ) {
       const { loading, success, error } = options
-      const loadingRecord = typeof loading === "string" ? { title: loading } : loading
-      function message(result: ToastMessage<T>, type: ToastType) {
-        const record = typeof result === "string" ? { title: result } : result
-        return toOptions({ ...loadingRecord, type, ...record }, entry.timeout)
+      function settle(message: ToastMessage<T>, type: "success" | "error") {
+        const result = resolveToastMessage(message)
+        const current = queue.toasts().find((item) => item.id === id)
+        return toOptions({
+          ...(current && toastRecord<T>(current)),
+          ...result,
+          type,
+          timeout: result.timeout,
+        }, entry.timeout)
       }
 
-      queue.promise(promise, {
-        loading: message(loading, "loading"),
-        success: (value) => message(typeof success === "function" ? success(value) : success, "success"),
-        error: (reason) => message(typeof error === "function" ? error(reason) : error, "error"),
+      const id: string = queue.promise(promise, {
+        loading: toOptions({ ...resolveToastMessage(loading), type: "loading" }, entry.timeout),
+        success: (value) => settle(typeof success === "function" ? success(value) : success, "success"),
+        error: (reason) => settle(typeof error === "function" ? error(reason) : error, "error"),
       })
       return promise
     },
@@ -144,11 +150,18 @@ type ToastProviderProps = {
 
 const ToastContext = React.createContext<{ manager: ToastManager; limit: number } | null>(null)
 const CurrentToastContext = React.createContext<ToastObject | null>(null)
+const ViewportToastsContext = React.createContext<ToastRegionState["toasts"] | null>(null)
 
 function useToastContext() {
   const context = React.use(ToastContext)
   if (!context) throw new Error("Toast parts must be used inside ToastProvider.")
   return context
+}
+
+function useCurrentToast() {
+  const item = React.use(CurrentToastContext)
+  if (!item) throw new Error("Toast parts must be used inside Toast.")
+  return item
 }
 
 function getQueue(manager: ToastManager) {
@@ -167,15 +180,23 @@ function ToastProvider({ children, toastManager, timeout = defaultTimeout, limit
       entry.timeout = defaultTimeout
     }
   }, [manager, timeout])
-  return <ToastContext.Provider value={{ manager, limit }}>{children}</ToastContext.Provider>
+  return (
+    <ToastContext.Provider value={{ manager, limit }}>
+      <ViewportToastsContext.Provider value={null}>{children}</ViewportToastsContext.Provider>
+    </ToastContext.Provider>
+  )
 }
 
 function useToastManager<Data extends object = object>() {
   const { manager } = useToastContext()
   const { queue } = getQueue(manager)
   const items = React.useSyncExternalStore(queue.subscribe, queue.toasts, () => emptyToasts)
+  // The viewport keeps closing items in the SDK region until their animation ends.
+  const viewportItems = React.use(ViewportToastsContext)
   return {
-    toasts: items.map((item) => toastRecord<Data>(item)),
+    toasts: viewportItems
+      ? viewportItems.map(({ toast }) => toastRecord<Data>(toast))
+      : items.map((item) => toastRecord<Data>(item)),
     add: manager.add<Data>,
     close: manager.close,
     update: manager.update<Data>,
@@ -188,7 +209,7 @@ type ToastPortalProps = PartProps<"div"> & {
   container?: HTMLElement | ShadowRoot | React.RefObject<HTMLElement | ShadowRoot | null> | null
 }
 
-const ToastPortalContext = React.createContext<HTMLElement | ShadowRoot | null>(null)
+const ToastPortalContext = React.createContext<HTMLElement | null | undefined>(undefined)
 
 function ToastPortal({ children, container, render, ...props }: ToastPortalProps) {
   const [element, setElement] = React.useState<HTMLDivElement | null>(null)
@@ -210,8 +231,9 @@ function ToastPortal({ children, container, render, ...props }: ToastPortalProps
   )
 }
 
-type ToastViewportProps = Omit<React.ComponentProps<typeof ToastRegion>, "children" | "toaster" | "maxVisible" | "container"> & {
+type ToastViewportProps = Omit<React.ComponentProps<typeof ToastRegion>, "children" | "toaster" | "maxVisible" | "container" | "ref"> & {
   children?: React.ReactNode
+  ref?: React.Ref<HTMLDivElement>
 }
 
 const viewportClassName = cn(
@@ -221,50 +243,48 @@ const viewportClassName = cn(
   "[&>ol]:m-0 [&>ol]:list-none [&>ol]:p-0",
 )
 
-function ToastViewport({ children, className, ...props }: ToastViewportProps) {
+function ToastViewport({ children, className, render, ...props }: ToastViewportProps) {
   const { manager, limit } = useToastContext()
   const { queue } = getQueue(manager)
   const container = React.use(ToastPortalContext)
+  if (container === null) return null
+
   return (
     <ToastRegion
-      data-slot="toast-viewport"
       toaster={queue}
       maxVisible={limit}
       container={container}
       className={(state) => cn(viewportClassName, typeof className === "function" ? className(state) : className)}
       {...props}
+      render={(elementProps, state) => renderElement("div", {
+        ...elementProps,
+        children: <ViewportToastsContext.Provider value={state.toasts}>{children}</ViewportToastsContext.Provider>,
+      }, render, state)}
     >
-      {(item) => (
-        <CurrentToastContext.Provider value={toastRecord(item)}>
-          {children ?? <ToastListItem />}
-        </CurrentToastContext.Provider>
-      )}
+      {() => null}
     </ToastRegion>
   )
 }
 
-type ToastProps = React.ComponentProps<typeof ToastRoot> & { toast: ToastObject }
+type ToastProps = PartProps<"div", ToastState> & { toast: ToastObject }
 
 function Toast({ toast: item, className, ...props }: ToastProps) {
-  const current = React.use(CurrentToastContext)
-  if (current?.id !== item.id) return null
-  return (
-    <ToastRoot
-      data-slot="toast"
-      data-type={item.type ?? "default"}
-      className={(state) => cn(
-        "group/toast pointer-events-auto absolute inset-x-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-2xl border bg-popover text-popover-foreground shadow-lg outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
-        "group-data-[side=top]/toast-viewport:top-0 group-data-[side=top]/toast-viewport:bottom-auto group-data-[side=top]/toast-viewport:origin-top",
-        "[--gap:0.75rem] [--scale:calc(max(0,1-var(--toast-index)*0.1))] [--peek:calc(var(--toast-index)*var(--gap)+(1-var(--scale))*var(--toast-front-height))]",
-        "h-(--toast-front-height) [transform:translateX(var(--toast-swipe-x,0px))_translateY(calc(var(--toast-direction)*var(--peek)+var(--toast-swipe-y,0px)))_scale(var(--scale))] [transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),translate_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]",
-        "data-expanded:h-(--toast-height) data-expanded:[transform:translateX(var(--toast-swipe-x,0px))_translateY(calc(var(--toast-direction)*(var(--toast-offset)+var(--toast-index)*var(--gap))+var(--toast-swipe-y,0px)))]",
-        "data-starting-style:translate-y-[calc(-150%*var(--toast-direction))] data-starting-style:opacity-0 data-ending-style:translate-y-[calc(-150%*var(--toast-direction))] data-ending-style:opacity-0 data-swiping:transition-none motion-reduce:transition-none",
-        "data-ending-style:data-[swipe-direction=left]:translate-x-[-150%] data-ending-style:data-[swipe-direction=left]:translate-y-0 data-ending-style:data-[swipe-direction=right]:translate-x-[150%] data-ending-style:data-[swipe-direction=right]:translate-y-0",
-        typeof className === "function" ? className(state) : className,
-      )}
-      {...props}
-    />
-  )
+  const viewport = React.use(ViewportToastsContext)
+  const element = usePart(toastRegion, "root", { id: item.id }, {
+    ...{ "data-slot": "toast", "data-type": item.type ?? "default" },
+    className: (state) => cn(
+      "group/toast pointer-events-auto absolute inset-x-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-2xl border bg-popover text-popover-foreground shadow-lg outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+      "group-data-[side=top]/toast-viewport:top-0 group-data-[side=top]/toast-viewport:bottom-auto group-data-[side=top]/toast-viewport:origin-top",
+      "[--gap:0.75rem] [--scale:calc(max(0,1-var(--toast-index)*0.1))] [--peek:calc(var(--toast-index)*var(--gap)+(1-var(--scale))*var(--toast-front-height))]",
+      "h-(--toast-front-height) [transform:translateX(var(--toast-swipe-x,0px))_translateY(calc(var(--toast-direction)*var(--peek)+var(--toast-swipe-y,0px)))_scale(var(--scale))] [transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),translate_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]",
+      "data-expanded:h-(--toast-height) data-expanded:[transform:translateX(var(--toast-swipe-x,0px))_translateY(calc(var(--toast-direction)*(var(--toast-offset)+var(--toast-index)*var(--gap))+var(--toast-swipe-y,0px)))]",
+      "data-starting-style:translate-y-[calc(-150%*var(--toast-direction))] data-starting-style:opacity-0 data-ending-style:translate-y-[calc(-150%*var(--toast-direction))] data-ending-style:opacity-0 data-swiping:transition-none motion-reduce:transition-none",
+      "data-ending-style:data-[swipe-direction=left]:translate-x-[-150%] data-ending-style:data-[swipe-direction=left]:translate-y-0 data-ending-style:data-[swipe-direction=right]:translate-x-[150%] data-ending-style:data-[swipe-direction=right]:translate-y-0",
+      typeof className === "function" ? className(state) : className,
+    ),
+    ...props,
+  }, viewport ? "div" : "li")
+  return <CurrentToastContext.Provider value={item}>{element}</CurrentToastContext.Provider>
 }
 
 function ToastContent({ className, render, children, ...props }: PartProps<"div">) {
@@ -279,40 +299,73 @@ function ToastContent({ className, render, children, ...props }: PartProps<"div"
   }, render, {})
 }
 
-function ToastTitle({ className, ...props }: React.ComponentProps<typeof ToastTitlePrimitive>) {
-  return <ToastTitlePrimitive data-slot="toast-title" className={(state) => cn("text-sm font-medium", typeof className === "function" ? className(state) : className)} {...props} />
+function ToastTitle({ className, children, ...props }: PartProps<"div">) {
+  const item = useCurrentToast()
+  const content = children ?? item.title
+  const element = usePart(toastRegion, "title", { id: item.id }, {
+    className: (state) => cn("text-sm font-medium", typeof className === "function" ? className(state) : className),
+    children: content,
+    ...props,
+  })
+  return content == null ? null : element
 }
 
-function ToastDescription({ className, ...props }: React.ComponentProps<typeof ToastDescriptionPrimitive>) {
-  return <ToastDescriptionPrimitive data-slot="toast-description" className={(state) => cn("text-sm text-muted-foreground", typeof className === "function" ? className(state) : className)} {...props} />
+function ToastDescription({ className, children, ...props }: PartProps<"div">) {
+  const item = useCurrentToast()
+  const content = children ?? item.description
+  const element = usePart(toastRegion, "description", { id: item.id }, {
+    className: (state) => cn("text-sm text-muted-foreground", typeof className === "function" ? className(state) : className),
+    children: content,
+    ...props,
+  })
+  return content == null ? null : element
 }
 
-function ToastAction({ className, render = <Button variant="outline" size="sm" />, ...props }: React.ComponentProps<typeof ToastActionPrimitive>) {
-  const item = React.use(CurrentToastContext)
-  const { className: actionClassName, ...actionProps } = item?.actionProps ?? {}
-  return (
-    <ToastActionPrimitive
-      data-slot="toast-action"
-      render={render}
-      className={(state) => cn("shrink-0", actionClassName, typeof className === "function" ? className(state) : className)}
-      {...actionProps}
-      {...props}
-    />
-  )
+function ToastAction({
+  className,
+  children,
+  onAction,
+  dismiss,
+  render = <Button variant="outline" size="sm" />,
+  ...props
+}: React.ComponentProps<typeof ToastActionPrimitive>) {
+  const item = useCurrentToast()
+  const id = React.useId()
+  const { className: actionClassName, children: actionChildren, ...actionProps } = item.actionProps ?? {}
+  const content = actionChildren ?? children
+  const element = usePart(toastRegion, "action", {
+    id,
+    toast: item.id,
+    onAction,
+    dismiss: dismiss ?? (onAction ? undefined : false),
+  }, {
+    type: "button",
+    render,
+    className: (state) => cn("shrink-0", actionClassName, typeof className === "function" ? className(state) : className),
+    children: content,
+    ...actionProps,
+    ...props,
+  }, "button")
+  return content != null || onAction ? element : null
 }
 
-function ToastClose({ className, children, render = <Button variant="ghost" size="icon-sm" />, ...props }: React.ComponentProps<typeof ToastClosePrimitive>) {
-  return (
-    <ToastClosePrimitive
-      data-slot="toast-close"
-      aria-label="Close toast"
-      render={render}
-      className={(state) => cn("relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground", typeof className === "function" ? className(state) : className)}
-      {...props}
-    >
-      {children ?? <XIcon aria-hidden="true" />}
-    </ToastClosePrimitive>
-  )
+function ToastClose({
+  action,
+  className,
+  children,
+  render = <Button variant="ghost" size="icon-sm" />,
+  ...props
+}: React.ComponentProps<typeof ToastClosePrimitive>) {
+  const item = useCurrentToast()
+  const id = React.useId()
+  return usePart(toastRegion, "close", { id, toast: item.id, action }, {
+    type: "button",
+    "aria-label": "Close toast",
+    render,
+    className: (state) => cn("relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground", typeof className === "function" ? className(state) : className),
+    children: children ?? <XIcon aria-hidden="true" />,
+    ...props,
+  }, "button")
 }
 
 const icons = {
@@ -332,9 +385,7 @@ function ToastIcon({ type }: { type: string | undefined }) {
   )
 }
 
-function ToastListItem() {
-  const item = React.use(CurrentToastContext)
-  if (!item) return null
+function ToastListItem({ item }: { item: ToastObject }) {
   return (
     <Toast toast={item}>
       <ToastContent>
@@ -354,16 +405,12 @@ function ToasterHost() {
   const { manager, limit } = useToastContext()
   const { overlays } = getQueue(manager)
   const container = React.use(ToastPortalContext)
+  if (container === null) return null
   const viewport = {
-    "data-slot": "toast-viewport",
     className: viewportClassName,
     maxVisible: limit,
     container,
-    children: (item: ToastData<React.ReactNode>) => (
-      <CurrentToastContext.Provider value={toastRecord(item)}>
-        <ToastListItem />
-      </CurrentToastContext.Provider>
-    ),
+    children: (item: ToastData<React.ReactNode>) => <ToastListItem item={toastRecord(item)} />,
   }
   return <OverlayHost overlays={overlays} toast={viewport} />
 }

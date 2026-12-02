@@ -28,18 +28,30 @@ const headings = {
   apiReference: { id: "api-reference", title: "API Reference" },
 }
 
+const layoutCode = `import type { ReactNode } from "react"
+
+import { Toaster } from "@/components/ui/toast"
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        {children}
+        <Toaster />
+      </body>
+    </html>
+  )
+}`
+
 const usageCode = `"use client"
 
-import { Toaster, toast } from "@/components/ui/toast"
+import { toast } from "@/components/ui/toast"
 
 export function Notifications() {
   return (
-    <>
-      <button type="button" onClick={() => toast.add({ title: "Event created" })}>
-        Show Toast
-      </button>
-      <Toaster />
-    </>
+    <button type="button" onClick={() => toast.add({ title: "Event created" })}>
+      Show Toast
+    </button>
   )
 }`
 
@@ -70,6 +82,7 @@ export default function ToastPage() {
 
       <section aria-labelledby={headings.usage.id} className="flex flex-col gap-3">
         <DocsHeading heading={headings.usage} />
+        <Code code={layoutCode} filename="app/layout.tsx" />
         <Code code={usageCode} filename="toast-usage.tsx" />
       </section>
 
@@ -110,9 +123,8 @@ export default function ToastPage() {
           </table>
         </div>
         <p className="text-sm text-muted-foreground">
-          Set <code>timeout</code> to <code>0</code> to keep a toast open until it is dismissed.
-          For custom viewports, set their <code>side</code> and <code>align</code> to choose the swipe
-          directions. Toasts beyond <code>limit</code> wait to show and start their timers when space is available.
+          UI SDK queues toasts beyond <code>limit</code> and starts their timers when they become visible.
+          It derives swipe directions from the viewport’s <code>side</code> and <code>align</code>.
         </p>
         <a href="https://ui-sdk.dev/docs/react/components/toast#api-reference" className="docs-nav-link self-start text-sm">
           UI SDK Toast API Reference

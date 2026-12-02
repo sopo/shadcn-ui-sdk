@@ -14,6 +14,7 @@ const repo = fileURLToPath(new URL("../", import.meta.url))
 const fixture = join(repo, "fixtures/consumer")
 const registryItems = ["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "radio-group", "separator", "switch", "toast", "toggle", "tooltip"]
 const itemsWithStockDependencies = ["alert-dialog", "combobox", "toast"]
+const itemsUsingStockButton = ["alert-dialog", "toast"]
 const fixtureExclusions = new Set(["node_modules", "dist", "input-group.tsx", "textarea.tsx", ...registryItems.map((item) => item + ".tsx")])
 
 type Consumer = {
@@ -96,11 +97,11 @@ export async function withInstalledComponents(
     await run("pnpm", ["install", "--frozen-lockfile"], { cwd: directory })
     const withStock = itemsWithStockDependencies.map((item) => "@ui-sdk/" + item)
     await run("pnpm", ["exec", "shadcn", "add", ...withStock, "--yes", "--cwd", directory], { cwd: repo })
-    // Keep the stock Button and installed Alert Dialog together for runtime tests.
-    const stock = join(directory, "src/design/stock-alert-dialog")
+    // Preserve the stock Button for the installed components that compose it.
+    const stock = join(directory, "src/design/stock-companions")
     await mkdir(stock)
-    await Promise.all(["alert-dialog.tsx", "button.tsx"].map((file) =>
-      cp(join(directory, "src/design/ui", file), join(stock, file)),
+    await Promise.all([...itemsUsingStockButton, "button"].map((item) =>
+      cp(join(directory, "src/design/ui", item + ".tsx"), join(stock, item + ".tsx")),
     ))
     const items = registryItems.filter((item) => !itemsWithStockDependencies.includes(item)).map((item) => "@ui-sdk/" + item)
     await run("pnpm", ["exec", "shadcn", "add", ...items, "--yes", "--overwrite", "--cwd", directory], { cwd: repo })
@@ -110,7 +111,10 @@ export async function withInstalledComponents(
     const vite = await createViteServer({
       root: directory,
       resolve: {
-        alias: [{ find: "@/design/ui/alert-dialog", replacement: join(stock, "alert-dialog.tsx") }],
+        alias: itemsUsingStockButton.map((item) => ({
+          find: "@/design/ui/" + item,
+          replacement: join(stock, item + ".tsx"),
+        })),
       },
       server: { host: "127.0.0.1", port: 0 },
     })

@@ -32,3 +32,19 @@ test("Toast is discoverable and its generated preview responds to the documented
     })]),
   })
 })
+
+test("Toast usage provides separate copyable layout and client examples", async ({ context, page }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await page.goto("/toast")
+
+  const usage = page.getByRole("region", { name: "Usage", exact: true })
+  await expect(usage.getByLabel("app/layout.tsx")).toBeVisible()
+  const copyButtons = usage.getByRole("button", { name: "Copy code" })
+  await expect(copyButtons).toHaveCount(2)
+
+  await copyButtons.first().click()
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain("<Toaster />")
+  await copyButtons.last().click()
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toContain('import { toast } from "@/components/ui/toast"')
+})

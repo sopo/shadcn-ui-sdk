@@ -67,16 +67,86 @@ test("updates each promise toast in place among other notifications", async ({ c
     await expect(order).toHaveText(/^\S+, reminder$/)
     const ids = await order.textContent()
     const pending = viewport.locator('[data-type="loading"]')
-    await expect(pending.getByText("Uploading report", { exact: true })).toBeVisible()
+    await expect(pending.locator('[data-slot="toast-description"]')).toHaveText("Uploading report")
     await expect(pending).toHaveAttribute("data-front", "")
 
     await upload.getByRole("button", { name: button }).click()
-    await expect(viewport.getByText(title, { exact: true })).toBeVisible()
-    await expect(viewport.locator(`[data-type="${status}"]`)).toHaveCount(1)
+    const settled = viewport.locator(`[data-type="${status}"]`)
+    await expect(settled.locator('[data-slot="toast-description"]')).toHaveText(title)
+    await expect(upload.getByLabel("Upload outcome")).toHaveText(
+      status === "success" ? "Resolved: Report" : "Rejected: Upload failed",
+    )
     await expect(pending).toHaveCount(0)
     await expect(order).toHaveText(ids!)
     await upload.getByRole("button", { name: "Clear uploads" }).click()
     await expect(order).toHaveText("reminder")
     await expect(viewport.getByText("Review the report", { exact: true })).toBeVisible()
   }
+})
+
+test("settles a persistent loading toast with the result type and timeout", async ({ consumer, page }) => {
+  await page.clock.install()
+  await page.goto(new URL("/toast", consumer.url).href)
+  const upload = page.getByRole("region", { name: "Upload notifications" })
+  const order = upload.getByLabel("Notification IDs")
+
+  await upload.getByRole("button", { name: "Start persistent upload" }).click()
+  await expect(order).toHaveText(/^toast-\d+$/)
+  await upload.getByRole("button", { name: "Finish upload" }).click()
+  await expect(upload.getByLabel("Upload outcome")).toHaveText("Resolved: Report")
+  const viewport = page.getByRole("region", { name: "Project notifications" })
+  await expect(viewport.locator('[data-type="success"]')).toContainText("Report uploaded")
+  await expect(order).toBeEmpty({ timeout: 4000 })
+
+  await upload.getByRole("button", { name: "Start persistent upload" }).click()
+  await expect(order).toHaveText(/^toast-\d+$/)
+  await upload.getByRole("button", { name: "Fail upload" }).click()
+  const failed = viewport.locator('[data-type="error"]')
+  await expect(failed).toContainText("Upload failed")
+  await page.clock.fastForward(4000)
+  await expect(failed).toBeVisible()
+})
+
+test("mounts a custom viewport list once across empty and stacked states and preserves its exit animation", async ({
+  consumer, page,
+}) => {
+  await page.goto(new URL("/toast", consumer.url).href)
+  const lists = page.getByLabel("Mounted notification lists")
+  await expect(lists).toHaveText("1")
+
+  const upload = page.getByRole("region", { name: "Upload notifications" })
+  await upload.getByRole("button", { name: "Show reminder" }).click()
+  await upload.getByRole("button", { name: "Start upload" }).click()
+  await expect(lists).toHaveText("1")
+  const viewport = page.getByRole("region", { name: "Project notifications" })
+  const pending = viewport.locator('[data-type="loading"]')
+  await expect(pending.getByText("Uploading report")).toBeVisible()
+  await expect(viewport).toHaveAttribute("data-placement", "bottom")
+  await expect(viewport).toHaveAttribute("data-slot", "toast-region")
+
+  await upload.getByRole("button", { name: "Clear uploads" }).click()
+  await expect(pending).toHaveAttribute("data-ending-style", "")
+  await expect(pending).toHaveCount(0)
+  await expect(lists).toHaveText("1")
+  await expect(viewport.getByText("Review the report")).toBeVisible()
+})
+
+test("a viewport with no children does not render the queued toast", async ({ consumer, page }) => {
+  await page.goto(new URL("/toast", consumer.url).href)
+  await page.getByRole("button", { name: "Add to empty viewport" }).click()
+  const viewport = page.getByRole("region", { name: "Empty notifications" })
+  await expect(viewport).toBeAttached()
+  await expect(viewport.getByRole("list")).toHaveCount(0)
+  await expect(viewport.getByText("Hidden upload")).toHaveCount(0)
+})
+
+test("runs a composed action without closing its toast", async ({ consumer, page }) => {
+  await page.goto(new URL("/toast", consumer.url).href)
+  await page.getByRole("button", { name: "Show reminder" }).click()
+  const viewport = page.getByRole("region", { name: "Project notifications" })
+  const action = viewport.getByRole("button", { name: "Mark reviewed" })
+
+  await action.click()
+  await expect(viewport.getByRole("button", { name: "Reviewed" })).toBeVisible()
+  await expect(viewport.getByText("Review the report")).toBeVisible()
 })
