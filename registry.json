@@ -308,6 +308,30 @@
           "target": "~/licenses/shadcn-ui.txt"
         }
       ]
+    },
+    {
+      "name": "trace",
+      "type": "registry:ui",
+      "title": "Trace",
+      "description": "Activity rows with statuses, links, and expandable details built on UI SDK.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.17",
+        "@ui-sdk/core@0.1.0-beta.17",
+        "cn@0.5.2",
+        "lucide-react@1.83.0"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/trace.tsx",
+          "type": "registry:ui",
+          "target": "@ui/trace.tsx"
+        },
+        {
+          "path": "registry/licenses/shadcn-ui.txt",
+          "type": "registry:file",
+          "target": "~/licenses/shadcn-ui.txt"
+        }
+      ]
     }
   ]
 }
