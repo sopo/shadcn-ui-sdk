@@ -23,17 +23,24 @@ test("installs Trace into the configured UI directory and toggles details from t
   const example = page.getByRole("region", { name: "Collapsible", exact: true })
   const trigger = example.getByRole("button", { name: "Ran node --version" })
   const output = example.getByText(/v24\.18\.0/)
+  await expect(example.locator("[data-slot=trace-collapsible]")).toHaveCount(1)
+  await expect(trigger).toHaveAttribute("data-slot", "trace-collapsible-trigger")
   await expect(trigger).toHaveAttribute("aria-expanded", "false")
+  await expect(trigger).not.toHaveAttribute("data-panel-open")
   await expect(output).toBeHidden()
   await trigger.press("Enter")
   await expect(trigger).toBeFocused()
   await expect(trigger).toHaveAttribute("aria-expanded", "true")
+  await expect(trigger).toHaveAttribute("data-panel-open", "")
   await expect(output).toBeVisible()
   const panelId = await trigger.getAttribute("aria-controls")
   expect(panelId).toBeTruthy()
-  await expect(example.locator(`[id="${panelId}"]`)).toContainText("v24.18.0")
+  const panel = example.locator(`[id="${panelId}"]`)
+  await expect(panel).toHaveAttribute("data-slot", "trace-collapsible-content")
+  await expect(panel).toContainText("v24.18.0")
   await trigger.press("Space")
   await expect(trigger).toHaveAttribute("aria-expanded", "false")
+  await expect(trigger).not.toHaveAttribute("data-panel-open")
   await expect(output).toBeHidden()
 })
 
@@ -51,6 +58,33 @@ test("renders readable status titles and respects reduced motion", async ({ cons
 
   await expect(statuses.getByRole("button")).toHaveCount(0)
   await expect(statuses.locator("[data-slot=trace-icon][aria-hidden=true]")).toHaveCount(4)
+
+  const description = page.getByRole("region", { name: "Description", exact: true })
+  const line = description.locator("[data-slot=trace-line]").filter({ hasText: "Ran pnpm test" })
+  await expect(line.getByText("14s", { exact: true })).toBeVisible()
+  await expect(line).toMatchAriaSnapshot(`
+    - text: Ran pnpm test 14s
+  `)
+})
+
+test("a custom Trace disclosure keeps its styling hooks and keyboard behavior", async ({
+  consumer,
+  page,
+}) => {
+  await page.goto(new URL("/trace", consumer.url).href)
+  const example = page.getByRole("region", { name: "Custom disclosure" })
+  const trigger = example.getByRole("button", { name: "Show details" })
+  await expect(example).toHaveAttribute("data-slot", "trace-collapsible")
+  await expect(trigger).toHaveJSProperty("tagName", "SPAN")
+  await expect(trigger).toHaveAttribute("data-slot", "trace-collapsible-trigger")
+  await expect(trigger).not.toHaveAttribute("type")
+  await expect(trigger).toHaveAttribute("aria-expanded", "false")
+  await trigger.press("Enter")
+  await expect(trigger).toBeFocused()
+  await expect(trigger).toHaveAttribute("data-panel-open", "")
+  await expect(example.getByText("Custom disclosure details")).toBeVisible()
+  await trigger.press("Space")
+  await expect(trigger).toHaveAttribute("aria-expanded", "false")
 })
 
 test("keeps sibling disclosures independent and preserves nested state when a parent closes", async ({
@@ -114,11 +148,17 @@ test("line targets preserve link behavior and stock Dialog and Sheet focus retur
   const localLink = linkExample.getByRole("link", { name: "Read apps/v4/lib/docs.ts" })
   await localLink.press("Enter")
   await expect(page).toHaveURL(/#link$/)
+  await expect(page.locator(":target")).toHaveAccessibleName("Link")
   const externalLink = linkExample.getByRole("link", {
     name: "Install Astro | docs.astro.build (opens in a new tab)",
   })
   await expect(externalLink).toHaveAttribute("target", "_blank")
   await expect(externalLink).toHaveAttribute("href", "https://docs.astro.build/en/install-and-setup/")
+
+  const turn = page.getByRole("region", { name: "Whole Turn" })
+  await turn.getByRole("link", { name: "Read apps/v4/lib/docs.ts" }).press("Enter")
+  await expect(page).toHaveURL(/#turn$/)
+  await expect(page.locator(":target")).toHaveAccessibleName("Whole Turn")
 
   for (const [example, name, detail] of [
     ["Dialog", "Searched the web for cache keys", "Three results were used in the response."],

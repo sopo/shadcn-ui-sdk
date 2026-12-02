@@ -17,6 +17,7 @@ import {
   TraceTitle,
 } from "@/design/ui/trace"
 
+// Render this example inside an element with id="turn" for the local link.
 export function TraceTurn() {
   return (
     <div className="w-full max-w-sm">

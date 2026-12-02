@@ -64,6 +64,7 @@ const props = [
     type: "(open: boolean, details: ChangeDetails<CollapsibleOpenChangeReason>) => void",
     defaultValue: "undefined",
   },
+  { prop: "TraceCollapsibleTrigger.nativeButton", type: "boolean", defaultValue: "true" },
 ]
 
 const previewWidth = "w-full max-w-sm"
@@ -129,6 +130,10 @@ export default function TracePage() {
             </tbody>
           </table>
         </div>
+        <p className="text-sm text-muted-foreground">
+          Set <code>nativeButton</code> to <code>false</code> when <code>render</code> uses a
+          non-button element. UI SDK provides keyboard activation for the rendered element.
+        </p>
         <a
           href="https://ui-sdk.dev/docs/react/components/collapsible#api-reference"
           className="docs-nav-link self-start text-sm"

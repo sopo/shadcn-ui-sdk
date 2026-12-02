@@ -84,26 +84,38 @@ type TraceCollapsibleProps = Omit<CollapsibleProps, "open"> &
     | { open: boolean; onOpenChange: NonNullable<CollapsibleProps["onOpenChange"]> }
   )
 
-function TraceCollapsible({ className, ...props }: TraceCollapsibleProps) {
+function TraceCollapsible({
+  "data-slot": slot = "trace-collapsible",
+  className,
+  render,
+  ...props
+}: TraceCollapsibleProps & { "data-slot"?: string }) {
   return (
     <CollapsiblePrimitive
-      data-slot="trace-collapsible"
       className={(state) =>
         cn("flex w-full min-w-0 flex-col", typeof className === "function" ? className(state) : className)
       }
       {...props}
+      render={(elementProps, state) =>
+        renderElement("div", { ...elementProps, "data-slot": slot }, render, state)
+      }
     />
   )
 }
 
 function TraceCollapsibleTrigger({
+  "data-slot": slot = "trace-collapsible-trigger",
   className,
   children,
+  nativeButton = true,
+  render,
   ...props
-}: ComponentProps<typeof CollapsibleTriggerPrimitive>) {
+}: ComponentProps<typeof CollapsibleTriggerPrimitive> & {
+  "data-slot"?: string
+  nativeButton?: boolean
+}) {
   return (
     <CollapsibleTriggerPrimitive
-      data-slot="trace-collapsible-trigger"
       className={(state) =>
         cn(
           "group/trace-collapsible-trigger flex w-fit max-w-full min-w-0 cursor-pointer items-center gap-1 rounded-md text-left text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 has-[[data-status=error]]:text-destructive",
@@ -111,6 +123,19 @@ function TraceCollapsibleTrigger({
         )
       }
       {...props}
+      render={(elementProps, state) =>
+        renderElement(
+          "button",
+          {
+            ...elementProps,
+            type: !nativeButton && render ? props.type : elementProps.type,
+            "data-slot": slot,
+            "data-panel-open": state.open ? "" : undefined,
+          },
+          render,
+          state,
+        )
+      }
     >
       {(state) => (
         <>

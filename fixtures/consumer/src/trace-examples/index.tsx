@@ -1,3 +1,9 @@
+import {
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+} from "@/design/ui/trace"
+
 import { TraceCollapsibleDemo } from "./trace-collapsible"
 import { TraceDescriptionDemo } from "./trace-description"
 import { TraceDialog } from "./trace-dialog"
@@ -14,20 +20,26 @@ const examples = [
   { name: "Description", Component: TraceDescriptionDemo },
   { name: "Collapsible", Component: TraceCollapsibleDemo },
   { name: "Open State", Component: TraceOpen },
-  { name: "Link", Component: TraceLink },
+  { id: "link", name: "Link", Component: TraceLink },
   { name: "Dialog", Component: TraceDialog },
   { name: "Sheet", Component: TraceSheet },
-  { name: "Whole Turn", Component: TraceTurn },
+  { id: "turn", name: "Whole Turn", Component: TraceTurn },
 ]
 
 export function TraceExamples() {
   return (
     <main className="grid gap-6 p-6">
-      {examples.map(({ name, Component }) => (
-        <section key={name} aria-label={name}>
+      {examples.map(({ id, name, Component }) => (
+        <section key={name} id={id} aria-label={name}>
           <Component />
         </section>
       ))}
+      <TraceCollapsible render={<section aria-label="Custom disclosure" />}>
+        <TraceCollapsibleTrigger nativeButton={false} render={(props) => <span {...props} />}>
+          Show details
+        </TraceCollapsibleTrigger>
+        <TraceCollapsibleContent>Custom disclosure details</TraceCollapsibleContent>
+      </TraceCollapsible>
     </main>
   )
 }

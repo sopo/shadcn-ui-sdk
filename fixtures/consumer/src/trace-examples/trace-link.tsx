@@ -12,6 +12,7 @@ import {
   TraceTitle,
 } from "@/design/ui/trace"
 
+// Render this example inside an element with id="link" for the local link.
 export function TraceLink() {
   return (
     <Trace className="max-w-sm">
