@@ -144,3 +144,98 @@ test("the reference trigger anchors its popup and focuses its search input", asy
   await input.press("Escape")
   await expect(selected).toBeFocused()
 })
+
+test("object labels drive filtering and equal form strings preserve distinct keyboard options", async ({ consumer, page }) => {
+  await page.goto(new URL("/combobox", consumer.url).href)
+  const form = page.getByRole("form", { name: "City selection" })
+  const input = form.getByRole("combobox", { name: "City" })
+  await input.fill("twin")
+  const options = page.getByRole("listbox").getByRole("option")
+  await expect(options).toHaveText(["Twin City (Hill)", "Twin City (Lake)"])
+  await input.press("ArrowDown")
+  await expect(options.first()).toHaveAttribute("data-highlighted", "")
+  await input.press("ArrowDown")
+  await expect(options.last()).toHaveAttribute("data-highlighted", "")
+  await input.press("Enter")
+  await expect(input).toHaveValue("Twin City")
+  expect(await form.evaluate((element) => new FormData(element as HTMLFormElement).getAll("city"))).toEqual(["north"])
+
+  await input.press("ArrowDown")
+  await expect(options.last()).toHaveAttribute("aria-selected", "true")
+  await expect(options.first()).toHaveAttribute("aria-selected", "false")
+})
+
+test("chips inside React wrappers remove their own selected values by pointer and keyboard", async ({ consumer, page }) => {
+  await page.goto(new URL("/combobox", consumer.url).href)
+  const chips = page.getByRole("region", { name: "Wrapped chips" })
+  const input = chips.getByRole("combobox")
+
+  const removeNext = chips.getByRole("button", { name: "Remove Next.js" })
+  await expect(removeNext).toBeVisible()
+  await removeNext.click()
+  await expect(chips.getByRole("group", { name: "Next.js" })).toHaveCount(0)
+  await expect(input).toBeFocused()
+  await input.press("ArrowLeft")
+  const astro = chips.getByRole("group", { name: "Astro" })
+  await expect(astro).toBeFocused()
+  await astro.press("Delete")
+  await expect(astro).toHaveCount(0)
+
+  await chips.getByRole("button", { name: "Remove SvelteKit" }).click()
+  await expect(chips.getByRole("button", { name: /^Remove / })).toHaveCount(0)
+  await expect(input).toBeFocused()
+})
+
+test("a separate trigger opens the list at its visible input group", async ({ consumer, page }) => {
+  await page.goto(new URL("/combobox", consumer.url).href)
+  const example = page.getByRole("region", { name: "Separate trigger" })
+  const trigger = example.getByRole("button", { name: "Show frameworks" })
+  const inputGroup = example.locator('[data-slot="input-group"]')
+  await expect(example.getByRole("combobox", { name: "Search frameworks" })).toBeVisible()
+  const groupBox = await inputGroup.boundingBox()
+  expect(groupBox).not.toBeNull()
+
+  await trigger.press("Enter")
+  await expect(page.getByRole("option", { name: "Next.js" })).toBeVisible()
+  await expect.poll(async () =>
+    (await page.locator('[data-slot="combobox-content"]').boundingBox())?.x ?? 0,
+  ).toBeCloseTo(groupBox!.x, 0)
+})
+
+test("a label mapper keeps object references and primitive types distinct", async ({ consumer, page }) => {
+  await page.goto(new URL("/combobox", consumer.url).href)
+  const form = page.getByRole("form", { name: "Options with a label mapper" })
+  const input = form.getByRole("combobox")
+  const options = page.getByRole("listbox").getByRole("option")
+
+  await input.fill("twin")
+  await expect(options).toHaveText(["Hill", "Lake"])
+  await input.press("ArrowDown")
+  await expect(options.first()).toHaveAttribute("data-highlighted", "")
+  await input.press("ArrowDown")
+  await expect(options.last()).toHaveAttribute("data-highlighted", "")
+
+  await input.fill("code")
+  await expect(options).toHaveText(["Code (number)", "Code (string)"])
+  await input.press("ArrowDown")
+  await expect(options.first()).toHaveAttribute("data-highlighted", "")
+  await input.press("ArrowDown")
+  await expect(options.last()).toHaveAttribute("data-highlighted", "")
+
+  await input.fill("forest")
+  await expect(options).toHaveText(["Forest"])
+  await options.first().click()
+  expect(await form.evaluate((element) => new FormData(element as HTMLFormElement).get("option"))).toBe("forest")
+})
+
+test("groups provided for an empty query keep their own labels", async ({ consumer, page }) => {
+  await page.goto(new URL("/combobox", consumer.url).href)
+  const example = page.getByRole("region", { name: "Empty query group" })
+  const input = example.getByRole("combobox")
+  const list = page.getByRole("listbox")
+
+  await input.press("ArrowDown")
+  await expect(list.getByRole("group", { name: "0", exact: true }).getByRole("option")).toHaveText("Recent")
+  await input.fill("tok")
+  await expect(list.getByRole("group", { name: "Cities" }).getByRole("option")).toHaveText("Tokyo")
+})

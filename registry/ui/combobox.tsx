@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { itemKey as getSdkItemValue } from "@ui-sdk/core/renderer"
 import {
   Combobox as ComboboxPrimitive,
   ComboboxChip as ChipPrimitive,
@@ -22,6 +23,7 @@ import {
   type ComboboxProps as PrimitiveProps,
   type ListData,
 } from "@ui-sdk/react/combobox"
+import { useFieldControl } from "@ui-sdk/react/field"
 import { cn } from "cn"
 import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react"
 
@@ -47,18 +49,27 @@ type ReferenceItems<Props, Item> = Props extends unknown
 
 type ComboboxProps<Item, Multiple extends boolean | undefined> = ReferenceItems<PrimitiveProps<Item, Multiple>, Item>
 
-const GroupsContext = React.createContext<ReadonlyMap<string, ItemGroup<unknown>>>(new Map())
+const groupSource = Symbol()
 const CollectionContext = React.createContext<readonly unknown[]>([])
+const ChipsContext = React.createContext<{
+  values: readonly unknown[]
+  order: ReadonlyMap<string, number>
+} | null>(null)
 const PopupContext = React.createContext<boolean | undefined>(undefined)
 const ComboboxContext = React.createContext<{
   controller: PrimitiveProps<unknown>["controller"]
   popupInput: React.RefObject<boolean>
+  inputAnchor: HTMLElement | null
+  setInputAnchor: (element: HTMLDivElement | null) => void
   trigger: HTMLButtonElement | null
   setTrigger: (element: HTMLButtonElement | null) => void
 } | null>(null)
 
 function getItemLabel(item: unknown) {
-  if (item != null && typeof item === "object" && "label" in item) return String(item.label)
+  if (item != null && typeof item === "object") {
+    if ("label" in item && item.label != null) return String(item.label)
+    if ("value" in item) return String(item.value)
+  }
   return String(item)
 }
 
@@ -70,25 +81,63 @@ function Combobox<Item = string, Multiple extends boolean | undefined = false>({
   items,
   itemToStringLabel,
   itemToStringValue,
-  itemToLabel = itemToStringLabel ?? itemToStringValue ?? getItemLabel,
-  itemToValue = itemToStringValue,
+  itemToLabel: sdkItemToLabel,
+  itemToValue: sdkItemToValue,
+  children,
   controller,
   onOpenChange,
   onOpenChangeComplete,
   ...props
 }: ComboboxProps<Item, Multiple>) {
-  const { data, groups } = React.useMemo(() => {
-    const groups = new Map<string, ItemGroup<unknown>>()
+  const field = useFieldControl()
+  const name = props.name ?? field?.name
+  const useObjectReference = itemToStringValue !== undefined
+  const hasReferenceMapper = useObjectReference || itemToStringLabel !== undefined
+  const serialize = name && hasReferenceMapper
+    ? itemToStringValue ?? (sdkItemToValue ? undefined : getSdkItemValue)
+    : undefined
+  const itemToLabel = React.useCallback((item: Item) => {
+    const label = sdkItemToLabel ?? itemToStringLabel
+    if (label) return label(item)
+    // The published RTL example uses the string mapper to translate string items.
+    return typeof item === "string" && itemToStringValue ? itemToStringValue(item) : getItemLabel(item)
+  }, [sdkItemToLabel, itemToStringLabel, itemToStringValue])
+
+  const [referenceKey] = React.useState(() => {
+    const keys = new WeakMap<object, string>()
+    let next = 0
+    return (item: Item, byReference: boolean) => {
+      if (item === "") return item
+      if (item == null || typeof item !== "object") return `value:${typeof item}:${String(item)}`
+
+      if (!byReference) {
+        const id = ("value" in item ? item.value : undefined) ?? ("id" in item ? item.id : undefined)
+        if (id != null && typeof id !== "object") return `object-value:${typeof id}:${String(id)}`
+      }
+
+      let key = keys.get(item)
+      if (key === undefined) {
+        key = `object:${next++}`
+        keys.set(item, key)
+      }
+      return key
+    }
+  })
+
+  const itemKey = React.useCallback(
+    (item: Item) => referenceKey(item, useObjectReference),
+    [referenceKey, useObjectReference],
+  )
+  const data = React.useMemo(() => {
     const option = (value: Item) => ({ value, label: itemToLabel(value) })
-    const data = items?.map((item, index) => {
+    return items?.map((item) => {
       if (!isItemGroup(item)) return option(item)
-      const label = String(index)
-      groups.set(label, item)
-      return { type: "group" as const, label, items: item.items.map(option) }
+      const label = "label" in item && typeof item.label === "string" ? item.label : undefined
+      return { type: "group" as const, label, [groupSource]: item, items: item.items.map(option) }
     })
-    return { data, groups }
   }, [items, itemToLabel])
   const [trigger, setTrigger] = React.useState<HTMLButtonElement | null>(null)
+  const [inputAnchor, setInputAnchor] = React.useState<HTMLDivElement | null>(null)
   const [searchController] = React.useState(() => createComboboxController<Item, Multiple>())
   const popupInput = React.useRef(false)
   const restoreTrigger = React.useRef(false)
@@ -97,44 +146,67 @@ function Combobox<Item = string, Multiple extends boolean | undefined = false>({
     ...props,
     items: data,
     itemToLabel,
-    itemToValue,
+    itemToValue: sdkItemToValue ?? (hasReferenceMapper ? itemKey : undefined),
+    name: serialize ? "" : name,
     controller: comboboxController,
   } as PrimitiveProps<Item, Multiple>
 
   return (
-    <GroupsContext.Provider value={groups}>
-      <ComboboxContext.Provider value={{
-        controller: props.query === undefined ? comboboxController : undefined,
-        popupInput,
-        trigger,
-        setTrigger,
-      }}>
-        <ComboboxPrimitive<Item, Multiple>
-          {...primitiveProps}
-          onOpenChange={(open, details) => {
-            onOpenChange?.(open, details)
-            restoreTrigger.current = !open && !details.canceled && popupInput.current &&
-              (details.reason === "item-press" || details.reason === "escape-key" || details.reason === "trigger-press")
-          }}
-          onOpenChangeComplete={(open) => {
-            if (!open && restoreTrigger.current) {
-              restoreTrigger.current = false
-              trigger?.focus()
-            }
-            onOpenChangeComplete?.(open)
-          }}
-        />
-      </ComboboxContext.Provider>
-    </GroupsContext.Provider>
+    <ComboboxContext.Provider value={{
+      controller: props.query === undefined ? comboboxController : undefined,
+      popupInput,
+      inputAnchor,
+      setInputAnchor,
+      trigger,
+      setTrigger,
+    }}>
+      <ComboboxPrimitive<Item, Multiple>
+        {...primitiveProps}
+        onOpenChange={(open, details) => {
+          onOpenChange?.(open, details)
+          restoreTrigger.current = !open && !details.canceled && popupInput.current &&
+            (details.reason === "item-press" || details.reason === "escape-key" || details.reason === "trigger-press")
+        }}
+        onOpenChangeComplete={(open) => {
+          if (!open && restoreTrigger.current) {
+            restoreTrigger.current = false
+            trigger?.focus()
+          }
+          onOpenChangeComplete?.(open)
+        }}
+      >
+        {children}
+        {/* UI SDK uses its item keys for form values. Submit the reference values independently. */}
+        {serialize && (
+          <ValuePrimitive>
+            {({ value }) => {
+              const values = props.multiple && Array.isArray(value) ? value : [value]
+              return values.map((item, index) => (
+                <input
+                  key={index}
+                  type="hidden"
+                  name={name}
+                  form={props.form}
+                  disabled={props.disabled || field?.disabled}
+                  value={item == null ? "" : serialize(item as Item)}
+                />
+              ))
+            }}
+          </ValuePrimitive>
+        )}
+      </ComboboxPrimitive>
+    </ComboboxContext.Provider>
   )
 }
 
 type TriggerProps = StyledProps<React.ComponentProps<typeof TriggerPrimitive>>
 
-function ComboboxTrigger({ ref, ...props }: TriggerProps) {
-  const setTrigger = React.useContext(ComboboxContext)?.setTrigger
-  const setRef = React.useCallback((element: HTMLButtonElement | null) => {
-    setTrigger?.(element)
+function useElementRef<Element>(
+  ref: React.Ref<Element> | undefined,
+  setElement?: (element: Element | null) => void,
+) {
+  return React.useCallback((element: Element | null) => {
+    setElement?.(element)
     if (typeof ref !== "function") {
       if (ref) ref.current = element
       return
@@ -142,11 +214,16 @@ function ComboboxTrigger({ ref, ...props }: TriggerProps) {
     const cleanup = ref(element)
     if (typeof cleanup === "function") {
       return () => {
-        setTrigger?.(null)
+        setElement?.(null)
         cleanup()
       }
     }
-  }, [ref, setTrigger])
+  }, [ref, setElement])
+}
+
+function ComboboxTrigger({ ref, ...props }: TriggerProps) {
+  const setTrigger = React.useContext(ComboboxContext)?.setTrigger
+  const setRef = useElementRef(ref, setTrigger)
 
   return <StyledTrigger {...props} ref={setRef} />
 }
@@ -186,7 +263,7 @@ function ComboboxInput({
   ...props
 }: ComboboxInputProps) {
   const popupOpen = React.useContext(PopupContext)
-  const { controller, popupInput } = React.useContext(ComboboxContext) ?? {}
+  const { controller, popupInput, setInputAnchor } = React.useContext(ComboboxContext) ?? {}
   const inPopup = popupOpen !== undefined
   React.useLayoutEffect(() => {
     if (!inPopup || !popupInput) return
@@ -198,7 +275,11 @@ function ComboboxInput({
   }, [popupOpen, controller])
 
   return (
-    <InputGroup data-disabled={disabled || undefined} className={cn("w-auto", className)}>
+    <InputGroup
+      ref={inPopup ? undefined : setInputAnchor}
+      data-disabled={disabled || undefined}
+      className={cn("w-auto", className)}
+    >
       <InputPrimitive
         aria-label={props.id || props["aria-labelledby"] ? undefined : props.placeholder ?? "Search options"}
         autoFocus={popupOpen}
@@ -247,7 +328,7 @@ function ComboboxContent({
   children,
   ...props
 }: ComboboxContentProps) {
-  const trigger = React.useContext(ComboboxContext)?.trigger
+  const { trigger, inputAnchor } = React.useContext(ComboboxContext) ?? {}
   const isAnchorRef = typeof anchor === "object" && anchor !== null && "current" in anchor
   const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null)
   React.useLayoutEffect(() => {
@@ -260,7 +341,7 @@ function ComboboxContent({
       sideOffset={sideOffset}
       align={align}
       alignOffset={alignOffset}
-      anchor={isAnchorRef ? anchorElement : anchor ?? trigger}
+      anchor={isAnchorRef ? anchorElement : anchor ?? (trigger && (inputAnchor ?? trigger))}
       data-chips={Boolean(anchor)}
       className={cn(
         "cn-menu-target cn-menu-translucent group/combobox-content max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) overflow-hidden [--combobox-available-height:var(--available-height)] rounded-md bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[chips=true]:min-w-(--anchor-width) data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
@@ -281,20 +362,18 @@ type ComboboxListProps<Item> = Omit<StyledProps<React.ComponentProps<typeof List
   children?: React.ReactNode | ItemRenderer<Item>
 }
 
-function listItemValues(items: ListData<unknown>, groups: ReadonlyMap<string, ItemGroup<unknown>>): unknown[] {
+function listItemValues(items: ListData<unknown>): unknown[] {
   return items.flatMap<unknown>((item) => {
     if (typeof item === "string") return [item]
     if ("value" in item) return [item.value]
     if (item.type === "separator") return []
 
-    const group = groups.get(item.label ?? "")
-    return [{ ...group, items: listItemValues(item.items, groups) }]
+    const group = groupSource in item ? item[groupSource] as ItemGroup<unknown> : item
+    return [{ ...group, items: listItemValues(item.items) }]
   })
 }
 
 function ComboboxList<Item = any>({ className, children, ...props }: ComboboxListProps<Item>) {
-  const groups = React.useContext(GroupsContext)
-
   return (
     <ListPrimitive
       className={cn(
@@ -304,7 +383,7 @@ function ComboboxList<Item = any>({ className, children, ...props }: ComboboxLis
       {...props}
     >
       {children == null ? undefined : (state) => {
-        const items = listItemValues(state.items, groups)
+        const items = listItemValues(state.items)
         return (
           <CollectionContext.Provider value={items}>
             {typeof children === "function" ? items.map(children as ItemRenderer<unknown>) : children}
@@ -391,43 +470,63 @@ type ComboboxValueProps<Item> = Omit<React.ComponentProps<typeof ValuePrimitive>
   children?: React.ReactNode | ((value: Item) => React.ReactNode)
 }
 
-function bindChipValues(children: React.ReactNode, value: unknown) {
-  if (!Array.isArray(value)) return children
-
-  const values: readonly unknown[] = value
-  let index = 0
-  function bind(nodes: React.ReactNode): React.ReactNode {
-    return React.Children.map(nodes, (node) => {
-      if (!React.isValidElement<{ children?: React.ReactNode; value?: unknown }>(node)) return node
-      if (node.type === ComboboxChip) {
-        const item = values[index++]
-        return React.cloneElement(node, { value: node.props.value ?? item })
-      }
-      if (node.type === React.Fragment || typeof node.type === "string") {
-        return React.cloneElement(node, { children: bind(node.props.children) })
-      }
-      return node
-    })
-  }
-
-  return bind(children)
-}
-
 function ComboboxValue<Item = any>({ children, ...props }: ComboboxValueProps<Item>) {
   return (
     <ValuePrimitive {...props}>
-      {(state) => bindChipValues(typeof children === "function" ? children(state.value as Item) : children ?? state.label, state.value)}
+      {(state) => typeof children === "function" ? children(state.value as Item) : children ?? state.label}
     </ValuePrimitive>
+  )
+}
+
+function ChipValues({
+  container,
+  value,
+  children,
+}: {
+  container: HTMLDivElement | null
+  value: unknown
+  children: React.ReactNode
+}) {
+  const [order, setOrder] = React.useState<ReadonlyMap<string, number>>(() => new Map())
+  const updateOrder = React.useCallback(() => {
+    if (!container) return
+
+    const chips = Array.from(container.querySelectorAll<HTMLElement>("[data-combobox-chip-id]"))
+      .filter((chip) => chip.closest('[data-slot="combobox-chips"]') === container)
+    const next = new Map(chips.map((chip, index) => [chip.dataset.comboboxChipId!, index]))
+    setOrder((previous) =>
+      previous.size === next.size && [...next].every(([id, index]) => previous.get(id) === index) ? previous : next,
+    )
+  }, [container])
+
+  React.useLayoutEffect(updateOrder)
+  React.useLayoutEffect(() => {
+    if (!container) return
+    // A consumer component can change the rendered chips without re-rendering the group.
+    const observer = new MutationObserver(updateOrder)
+    observer.observe(container, { childList: true, subtree: true })
+    return () => observer.disconnect()
+  }, [container, updateOrder])
+
+  return (
+    <ChipsContext.Provider value={{ values: Array.isArray(value) ? value : [], order }}>
+      {children}
+    </ChipsContext.Provider>
   )
 }
 
 function ComboboxChips({
   className,
   children,
+  ref,
   ...props
 }: StyledProps<React.ComponentProps<typeof ChipsPrimitive>>) {
+  const [container, setContainer] = React.useState<HTMLDivElement | null>(null)
+  const setRef = useElementRef(ref, setContainer)
+
   return (
     <ChipsPrimitive
+      ref={setRef}
       className={cn(
         "flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-input bg-transparent bg-clip-padding px-2.5 py-1.5 text-sm shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1.5 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
         className,
@@ -435,7 +534,11 @@ function ComboboxChips({
       {...props}
     >
       <ValuePrimitive>
-        {(state) => bindChipValues(typeof children === "function" ? children({}) : children, state.value)}
+        {({ value }) => (
+          <ChipValues container={container} value={value}>
+            {typeof children === "function" ? children({}) : children}
+          </ChipValues>
+        )}
       </ValuePrimitive>
     </ChipsPrimitive>
   )
@@ -453,14 +556,24 @@ function ComboboxChip<Item = unknown>({
   value,
   ...props
 }: ComboboxChipProps<Item>) {
+  const id = React.useId()
+  const chips = React.useContext(ChipsContext)
+  const index = chips?.order.get(id)
+  const item = value === undefined && index !== undefined ? chips?.values[index] : value
+
+  if (chips && item === undefined) {
+    return <div hidden data-combobox-chip-id={id} />
+  }
+
   return (
     <ChipPrimitive
-      value={value}
+      value={item}
       className={cn(
         "flex h-[calc(--spacing(5.5))] w-fit items-center justify-center gap-1 rounded-sm bg-muted px-1.5 text-xs font-medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pe-0",
         className,
       )}
       {...props}
+      data-combobox-chip-id={chips ? id : undefined}
       children={(state) => (
         <>
           {typeof children === "function" ? children(state) : children ?? state.label}

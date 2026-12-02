@@ -1,3 +1,10 @@
+import {
+  ComboboxEmptyGroup,
+  ComboboxLabelOnly,
+  ComboboxObjectForm,
+  ComboboxSeparateTrigger,
+  ComboboxWrappedChips,
+} from "../combobox-regressions"
 import { ComboboxAutoHighlight } from "./combobox-auto-highlight"
 import { ComboboxBasic } from "./combobox-basic"
 import { ComboboxWithClear } from "./combobox-clear"
@@ -27,6 +34,11 @@ const examples = [
 export function ComboboxExamples() {
   return (
     <main className="grid w-full max-w-sm gap-6 p-6">
+      <ComboboxObjectForm />
+      <ComboboxWrappedChips />
+      <ComboboxSeparateTrigger />
+      <ComboboxLabelOnly />
+      <ComboboxEmptyGroup />
       {examples.map(({ name, Component }) => (
         <section key={name} aria-label={name}>
           <Component />

@@ -26,7 +26,13 @@ const examples = [
   { id: "multiple", title: "Multiple", filenames: ["combobox-multiple.tsx"], Component: ComboboxMultiple },
   { id: "clear-button", title: "Clear Button", filenames: ["combobox-clear.tsx"], Component: ComboboxWithClear },
   { id: "groups", title: "Groups", filenames: ["combobox-groups.tsx"], Component: ComboboxWithGroupsAndSeparator },
-  { id: "custom-items", title: "Custom Items", filenames: ["combobox-custom-items.tsx"], Component: ComboboxWithCustomItems },
+  {
+    id: "custom-items",
+    title: "Custom Items",
+    filenames: ["combobox-custom-items.tsx"],
+    Component: ComboboxWithCustomItems,
+    install: "pnpm dlx shadcn@latest add item",
+  },
   { id: "invalid", title: "Invalid", filenames: ["combobox-invalid.tsx"], Component: ComboboxInvalid },
   { id: "disabled", title: "Disabled", filenames: ["combobox-disabled.tsx"], Component: ComboboxDisabled },
   { id: "auto-highlight", title: "Auto Highlight", filenames: ["combobox-auto-highlight.tsx"], Component: ComboboxAutoHighlight },
@@ -37,6 +43,7 @@ const examples = [
     title: "RTL",
     filenames: ["combobox-rtl-example.tsx", "combobox-rtl.tsx", "language-selector.tsx"],
     Component: ComboboxRtlExample,
+    install: "pnpm dlx shadcn@latest add field",
   },
 ] as const
 
@@ -70,6 +77,7 @@ const comboboxProps = [
   { name: "Combobox · items", type: "readonly (Item | { items: readonly Item[] })[]", defaultValue: "undefined" },
   { name: "Combobox · itemToStringLabel", type: "(item: Item) => string", defaultValue: "undefined" },
   { name: "Combobox · itemToStringValue", type: "(item: Item) => string", defaultValue: "undefined" },
+  { name: "ComboboxInput · children", type: "ReactNode", defaultValue: "undefined" },
   { name: "ComboboxInput · showTrigger", type: "boolean", defaultValue: "true" },
   { name: "ComboboxInput · showClear", type: "boolean", defaultValue: "false" },
   { name: "ComboboxContent · anchor", type: "Anchor | string | RefObject<HTMLElement | null>", defaultValue: "undefined" },
@@ -78,6 +86,7 @@ const comboboxProps = [
   { name: "ComboboxGroup · items", type: "readonly Item[]", defaultValue: "undefined" },
   { name: "ComboboxCollection · children", type: "(item: Item, index: number) => ReactNode", defaultValue: "Required" },
   { name: "ComboboxValue · children", type: "ReactNode | (value: Value) => ReactNode", defaultValue: "undefined" },
+  { name: "ComboboxChip · value", type: "Item", defaultValue: "Selected item at the chip’s position" },
   { name: "ComboboxChip · showRemove", type: "boolean", defaultValue: "true" },
 ] as const
 
@@ -106,17 +115,22 @@ export default function ComboboxPage() {
 
       <section aria-labelledby={headings.examples.id} className="flex flex-col gap-8">
         <DocsHeading heading={headings.examples} />
-        {examples.map(({ id, title, filenames, Component }) => (
-          <DocsSection key={id}>
-            <DocsHeading as="h3" heading={{ id, title }} />
-            <DocsShell label={`${title} preview`} contentClassName={previewWidth}>
-              <Component />
-            </DocsShell>
-            {filenames.map((filename) => (
-              <Code key={filename} code={exampleCode[filename]} filename={filename} expandable />
-            ))}
-          </DocsSection>
-        ))}
+        {examples.map((example) => {
+          const { id, title, filenames, Component } = example
+
+          return (
+            <DocsSection key={id}>
+              <DocsHeading as="h3" heading={{ id, title }} />
+              <DocsShell label={`${title} preview`} contentClassName={previewWidth}>
+                <Component />
+              </DocsShell>
+              {"install" in example && <Bash code={example.install} />}
+              {filenames.map((filename) => (
+                <Code key={filename} code={exampleCode[filename]} filename={filename} expandable />
+              ))}
+            </DocsSection>
+          )
+        })}
       </section>
 
       <section aria-labelledby={headings.apiReference.id} className="flex flex-col gap-3">

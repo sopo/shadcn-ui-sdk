@@ -25,6 +25,16 @@ test("the Combobox docs can be reached from navigation and demonstrate the serve
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain(
     "pnpm dlx shadcn@latest add @ui-sdk/combobox",
   )
+  for (const [title, companion] of [["Custom Items", "item"], ["RTL", "field"]]) {
+    const example = page.getByRole("heading", { name: title, level: 3 }).locator("..")
+    await example.getByRole("button", { name: "Copy command" }).click()
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(
+      `pnpm dlx shadcn@latest add ${companion}`,
+    )
+  }
+  const api = page.getByRole("region", { name: "Combobox props table" })
+  await expect(api.getByRole("rowheader", { name: "ComboboxInput · children" })).toBeVisible()
+  await expect(api.getByRole("rowheader", { name: "ComboboxChip · value" })).toBeVisible()
   await expect(page.getByRole("link", { name: "UI SDK Combobox API Reference" })).toHaveAttribute(
     "href", "https://ui-sdk.dev/docs/react/components/combobox#api-reference",
   )
