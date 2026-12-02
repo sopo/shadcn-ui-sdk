@@ -44,7 +44,7 @@ async function generateExamples(name, filenames) {
 
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "separator", "switch", "tooltip"].map(generateRegistryComponent),
+  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "separator", "switch", "toggle", "tooltip"].map(generateRegistryComponent),
   ...["card", "dropdown-menu", "field", "input", "input-group", "item", "kbd", "label", "stock-button", "stock-separator", "table", "tabs", "textarea"].map(generateCompanion),
   generateExamples("accordion", [
     "accordion-basic.tsx",
@@ -126,6 +126,17 @@ await Promise.all([
     "switch-rtl.tsx",
     "switch-rtl-example.tsx",
     "switch-sizes.tsx",
+  ]),
+  generateExamples("toggle", [
+    "toggle-controlled.tsx",
+    "toggle-demo.tsx",
+    "toggle-disabled.tsx",
+    "toggle-icon.tsx",
+    "toggle-outline.tsx",
+    "toggle-rtl-example.tsx",
+    "toggle-rtl.tsx",
+    "toggle-sizes.tsx",
+    "toggle-text.tsx",
   ]),
   generateExamples("tooltip", [
     "tooltip-demo.tsx",
