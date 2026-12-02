@@ -64,7 +64,7 @@ test("navigates by arrows and typeahead, activates an item and restores focus", 
   await expect(trigger).toBeFocused()
 
   await trigger.click()
-  await expect(menu).toBeVisible()
+  await expect(menu).toBeFocused()
   await page.mouse.click(1, 1)
   await expect(menu).toBeHidden()
   await expect(trigger).toBeFocused()

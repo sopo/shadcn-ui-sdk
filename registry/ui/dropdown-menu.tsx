@@ -27,6 +27,7 @@ import {
   useContext,
   useId,
   useLayoutEffect,
+  useRef,
   useState,
   type ComponentProps,
   type PropsWithChildren,
@@ -44,8 +45,11 @@ type PortalOptions = Pick<MenuContentProps, "container" | "keepMounted">
 type PortalContainer = HTMLElement | ShadowRoot
 type PortalContainerRef = RefObject<PortalContainer | null>
 type ItemOptions = { inset?: boolean; closeOnClick?: boolean }
+type OpenChangeDetails = Parameters<NonNullable<MenuProps["onOpenChange"]>>[1]
 
-const MenuContext = createContext<Pick<MenuProps, "controller" | "dismissible" | "onDismissAttempt">>({})
+const MenuContext = createContext<Pick<MenuProps, "controller" | "dismissible" | "onDismissAttempt"> & {
+  focusReturnPopup?: RefObject<HTMLDivElement | null>
+}>({})
 const defaultPortalOptions: PortalOptions = {}
 const PortalContext = createContext(defaultPortalOptions)
 
@@ -65,6 +69,13 @@ function partClassName<State>(
     : cn(baseClassName, className)
 }
 
+function menuCanReturnFocus(popup: HTMLDivElement) {
+  const { activeElement, body } = popup.ownerDocument
+  if (!activeElement || activeElement === body || popup.contains(activeElement)) return true
+  const root = popup.getRootNode()
+  return root instanceof ShadowRoot && popup.contains(root.activeElement)
+}
+
 function DropdownMenu({
   modal = true,
   loopFocus,
@@ -72,19 +83,47 @@ function DropdownMenu({
   controller,
   dismissible,
   onDismissAttempt,
+  onOpenChange,
+  onOpenChangeComplete,
   ...props
 }: MenuProps & { loopFocus?: boolean }) {
   const [localController] = useState(() => createMenuController())
   const menuController = controller ?? localController
+  const focusReturnPopup = useRef<HTMLDivElement>(null)
+  const outsideDismissal = useRef<{ popup: HTMLDivElement; details: OpenChangeDetails } | null>(null)
 
   return (
-    <MenuContext value={{ controller: menuController, dismissible, onDismissAttempt }}>
+    <MenuContext value={{ controller: menuController, dismissible, onDismissAttempt, focusReturnPopup }}>
       <Menu
         modal={modal}
         loop={loop}
         controller={menuController}
         dismissible={dismissible}
         onDismissAttempt={onDismissAttempt}
+        onOpenChange={(open, details) => {
+          outsideDismissal.current = null
+          const popup = focusReturnPopup.current
+          if (!open && modal === true && details.reason === "outside-press" && details.event &&
+            popup && menuCanReturnFocus(popup)) {
+            outsideDismissal.current = { popup, details }
+          }
+
+          onOpenChange?.(open, details)
+          if (details.canceled && outsideDismissal.current?.details === details) {
+            outsideDismissal.current = null
+          }
+        }}
+        onOpenChangeComplete={(open) => {
+          const dismissal = outsideDismissal.current
+          if (!open) outsideDismissal.current = null
+          onOpenChangeComplete?.(open)
+
+          // The SDK leaves focus alone after an outside press, even when a modal menu consumed it.
+          if (!open && dismissal && !dismissal.details.canceled && !menuController.isOpen() &&
+            menuCanReturnFocus(dismissal.popup)) {
+            menuController.focus()
+          }
+        }}
         {...props}
       />
     </MenuContext>
@@ -215,11 +254,14 @@ function DropdownMenuPopup({
 
 function DropdownMenuContent({
   className,
+  finalFocus,
   keepMounted,
   ref,
   ...props
 }: ContentProps) {
   const portal = useContext(PortalContext)
+  const { focusReturnPopup } = useContext(MenuContext)
+  const returnFocusRef = finalFocus === undefined || finalFocus === "trigger" ? focusReturnPopup : undefined
   // Keep the popup in a dialog’s focus scope while the menu returns focus.
   const [insideDialog, setInsideDialog] = useState(false)
   const detectDialog = useCallback((element: HTMLDivElement | null) => {
@@ -230,7 +272,8 @@ function DropdownMenuContent({
     <DropdownMenuPopup
       popupSlot="dropdown-menu-content"
       className={partClassName(cn(contentClassName, "w-(--anchor-width) min-w-32 shadow-md"), className)}
-      ref={mergeProps({ ref: detectDialog }, { ref }).ref}
+      finalFocus={finalFocus}
+      ref={mergeProps({ ref: detectDialog }, { ref: returnFocusRef }, { ref }).ref}
       keepMounted={keepMounted ?? portal.keepMounted ?? insideDialog}
       {...props}
     />
