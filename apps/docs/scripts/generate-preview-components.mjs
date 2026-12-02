@@ -40,9 +40,18 @@ async function generateExamples(name, filenames) {
 
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["button", "checkbox", "separator", "switch", "tooltip"].map(generateRegistryComponent),
-  ...["dropdown-menu", "field", "kbd", "label", "stock-button", "table"].map(generateCompanion),
+  ...["button", "checkbox", "collapsible", "separator", "switch", "tooltip"].map(generateRegistryComponent),
+  ...["card", "dropdown-menu", "field", "input", "kbd", "label", "stock-button", "table", "tabs"].map(generateCompanion),
   generateExamples("checkbox", ["checkbox-form.tsx", "checkbox-invalid.tsx", "checkbox-table.tsx"]),
+  generateExamples("collapsible", [
+    "collapsible-basic.tsx",
+    "collapsible-controlled.tsx",
+    "collapsible-demo.tsx",
+    "collapsible-file-tree.tsx",
+    "collapsible-rtl-example.tsx",
+    "collapsible-rtl.tsx",
+    "collapsible-settings.tsx",
+  ]),
   generateExamples("separator", [
     "separator-decorative.tsx",
     "separator-demo.tsx",

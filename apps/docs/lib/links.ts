@@ -2,6 +2,7 @@ export const LINKS = {
   INSTALLATION: "/installation",
   BUTTON: "/button",
   CHECKBOX: "/checkbox",
+  COLLAPSIBLE: "/collapsible",
   SEPARATOR: "/separator",
   SWITCH: "/switch",
   TOOLTIP: "/tooltip",
@@ -28,6 +29,7 @@ export const DOCS_SECTIONS: {
     links: [
       { href: LINKS.BUTTON, label: "Button" },
       { href: LINKS.CHECKBOX, label: "Checkbox" },
+      { href: LINKS.COLLAPSIBLE, label: "Collapsible" },
       { href: LINKS.SEPARATOR, label: "Separator" },
       { href: LINKS.SWITCH, label: "Switch" },
       { href: LINKS.TOOLTIP, label: "Tooltip" },
