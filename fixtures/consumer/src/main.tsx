@@ -16,6 +16,7 @@ import { RadioGroupExamples } from "./radio-group-examples"
 import { SeparatorExamples } from "./separator-examples"
 import { SwitchExamples } from "./switch-examples"
 import { ToggleExamples } from "./toggle-examples"
+import { ToggleGroupExamples } from "./toggle-group-examples"
 import { TooltipExamples } from "./tooltip-examples"
 import "./index.css"
 
@@ -59,6 +60,8 @@ function App() {
       return <SwitchExamples />
     case "/toggle":
       return <ToggleExamples />
+    case "/toggle-group":
+      return <ToggleGroupExamples />
     case "/tooltip":
       return <TooltipExamples />
     default:

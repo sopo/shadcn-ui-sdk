@@ -14,6 +14,7 @@ async function generateRegistryComponent(name) {
   const source = component.content
     .replaceAll('from "@/components/ui/button"', 'from "./stock-button"')
     .replaceAll('from "@/components/ui/input-group"', 'from "./input-group"')
+    .replaceAll('from "@/components/ui/toggle"', 'from "./toggle"')
   await writeFile(new URL(`${name}.tsx`, output), source)
 }
 
@@ -52,7 +53,7 @@ async function generateExamples(name, filenames, stockComponents = []) {
 
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "radio-group", "separator", "switch", "toggle", "tooltip"].map(generateRegistryComponent),
+  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "radio-group", "separator", "switch", "toggle", "toggle-group", "tooltip"].map(generateRegistryComponent),
   ...["card", "dialog", "field", "input", "input-group", "item", "kbd", "label", "stock-avatar", "stock-button", "stock-dropdown-menu", "stock-separator", "table", "tabs", "textarea"].map(generateCompanion),
   generateExamples("accordion", [
     "accordion-basic.tsx",
@@ -176,6 +177,19 @@ await Promise.all([
     "toggle-sizes.tsx",
     "toggle-text.tsx",
   ]),
+  generateExamples("toggle-group", [
+    "toggle-group-demo.tsx",
+    "toggle-group-disabled.tsx",
+    "toggle-group-font-weight.tsx",
+    "toggle-group-keyboard.tsx",
+    "toggle-group-outline.tsx",
+    "toggle-group-rtl-example.tsx",
+    "toggle-group-rtl.tsx",
+    "toggle-group-sizes.tsx",
+    "toggle-group-spacing.tsx",
+    "toggle-group-styles.tsx",
+    "toggle-group-vertical.tsx",
+  ], ["field"]),
   generateExamples("tooltip", [
     "tooltip-demo.tsx",
     "tooltip-disabled.tsx",
