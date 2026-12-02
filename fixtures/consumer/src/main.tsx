@@ -2,6 +2,7 @@ import { ButtonBehavior } from "./button-behavior"
 import { useState } from "react"
 import { createRoot } from "react-dom/client"
 import { Button } from "@/design/ui/button"
+import { AvatarExamples } from "./avatar-examples"
 import { ButtonExamples } from "./button-examples"
 import { CheckboxForm } from "./checkbox-examples/checkbox-form"
 import { CheckboxInvalid } from "./checkbox-examples/checkbox-invalid"
@@ -32,6 +33,8 @@ function Consumer() {
 
 function App() {
   switch (window.location.pathname) {
+    case "/avatar":
+      return <AvatarExamples />
     case "/collapsible":
       return <CollapsibleExamples />
     case "/separator":

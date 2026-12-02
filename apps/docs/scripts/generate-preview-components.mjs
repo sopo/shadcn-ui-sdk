@@ -40,8 +40,21 @@ async function generateExamples(name, filenames) {
 
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["button", "checkbox", "collapsible", "separator", "switch", "tooltip"].map(generateRegistryComponent),
+  ...["avatar", "button", "checkbox", "collapsible", "separator", "switch", "tooltip"].map(generateRegistryComponent),
   ...["card", "dropdown-menu", "field", "input", "kbd", "label", "stock-button", "table", "tabs"].map(generateCompanion),
+  generateExamples("avatar", [
+    "avatar-badge-icon.tsx",
+    "avatar-badge-sizes.tsx",
+    "avatar-badge.tsx",
+    "avatar-basic.tsx",
+    "avatar-dropdown.tsx",
+    "avatar-fallback.tsx",
+    "avatar-group-count.tsx",
+    "avatar-group-icon.tsx",
+    "avatar-group.tsx",
+    "avatar-rtl.tsx",
+    "avatar-sizes.tsx",
+  ]),
   generateExamples("checkbox", ["checkbox-form.tsx", "checkbox-invalid.tsx", "checkbox-table.tsx"]),
   generateExamples("collapsible", [
     "collapsible-basic.tsx",

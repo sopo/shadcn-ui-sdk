@@ -1,5 +1,6 @@
 export const LINKS = {
   INSTALLATION: "/installation",
+  AVATAR: "/avatar",
   BUTTON: "/button",
   CHECKBOX: "/checkbox",
   COLLAPSIBLE: "/collapsible",
@@ -27,6 +28,7 @@ export const DOCS_SECTIONS: {
   {
     title: "Components",
     links: [
+      { href: LINKS.AVATAR, label: "Avatar" },
       { href: LINKS.BUTTON, label: "Button" },
       { href: LINKS.CHECKBOX, label: "Checkbox" },
       { href: LINKS.COLLAPSIBLE, label: "Collapsible" },
