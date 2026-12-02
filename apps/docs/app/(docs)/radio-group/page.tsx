@@ -43,17 +43,16 @@ const headings = {
   apiReference: { id: "api-reference", title: "API Reference" },
 }
 
-const usageCode = `import { Label } from "@/components/ui/label"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+const usageCode = `import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 
 <RadioGroup defaultValue="option-one">
   <div className="flex items-center gap-3">
     <RadioGroupItem value="option-one" id="option-one" />
-    <Label htmlFor="option-one">Option One</Label>
+    <label htmlFor="option-one">Option One</label>
   </div>
   <div className="flex items-center gap-3">
     <RadioGroupItem value="option-two" id="option-two" />
-    <Label htmlFor="option-two">Option Two</Label>
+    <label htmlFor="option-two">Option Two</label>
   </div>
 </RadioGroup>`
 
@@ -84,11 +83,6 @@ export default function RadioGroupPage() {
         {examples.map(({ id, title, filenames, Component }) => (
           <DocsSection key={id}>
             <DocsHeading as="h3" heading={{ id, title }} />
-            {id === "controlled-form" && (
-              <p className="text-sm text-muted-foreground">
-                Use <code>aria-describedby</code> to associate supporting text with a group or an option.
-              </p>
-            )}
             <DocsShell
               label={`${title} preview`}
               contentClassName={id === "choice-card" ? "w-full max-w-sm" : undefined}

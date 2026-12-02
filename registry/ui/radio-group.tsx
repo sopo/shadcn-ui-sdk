@@ -15,15 +15,20 @@ const groupStyles = "grid w-full gap-3"
 const radioStyles =
   "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 rounded-full border border-input outline-none group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary dark:data-checked:bg-primary"
 
+function mergeClassName<State>(
+  styles: string,
+  className: string | ((state: State) => string | undefined) | undefined,
+) {
+  return typeof className === "function"
+    ? (state: State) => cn(styles, className(state))
+    : cn(styles, className)
+}
+
 function RadioGroup<Value extends string = string>({ className, ...props }: RadioGroupProps<Value>) {
   return (
     <RadioGroupPrimitive
       data-slot="radio-group"
-      className={
-        typeof className === "function"
-          ? (state) => cn(groupStyles, className(state))
-          : cn(groupStyles, className)
-      }
+      className={mergeClassName(groupStyles, className)}
       {...props}
     />
   )
@@ -33,11 +38,7 @@ function RadioGroupItem({ className, ...props }: RadioGroupItemProps) {
   return (
     <RadioPrimitive
       data-slot="radio-group-item"
-      className={
-        typeof className === "function"
-          ? (state) => cn(radioStyles, className(state))
-          : cn(radioStyles, className)
-      }
+      className={mergeClassName(radioStyles, className)}
       {...props}
     >
       <RadioIndicator

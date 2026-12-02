@@ -2,7 +2,15 @@
 
 import { useId, useState } from "react"
 
-import { Field, FieldContent, FieldDescription, FieldLabel, FieldLegend, FieldSet } from "@/design/ui/field"
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  FieldTitle,
+} from "@/design/ui/field"
 import { RadioGroup, RadioGroupItem } from "@/design/ui/radio-group"
 
 export function RadioGroupForm() {
@@ -20,7 +28,7 @@ export function RadioGroupForm() {
         setSubmitted(typeof delivery === "string" ? delivery : "No delivery selected")
       }}
     >
-      <FieldSet>
+      <FieldSet aria-describedby={`${id}-description`}>
         <FieldLegend id={`${id}-legend`} variant="label">Delivery speed</FieldLegend>
         <FieldDescription id={`${id}-description`}>
           Choose how quickly your order arrives.
@@ -30,25 +38,31 @@ export function RadioGroupForm() {
           value={speed}
           onValueChange={setSpeed}
           aria-labelledby={`${id}-legend`}
-          aria-describedby={`${id}-description`}
         >
-          <Field orientation="horizontal">
-            <RadioGroupItem id={`${id}-standard`} value="standard" />
-            <FieldLabel htmlFor={`${id}-standard`}>Standard</FieldLabel>
-          </Field>
-          <Field orientation="horizontal">
-            <RadioGroupItem
-              id={`${id}-express`}
-              value="express"
-              aria-describedby={`${id}-express-description`}
-            />
-            <FieldContent>
-              <FieldLabel htmlFor={`${id}-express`}>Express</FieldLabel>
-              <FieldDescription id={`${id}-express-description`}>
-                Arrives in 2 business days.
-              </FieldDescription>
-            </FieldContent>
-          </Field>
+          <FieldLabel htmlFor={`${id}-standard`}>
+            <Field orientation="horizontal">
+              <FieldContent>
+                <FieldTitle>Standard</FieldTitle>
+              </FieldContent>
+              <RadioGroupItem id={`${id}-standard`} value="standard" />
+            </Field>
+          </FieldLabel>
+          <FieldLabel htmlFor={`${id}-express`}>
+            <Field orientation="horizontal">
+              <FieldContent>
+                <FieldTitle id={`${id}-express-title`}>Express</FieldTitle>
+                <FieldDescription id={`${id}-express-description`}>
+                  Arrives in 2 business days.
+                </FieldDescription>
+              </FieldContent>
+              <RadioGroupItem
+                id={`${id}-express`}
+                value="express"
+                aria-labelledby={`${id}-express-title`}
+                aria-describedby={`${id}-express-description`}
+              />
+            </Field>
+          </FieldLabel>
         </RadioGroup>
       </FieldSet>
       <div className="flex flex-wrap gap-3">

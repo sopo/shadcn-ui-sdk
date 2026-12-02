@@ -18,10 +18,16 @@ test("Radio Group is navigable and exposes live previews and copyable code", asy
   await expect(compact).toBeFocused()
   await preview.getByRole("button", { name: "Copy code" }).click()
   await expect.poll(clipboard).toContain('from "@/components/ui/radio-group"')
+  await expect.poll(clipboard).toContain("// pnpm dlx shadcn@latest add label")
 
   const installation = page.getByRole("region", { name: "Installation", exact: true })
   await installation.getByRole("button", { name: "Copy command" }).click()
   await expect.poll(clipboard).toBe("pnpm dlx shadcn@latest add @ui-sdk/radio-group")
+
+  const usage = page.getByRole("region", { name: "Usage", exact: true })
+  await usage.getByRole("button", { name: "Copy code" }).click()
+  await expect.poll(clipboard).toContain('<label htmlFor="option-one">Option One</label>')
+  await expect.poll(clipboard).not.toContain('from "@/components/ui/label"')
 
   const choiceCard = page.getByRole("group", { name: "Choice Card preview" })
   await choiceCard.getByText("For growing businesses.").click()

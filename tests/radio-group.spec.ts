@@ -38,18 +38,19 @@ test("installs Radio Group at the UI alias and selects one option with the keybo
   await expect(demo.getByRole("radio", { checked: true })).toHaveCount(1)
 })
 
-test("changes a controlled choice and submits the selected value", async ({ consumer, page }) => {
+test("describes the controlled choice cards and submits the choice selected by its text", async ({ consumer, page }) => {
   await page.goto(new URL("/radio-group", consumer.url).href)
   const form = page.getByRole("form", { name: "Delivery preferences" })
-  const group = form.getByRole("radiogroup", { name: "Delivery speed" })
-  const standard = group.getByRole("radio", { name: "Standard" })
-  const express = group.getByRole("radio", { name: "Express" })
+  const fieldset = form.getByRole("group", { name: "Delivery speed", exact: true })
+  const group = fieldset.getByRole("radiogroup", { name: "Delivery speed", exact: true })
+  const standard = group.getByRole("radio", { name: "Standard", exact: true })
+  const express = group.getByRole("radio", { name: "Express", exact: true })
   const save = form.getByRole("button", { name: "Save" })
 
-  await expect(group).toHaveAccessibleDescription("Choose how quickly your order arrives.")
+  await expect(fieldset).toHaveAccessibleDescription("Choose how quickly your order arrives.")
   await expect(express).toHaveAccessibleDescription("Arrives in 2 business days.")
   await expect(standard).toBeChecked()
-  await express.click()
+  await group.getByText("Arrives in 2 business days.", { exact: true }).click()
   await expect(express).toBeChecked()
   await expect(standard).not.toBeChecked()
   await save.click()

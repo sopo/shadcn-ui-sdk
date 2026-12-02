@@ -90,22 +90,35 @@ export const RightToLeft: Story = {
 export const ControlledForm: Story = {
   render: () => <RadioGroupForm />,
   play: async ({ canvas, userEvent }) => {
-    const group = canvas.getByRole("radiogroup", { name: "Delivery speed" })
-    await expect(group).toHaveAccessibleDescription("Choose how quickly your order arrives.")
+    const form = within(canvas.getByRole("form", { name: "Delivery preferences" }))
+    const fieldset = form.getByRole("group", { name: "Delivery speed" })
+    const group = within(fieldset).getByRole("radiogroup", { name: "Delivery speed" })
+    const choices = within(group)
+    const standard = choices.getByRole("radio", { name: "Standard" })
+    const express = choices.getByRole("radio", { name: "Express" })
+    const save = form.getByRole("button", { name: "Save" })
+
+    await expect(fieldset).toHaveAccessibleDescription("Choose how quickly your order arrives.")
+    await expect(express).toHaveAccessibleDescription("Arrives in 2 business days.")
+    await expect(standard).toBeChecked()
+    await userEvent.click(choices.getByText("Arrives in 2 business days.", { exact: true }))
+    await expect(express).toBeChecked()
+    await userEvent.click(save)
+    await expect(form.getByRole("status")).toHaveTextContent("express")
 
     const field = await waitFor(() => {
       const field = agent.snapshot().find(({ label, offPage }) => label === "Delivery speed" && !offPage)
       if (!field) throw new Error("Delivery speed should be discoverable")
       return field
     })
-    const express = field.items?.find(({ label }) => label === "Express")
-    if (!express) throw new Error("Express should be available as a choice")
+    const standardChoice = field.items?.find(({ label }) => label === "Standard")
+    if (!standardChoice) throw new Error("Standard should be available as a choice")
     const result = await agent.act({
-      steps: [{ ref: field.ref, action: "setValue", args: [express.value] }],
+      steps: [{ ref: field.ref, action: "setValue", args: [standardChoice.value] }],
     })
     await expect(result.ok, result.error?.message).toBe(true)
-    await expect(canvas.getByRole("radio", { name: "Express" })).toBeChecked()
-    await userEvent.click(canvas.getByRole("button", { name: "Save" }))
-    await expect(canvas.getByRole("status")).toHaveTextContent("express")
+    await expect(standard).toBeChecked()
+    await userEvent.click(save)
+    await expect(form.getByRole("status")).toHaveTextContent("standard")
   },
 }
