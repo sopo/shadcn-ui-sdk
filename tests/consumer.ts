@@ -98,11 +98,15 @@ export async function withInstalledComponents(
     const withStock = itemsWithStockDependencies.map((item) => "@ui-sdk/" + item)
     await run("pnpm", ["exec", "shadcn", "add", ...withStock, "--yes", "--cwd", directory], { cwd: repo })
     // Preserve the stock Button for the installed components that compose it.
-    const stock = join(directory, "src/design/stock-companions")
-    await mkdir(stock)
-    await Promise.all([...itemsUsingStockButton, "button"].map((item) =>
-      cp(join(directory, "src/design/ui", item + ".tsx"), join(stock, item + ".tsx")),
-    ))
+    const stockAliases = await Promise.all(itemsUsingStockButton.map(async (item) => {
+      const stock = join(directory, "src/design/stock-" + item)
+      const filename = item + ".tsx"
+      await mkdir(stock)
+      await Promise.all([filename, "button.tsx"].map((file) =>
+        cp(join(directory, "src/design/ui", file), join(stock, file)),
+      ))
+      return { find: "@/design/ui/" + item, replacement: join(stock, filename) }
+    }))
     const items = registryItems.filter((item) => !itemsWithStockDependencies.includes(item)).map((item) => "@ui-sdk/" + item)
     await run("pnpm", ["exec", "shadcn", "add", ...items, "--yes", "--overwrite", "--cwd", directory], { cwd: repo })
     await run("pnpm", ["run", "build"], { cwd: directory })
@@ -110,12 +114,7 @@ export async function withInstalledComponents(
     const { createServer: createViteServer } = await import(pathToFileURL(resolve("vite")).href)
     const vite = await createViteServer({
       root: directory,
-      resolve: {
-        alias: itemsUsingStockButton.map((item) => ({
-          find: "@/design/ui/" + item,
-          replacement: join(stock, item + ".tsx"),
-        })),
-      },
+      resolve: { alias: stockAliases },
       server: { host: "127.0.0.1", port: 0 },
     })
     try {
