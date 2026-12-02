@@ -31,14 +31,6 @@ test("Toggle is navigable and publishes live examples and a copyable install com
   await bold.press("Space")
   await expect(bold).toHaveAttribute("aria-pressed", "true")
 
-  const rtl = page.getByRole("group", { name: "RTL preview" })
-  const translated = rtl.getByRole("button", { name: "Toggle bookmark" })
-  await expect(translated).toHaveText("إشارة مرجعية")
-  await expect(translated).toHaveCSS("direction", "rtl")
-  await rtl.getByRole("combobox", { name: "Language" }).selectOption("en")
-  await expect(translated).toHaveText("Bookmark")
-  await expect(translated).toHaveCSS("direction", "ltr")
-
   await expect(page.getByRole("row", { name: /variant.*outline/ })).toBeVisible()
   await expect(page.getByRole("row", { name: /size.*sm.*lg/ })).toBeVisible()
   await expect(page.getByRole("link", { name: "UI SDK Toggle API Reference" }))
@@ -52,4 +44,20 @@ test("Toggle is navigable and publishes live examples and a copyable install com
       content: expect.stringContaining("@ui-sdk/react/toggle"),
     })]),
   })
+})
+
+test("the Toggle RTL example uses the selected language for its accessible name", async ({ page }) => {
+  await page.goto("/toggle")
+  const rtl = page.getByRole("group", { name: "RTL preview" })
+  const translated = rtl.getByRole("button")
+  const language = rtl.getByRole("combobox", { name: "Language" })
+
+  await expect(translated).toHaveAccessibleName("إشارة مرجعية")
+  await expect(translated).toHaveCSS("direction", "rtl")
+  await language.selectOption("he")
+  await expect(translated).toHaveAccessibleName("סימנייה")
+  await expect(translated).toHaveCSS("direction", "rtl")
+  await language.selectOption("en")
+  await expect(translated).toHaveAccessibleName("Bookmark")
+  await expect(translated).toHaveCSS("direction", "ltr")
 })

@@ -75,3 +75,50 @@ test("Vega variants use the consumer theme and disabled toggles ignore activatio
   await disabled.click({ force: true })
   await expect(disabled).toHaveAttribute("aria-pressed", "false")
 })
+
+test("a Toggle takes on disabled styles immediately when its fieldset is disabled", async ({ consumer, page }) => {
+  await page.goto(new URL("/toggle", consumer.url).href)
+  const fieldset = page.getByRole("group", { name: "Formatting" })
+  const toggle = fieldset.getByRole("button", { name: "Bold formatting" })
+  await expect(toggle).toBeEnabled()
+
+  // Read the native disabled styles before any asynchronous DOM updates.
+  const disabledStyles = await toggle.evaluate((button) => {
+    button.closest("fieldset")!.disabled = true
+    const { opacity, pointerEvents } = window.getComputedStyle(button)
+    return { opacity, pointerEvents }
+  })
+  await expect(toggle).toBeDisabled()
+  expect(disabledStyles).toEqual({ opacity: "0.5", pointerEvents: "none" })
+})
+
+test("the outline Toggle matches stock Button sizes in the CLI examples", async ({ consumer, page }) => {
+  await page.goto(new URL("/toggle", consumer.url).href)
+
+  const examples = [
+    { name: "With Button Text", suffix: "" },
+    { name: "With Button Icon", suffix: " icon" },
+    { name: "With Button Icon + Text", suffix: " icon text" },
+  ]
+  const sizes = [
+    { size: "sm", height: "32px" },
+    { size: "default", height: "36px" },
+    { size: "lg", height: "40px" },
+  ]
+
+  for (const { name, suffix } of examples) {
+    const example = page.getByRole("region", { name, exact: true })
+    for (const { size, height } of sizes) {
+      const pair = example.getByRole("group", { name: size, exact: true })
+      const button = pair.getByRole("button").first()
+      const toggle = pair.getByRole("button", { name: `Toggle ${size}${suffix}`, exact: true })
+
+      await expect(button).toHaveCSS("height", height)
+      await expect(toggle).toHaveCSS("height", height)
+      await expect(toggle).toHaveAttribute("aria-pressed", "false")
+      await toggle.click()
+      await expect(toggle).toHaveAttribute("aria-pressed", "true")
+      await expect(button).not.toHaveAttribute("aria-pressed")
+    }
+  }
+})

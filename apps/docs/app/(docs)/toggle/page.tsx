@@ -115,6 +115,26 @@ export default function TogglePage() {
             </tbody>
           </table>
         </div>
+        <div className="flex flex-col gap-2 text-sm">
+          <h3 className="font-semibold">Migrating from Base UI</h3>
+          <ul className="flex list-disc flex-col gap-1 ps-5">
+            <li>
+              Remove <code>nativeButton</code>. With a custom <code>render</code>, use a
+              native <code>&lt;button&gt;</code> and forward the provided props.
+            </li>
+            <li>
+              <code>onPressedChange</code> receives the next pressed boolean first. Update
+              checks for Base UI’s <code>{'"none"'}</code> reason to check <code>details.reason</code>{" "}
+              for <code>{'"press"'}</code> on user activation or <code>{'"imperative"'}</code>{" "}
+              on controller calls.
+            </li>
+            <li>
+              In the With Icon example from the shadcn CLI, replace{" "}
+              <code>group-data-[state=on]/toggle:</code> with <code>group-aria-pressed/toggle:</code>{" "}
+              to style the icon when the Toggle is pressed.
+            </li>
+          </ul>
+        </div>
         <a
           href="https://ui-sdk.dev/docs/react/components/toggle#api-reference"
           className="docs-nav-link self-start text-sm"

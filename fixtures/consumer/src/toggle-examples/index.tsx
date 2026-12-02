@@ -1,3 +1,5 @@
+import { Toggle } from "@/design/ui/toggle"
+
 import { ToggleControlled } from "./toggle-controlled"
 import { ToggleDemo } from "./toggle-demo"
 import { ToggleDisabled } from "./toggle-disabled"
@@ -6,6 +8,7 @@ import { ToggleOutline } from "./toggle-outline"
 import { ToggleRtlExample } from "./toggle-rtl-example"
 import { ToggleSizes } from "./toggle-sizes"
 import { ToggleText } from "./toggle-text"
+import { ToggleWithButton } from "./toggle-with-button"
 
 export function ToggleExamples() {
   return (
@@ -15,7 +18,14 @@ export function ToggleExamples() {
       <section aria-label="Outline"><ToggleOutline /></section>
       <section aria-label="With Text"><ToggleText /></section>
       <section aria-label="Size"><ToggleSizes /></section>
-      <section aria-label="Disabled"><ToggleDisabled /></section>
+      <ToggleWithButton />
+      <section aria-label="Disabled">
+        <ToggleDisabled />
+        <fieldset>
+          <legend>Formatting</legend>
+          <Toggle>Bold formatting</Toggle>
+        </fieldset>
+      </section>
       <section aria-label="Controlled"><ToggleControlled /></section>
       <ToggleRtlExample />
     </main>
