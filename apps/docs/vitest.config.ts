@@ -18,6 +18,7 @@ export default defineConfig({
             '@base-ui/react/button',
             '@base-ui/react/input',
             '@base-ui/react/tabs',
+            '@ui-sdk/react/avatar',
             '@ui-sdk/react/collapsible',
             '@ui-sdk/react/primitive',
             '@ui-sdk/react/tooltip',
