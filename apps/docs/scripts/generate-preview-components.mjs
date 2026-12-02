@@ -23,7 +23,7 @@ async function generateCompanion(name) {
   await writeFile(new URL(filename, output), source.replaceAll('from "@/design/ui/', 'from "./'))
 }
 
-async function generateExamples(name, filenames) {
+async function generateExamples(name, filenames, stockComponents = []) {
   const exportName = name.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())
   const examples = await Promise.all(
     filenames.map(async (filename) => {
@@ -35,7 +35,13 @@ async function generateExamples(name, filenames) {
         .replaceAll('from "@/design/ui/stock-avatar"', 'from "@/design/ui/avatar"')
         .replaceAll('from "@/design/ui/stock-dropdown-menu"', 'from "@/design/ui/dropdown-menu"')
         .replaceAll('from "@/design/ui/', 'from "@/components/ui/')
-      return [filename, example]
+      const companions = stockComponents.filter((component) =>
+        example.includes(`from "@/components/ui/${component}"`),
+      )
+      const installComment = companions.length
+        ? `// pnpm dlx shadcn@latest add ${companions.join(" ")}\n\n`
+        : ""
+      return [filename, installComment + example]
     }),
   )
   await writeFile(
@@ -46,7 +52,7 @@ async function generateExamples(name, filenames) {
 
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "separator", "switch", "toggle", "tooltip"].map(generateRegistryComponent),
+  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "radio-group", "separator", "switch", "toggle", "tooltip"].map(generateRegistryComponent),
   ...["card", "dialog", "field", "input", "input-group", "item", "kbd", "label", "stock-avatar", "stock-button", "stock-dropdown-menu", "stock-separator", "table", "tabs", "textarea"].map(generateCompanion),
   generateExamples("accordion", [
     "accordion-basic.tsx",
@@ -127,6 +133,17 @@ await Promise.all([
     "dropdown-menu-sides.tsx",
     "dropdown-menu-submenu.tsx",
   ]),
+  generateExamples("radio-group", [
+    "radio-group-choice-card.tsx",
+    "radio-group-demo.tsx",
+    "radio-group-description.tsx",
+    "radio-group-disabled.tsx",
+    "radio-group-fieldset.tsx",
+    "radio-group-form.tsx",
+    "radio-group-invalid.tsx",
+    "radio-group-rtl-example.tsx",
+    "radio-group-rtl.tsx",
+  ], ["label", "field"]),
   generateExamples("separator", [
     "separator-decorative.tsx",
     "separator-demo.tsx",
