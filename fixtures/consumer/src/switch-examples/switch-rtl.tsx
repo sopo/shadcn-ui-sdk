@@ -3,7 +3,7 @@
 import {
   useTranslation,
   type Translations,
-} from "./language-selector"
+} from "../shared-examples/language-selector"
 import {
   Field,
   FieldContent,
