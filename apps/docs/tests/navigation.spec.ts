@@ -27,7 +27,6 @@ test("Installation is the docs entry point and is reachable from the mobile menu
   const navigation = page.getByRole("navigation", { name: "Documentation" })
   await expect(navigation.getByRole("link", { name: "Installation" })).toHaveAttribute("aria-current", "page")
   await expect(navigation.getByRole("link", { name: "Introduction" })).toHaveCount(0)
-  await expect(navigation.getByRole("link", { name: "Accordion" })).toHaveCount(0)
   for (const link of await navigation.getByRole("link").all()) {
     const href = await link.getAttribute("href")
     expect(href).toBeTruthy()
@@ -48,12 +47,12 @@ test("visitors can move between adjacent docs pages", async ({ page }) => {
   const pagination = page.getByRole("navigation", { name: "Documentation pagination" })
 
   await expect(pagination.getByRole("link")).toHaveCount(1)
-  await pagination.getByRole("link", { name: "Next Avatar" }).click()
-  await expect(page).toHaveURL(/\/avatar$/)
+  await pagination.getByRole("link", { name: "Next Accordion" }).click()
+  await expect(page).toHaveURL(/\/accordion$/)
 
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(pagination.getByRole("link")).toHaveCount(2)
-  await expect(pagination.getByRole("link", { name: "Next Button" })).toBeVisible()
+  await expect(pagination.getByRole("link", { name: "Next Avatar" })).toBeVisible()
   await pagination.getByRole("link", { name: "Previous Installation" }).click()
   await expect(page).toHaveURL(/\/installation$/)
 })
