@@ -17,6 +17,7 @@ import { SeparatorExamples } from "./separator-examples"
 import { SwitchExamples } from "./switch-examples"
 import { ToastExamples } from "./toast-examples"
 import { ToggleExamples } from "./toggle-examples"
+import { ToggleGroupExamples } from "./toggle-group-examples"
 import { TooltipExamples } from "./tooltip-examples"
 import { TraceExamples } from "./trace-examples"
 import "./index.css"
@@ -63,6 +64,8 @@ function App() {
       return <ToastExamples />
     case "/toggle":
       return <ToggleExamples />
+    case "/toggle-group":
+      return <ToggleGroupExamples />
     case "/tooltip":
       return <TooltipExamples />
     case "/trace":

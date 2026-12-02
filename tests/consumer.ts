@@ -12,7 +12,7 @@ import { test as base } from "@playwright/test"
 const run = promisify(execFile)
 const repo = fileURLToPath(new URL("../", import.meta.url))
 const fixture = join(repo, "fixtures/consumer")
-const registryItems = ["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "radio-group", "separator", "switch", "toast", "toggle", "tooltip", "trace"]
+const registryItems = ["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "radio-group", "separator", "switch", "toast", "toggle", "toggle-group", "tooltip", "trace"]
 const itemsWithStockDependencies = ["alert-dialog", "combobox", "toast"]
 const itemsUsingStockButton = ["alert-dialog", "toast"]
 const fixtureExclusions = new Set(["node_modules", "dist", "input-group.tsx", "textarea.tsx", ...registryItems.map((item) => item + ".tsx")])
@@ -107,7 +107,10 @@ export async function withInstalledComponents(
       ))
       return { find: "@/design/ui/" + item, replacement: join(stock, filename) }
     }))
-    const items = registryItems.filter((item) => !itemsWithStockDependencies.includes(item)).map((item) => "@ui-sdk/" + item)
+    // Toggle Group installs Toggle through its registry dependency.
+    const items = registryItems
+      .filter((item) => item !== "toggle" && !itemsWithStockDependencies.includes(item))
+      .map((item) => "@ui-sdk/" + item)
     await run("pnpm", ["exec", "shadcn", "add", ...items, "--yes", "--overwrite", "--cwd", directory], { cwd: repo })
     await run("pnpm", ["run", "build"], { cwd: directory })
     const resolve = createRequire(join(directory, "package.json")).resolve
