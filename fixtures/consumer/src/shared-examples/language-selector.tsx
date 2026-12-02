@@ -47,7 +47,7 @@ export function LanguageSelector({
             <option key={value} value={value}>{label}</option>
           ))}
         </select>
-        <div lang={language}>{children}</div>
+        <div lang={language} className="min-w-0 max-w-full">{children}</div>
       </div>
     </LanguageContext>
   )
