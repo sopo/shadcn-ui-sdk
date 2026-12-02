@@ -35,12 +35,16 @@ function CollapsibleTrigger({
   )
 }
 
-function CollapsibleContent({ render, ...props }: ComponentProps<typeof CollapsiblePanel>) {
+function CollapsibleContent({
+  "data-slot": slot = "collapsible-content",
+  render,
+  ...props
+}: ComponentProps<typeof CollapsiblePanel> & { "data-slot"?: string }) {
   return (
     <CollapsiblePanel
       {...props}
       render={(elementProps, state) =>
-        renderElement("div", { ...elementProps, "data-slot": "collapsible-content" }, render, state)
+        renderElement("div", { ...elementProps, "data-slot": slot }, render, state)
       }
     />
   )

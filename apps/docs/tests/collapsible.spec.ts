@@ -12,9 +12,10 @@ test("Collapsible is navigable and its live examples and install command are cop
 
   const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
   const preview = page.getByRole("region", { name: "Collapsible preview", exact: true })
-  const trigger = preview.getByRole("button", { name: "Toggle details" })
+  const demo = preview.getByRole("group", { name: "Order details" })
+  const trigger = demo.getByRole("button", { name: "Toggle details" })
   await trigger.press("Space")
-  await expect(preview.getByText("Shipping address")).toBeVisible()
+  await expect(demo.getByText("Shipping address")).toBeVisible()
   await preview.getByRole("button", { name: "Copy code" }).click()
   await expect.poll(clipboard).toContain('from "@/components/ui/collapsible"')
   await expect.poll(clipboard).toContain('from "@/components/ui/button"')
@@ -34,4 +35,12 @@ test("Collapsible is navigable and its live examples and install command are cop
 
   await expect(page.getByRole("link", { name: "UI SDK Collapsible API Reference" }))
     .toHaveAttribute("href", "https://ui-sdk.dev/docs/react/components/collapsible#api-reference")
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  const rtl = page.getByRole("group", { name: "RTL preview" })
+  await rtl.getByRole("button", { name: "Toggle details" }).click()
+  for (const example of [demo, rtl]) {
+    await expect.poll(() => example.evaluate((element) => element.scrollWidth))
+      .toBeLessThanOrEqual(await example.evaluate((element) => element.clientWidth))
+  }
 })

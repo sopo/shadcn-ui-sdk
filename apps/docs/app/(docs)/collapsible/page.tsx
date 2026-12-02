@@ -66,13 +66,13 @@ const usageCode = `import {
 </Collapsible>`
 
 const exampleCode = { ...collapsibleExampleCode, ...sharedExampleCode }
-const previewWidth = "w-full max-w-[350px] [&_[data-slot=collapsible]]:max-w-full"
+const previewWidth = "w-full max-w-[350px]"
 
 export default function CollapsiblePage() {
   return (
     <DocsArticle title="Collapsible" headings={Object.values(headings)}>
       <section aria-label="Collapsible preview" className="flex flex-col gap-4">
-        <DocsShell contentClassName={previewWidth}>
+        <DocsShell label="Order details" contentClassName={previewWidth}>
           <CollapsibleDemo />
         </DocsShell>
         <Code code={exampleCode["collapsible-demo.tsx"]} filename="collapsible-demo.tsx" expandable />
@@ -96,6 +96,13 @@ export default function CollapsiblePage() {
             <DocsShell label={`${title} preview`} contentClassName={previewWidth}>
               <Component />
             </DocsShell>
+            {id === "settings-panel" && (
+              <p className="text-sm text-muted-foreground">
+                This example uses unique input IDs and accessible names for the fields and toggle.
+                When copying the shadcn example, match each label’s <code>htmlFor</code> to its
+                input’s <code>id</code> and give the icon-only toggle an <code>aria-label</code>.
+              </p>
+            )}
             {filenames.map((filename) => (
               <Code key={filename} code={exampleCode[filename]} filename={filename} expandable />
             ))}

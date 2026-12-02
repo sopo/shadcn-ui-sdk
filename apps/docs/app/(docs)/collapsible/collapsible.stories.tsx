@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
-import { expect } from "storybook/test"
+import { expect, waitFor } from "storybook/test"
 
-import { Collapsible } from "@/components/generated/collapsible"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/generated/collapsible"
 import { CollapsibleBasic } from "@/components/generated/collapsible-basic"
 import { CollapsibleControlled } from "@/components/generated/collapsible-controlled"
 import { CollapsibleDemo } from "@/components/generated/collapsible-demo"
@@ -15,7 +15,7 @@ const meta = {
   parameters: { layout: "padded" },
   decorators: [
     (Story) => (
-      <div className="mx-auto w-full max-w-[350px] [&_[data-slot=collapsible]]:max-w-full">
+      <div className="mx-auto w-full max-w-[350px]">
         <Story />
       </div>
     ),
@@ -55,6 +55,34 @@ export const Basic: Story = {
   render: () => <CollapsibleBasic />,
 }
 
+export const PanelLinks: Story = {
+  render: () => (
+    <div className="grid gap-2">
+      <Collapsible defaultOpen>
+        <CollapsibleTrigger>Billing details</CollapsibleTrigger>
+        <CollapsibleContent id="billing-panel" data-slot="billing-details">
+          Billing address
+        </CollapsibleContent>
+      </Collapsible>
+      <Collapsible defaultOpen>
+        <CollapsibleTrigger>Shipping details</CollapsibleTrigger>
+        <CollapsibleContent render={<section id="shipping-panel" />}>
+          Shipping address
+        </CollapsibleContent>
+      </Collapsible>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Billing details" }))
+      .toHaveAttribute("aria-controls", "billing-panel")
+    await expect(canvas.getByText("Billing address")).toHaveAttribute("id", "billing-panel")
+    await expect(canvas.getByText("Billing address")).toHaveAttribute("data-slot", "billing-details")
+    await expect(canvas.getByRole("button", { name: "Shipping details" }))
+      .toHaveAttribute("aria-controls", "shipping-panel")
+    await expect(canvas.getByText("Shipping address")).toHaveAttribute("id", "shipping-panel")
+  },
+}
+
 export const SettingsPanel: Story = {
   render: () => <CollapsibleSettings />,
   play: async ({ canvas, userEvent }) => {
@@ -71,10 +99,11 @@ export const FileTree: Story = {
     await userEvent.click(components)
     await userEvent.click(canvas.getByRole("button", { name: /^ui$/ }))
     await expect(canvas.getByRole("button", { name: "button.tsx" })).toBeVisible()
+    await userEvent.click(lib)
     await userEvent.click(components)
-    await userEvent.tab()
-    await expect(lib).toHaveFocus()
-    await expect(lib).toHaveAttribute("aria-expanded", "false")
+    await expect(components).toHaveAttribute("aria-expanded", "false")
+    await expect(lib).toHaveAttribute("aria-expanded", "true")
+    await waitFor(() => expect(canvas.queryByRole("button", { name: "button.tsx" })).toBeNull())
   },
 }
 
