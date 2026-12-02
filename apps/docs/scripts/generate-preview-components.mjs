@@ -46,7 +46,7 @@ async function generateExamples(name, filenames) {
 
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "separator", "switch", "toggle", "tooltip"].map(generateRegistryComponent),
+  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "radio-group", "separator", "switch", "toggle", "tooltip"].map(generateRegistryComponent),
   ...["card", "dialog", "field", "input", "input-group", "item", "kbd", "label", "stock-avatar", "stock-button", "stock-dropdown-menu", "stock-separator", "table", "tabs", "textarea"].map(generateCompanion),
   generateExamples("accordion", [
     "accordion-basic.tsx",
@@ -126,6 +126,17 @@ await Promise.all([
     "dropdown-menu-shortcuts.tsx",
     "dropdown-menu-sides.tsx",
     "dropdown-menu-submenu.tsx",
+  ]),
+  generateExamples("radio-group", [
+    "radio-group-choice-card.tsx",
+    "radio-group-demo.tsx",
+    "radio-group-description.tsx",
+    "radio-group-disabled.tsx",
+    "radio-group-fieldset.tsx",
+    "radio-group-form.tsx",
+    "radio-group-invalid.tsx",
+    "radio-group-rtl-example.tsx",
+    "radio-group-rtl.tsx",
   ]),
   generateExamples("separator", [
     "separator-decorative.tsx",

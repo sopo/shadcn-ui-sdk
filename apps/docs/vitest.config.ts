@@ -31,6 +31,7 @@ export default defineConfig({
             '@ui-sdk/react/combobox',
             '@ui-sdk/react/menu',
             '@ui-sdk/react/primitive',
+            '@ui-sdk/react/radio',
             '@ui-sdk/react/toggle',
             '@ui-sdk/react/tooltip',
           ],
