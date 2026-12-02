@@ -48,12 +48,12 @@ test("visitors can move between adjacent docs pages", async ({ page }) => {
   const pagination = page.getByRole("navigation", { name: "Documentation pagination" })
 
   await expect(pagination.getByRole("link")).toHaveCount(1)
-  await pagination.getByRole("link", { name: "Next Button" }).click()
-  await expect(page).toHaveURL(/\/button$/)
+  await pagination.getByRole("link", { name: "Next Avatar" }).click()
+  await expect(page).toHaveURL(/\/avatar$/)
 
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(pagination.getByRole("link")).toHaveCount(2)
-  await expect(pagination.getByRole("link", { name: "Next Checkbox" })).toBeVisible()
+  await expect(pagination.getByRole("link", { name: "Next Button" })).toBeVisible()
   await pagination.getByRole("link", { name: "Previous Installation" }).click()
   await expect(page).toHaveURL(/\/installation$/)
 })
