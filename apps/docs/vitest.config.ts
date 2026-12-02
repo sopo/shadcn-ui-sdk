@@ -13,8 +13,16 @@ export default defineConfig({
       {
         extends: true,
         optimizeDeps: {
-          // Prebundle Tooltip's imports before the browser loads the generated previews.
-          include: ['@base-ui/react/button', '@ui-sdk/react/tooltip'],
+          // Prebundle dependencies used by generated previews to avoid reloading tests.
+          include: [
+            '@base-ui/react/button',
+            '@base-ui/react/input',
+            '@base-ui/react/tabs',
+            '@ui-sdk/react/avatar',
+            '@ui-sdk/react/collapsible',
+            '@ui-sdk/react/primitive',
+            '@ui-sdk/react/tooltip',
+          ],
         },
         plugins: [
           // The plugin will run tests for the stories defined in your Storybook config
