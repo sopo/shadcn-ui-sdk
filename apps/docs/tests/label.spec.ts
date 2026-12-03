@@ -13,7 +13,7 @@ test("Label has a navigable Docs Page with interactive examples and copyable com
   const preview = page.getByRole("region", { name: "Label preview" })
   const checkbox = preview.getByRole("checkbox", { name: "Accept terms and conditions" })
   await expect(checkbox).not.toBeChecked()
-  await preview.getByText("Accept terms and conditions", { exact: true }).click()
+  await preview.locator("label").filter({ hasText: /^Accept terms and conditions$/ }).click()
   await expect(checkbox).toBeChecked()
   await preview.getByRole("button", { name: "Copy code" }).click()
   await expect.poll(clipboard).toContain('from "@/components/ui/label"')
