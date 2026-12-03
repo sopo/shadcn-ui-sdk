@@ -1,3 +1,5 @@
+// pnpm add lucide-react
+
 import { FileIcon } from "lucide-react"
 import {
   Item,

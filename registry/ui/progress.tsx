@@ -82,7 +82,7 @@ function ProgressValue({ className, children, ...props }: ProgressValueProps) {
       {...props}
     >
       {typeof children === "function"
-        ? (state) => children(state.value === null ? null : state.text, state.value)
+        ? (state) => children(state.value === null ? "indeterminate" : state.text, state.value)
         : children}
     </ProgressValuePrimitive>
   )

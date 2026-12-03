@@ -45,3 +45,15 @@ test("the published controlled example follows the stock slider", async ({ page 
   await preview.getByRole("slider").first().press("ArrowRight")
   await expect(progress).toHaveAttribute("aria-valuenow", "51")
 })
+
+test("the File Upload List example copies its dependency commands", async ({ context, page }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await page.goto("/progress")
+
+  const example = page.getByRole("heading", { name: "File Upload List", level: 3 }).locator("..")
+  await example.getByRole("button", { name: "Copy code" }).click()
+
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
+  await expect.poll(clipboard).toContain("// pnpm dlx shadcn@latest add item")
+  await expect.poll(clipboard).toContain("// pnpm add lucide-react")
+})

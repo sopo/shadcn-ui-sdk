@@ -5,15 +5,19 @@ import { useId, useState } from "react"
 import { Progress, ProgressLabel, ProgressValue } from "@/design/ui/progress"
 import { Slider } from "@/design/ui/slider"
 
+const totalFiles = 4
+
 export function ProgressUpload() {
   const [value, setValue] = useState(2)
   const sliderLabelId = useId()
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-4">
-      <Progress value={value} max={4}>
+      <Progress value={value} max={totalFiles}>
         <ProgressLabel>Files uploaded</ProgressLabel>
-        <ProgressValue>{(formatted, uploaded) => `${uploaded} of 4 (${formatted})`}</ProgressValue>
+        <ProgressValue>
+          {(formatted, uploaded) => `${uploaded} of ${totalFiles} (${formatted})`}
+        </ProgressValue>
       </Progress>
       <span id={sliderLabelId} className="sr-only">Set uploaded files</span>
       <Slider
@@ -22,7 +26,7 @@ export function ProgressUpload() {
           typeof nextValue === "number" ? nextValue : nextValue[0],
         )}
         min={0}
-        max={4}
+        max={totalFiles}
         aria-labelledby={sliderLabelId}
       />
     </div>

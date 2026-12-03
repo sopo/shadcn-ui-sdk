@@ -54,9 +54,10 @@ export function ProgressRtl() {
     <Progress value={56} className="w-full max-w-sm" dir={dir}>
       <ProgressLabel>{t.label}</ProgressLabel>
       <ProgressValue>
-        {(value) => (
+        {(_formatted, value) => (
           <span className="ms-auto">
-            {formatNumber(parseFloat(value ?? "0"))}%
+            {/* The formatted argument can contain localized digits. */}
+            {formatNumber(value ?? 0)}%
           </span>
         )}
       </ProgressValue>
