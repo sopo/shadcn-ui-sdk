@@ -23,6 +23,7 @@ import { PopoverExamples } from "./popover-examples"
 import { ProgressExamples } from "./progress-examples"
 import { RadioGroupExamples } from "./radio-group-examples"
 import { ResizableExamples } from "./resizable-examples"
+import { ScrollAreaExamples } from "./scroll-area-examples"
 import { SeparatorExamples } from "./separator-examples"
 import { SwitchExamples } from "./switch-examples"
 import { TabsExamples } from "./tabs-examples"
@@ -88,6 +89,8 @@ function App() {
       return <RadioGroupExamples />
     case "/resizable":
       return <ResizableExamples />
+    case "/scroll-area":
+      return <ScrollAreaExamples />
     case "/separator":
       return <SeparatorExamples />
     case "/switch":
