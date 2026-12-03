@@ -75,7 +75,7 @@ const props = [
   ["Content and SubContent", "align", '"start" | "center" | "end"', '"start"'],
   ["Content and SubContent", "alignOffset", "number", "4"],
   ["Content and SubContent", "sideOffset", "number", "0"],
-  ["Portal", "container", "HTMLElement | ShadowRoot | RefObject | null", "—"],
+  ["Portal", "container", "HTMLElement | ShadowRoot | RefObject<HTMLElement | ShadowRoot | null> | null", "document.body"],
   ["Portal", "keepMounted", "boolean", "false"],
   ["Label, Item, CheckboxItem, RadioItem and SubTrigger", "inset", "boolean", "false"],
   ["Item", "variant", '"default" | "destructive"', '"default"'],

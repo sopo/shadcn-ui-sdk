@@ -152,7 +152,7 @@ test("uses the consumer's popover and destructive theme tokens", async ({ consum
   await expect(deletion).toHaveCSS("color", "rgb(221, 34, 68)")
 })
 
-test("uses the supplied host for an explicit submenu portal and returns focus after selection", async ({
+test("keeps an explicit submenu portal mounted in its supplied host and returns focus after selection", async ({
   consumer,
   page,
 }) => {
@@ -161,12 +161,54 @@ test("uses the supplied host for an explicit submenu portal and returns focus af
   await trigger.press("Shift+F10")
   const parent = page.getByRole("menuitem", { name: "More actions" })
   await expect(parent).toBeFocused()
+  const submenu = page.getByTestId("submenu-container").locator('[data-slot="context-menu-sub-content"]')
+  await expect(submenu).toBeAttached()
+  await expect(submenu).toBeHidden()
+
   await page.keyboard.press("ArrowRight")
-  const submenu = page.getByTestId("submenu-container").getByRole("menu")
   const action = submenu.getByRole("menuitem", { name: "Select action" })
   await expect(action).toBeFocused()
   await page.keyboard.press("Enter")
   await expect(page.getByText("Selections: 1")).toBeVisible()
   await expect(submenu).toBeHidden()
   await expect(trigger).toBeFocused()
+})
+
+test("uses the document body for an explicit submenu portal without a container", async ({
+  consumer,
+  page,
+}) => {
+  await page.goto(new URL("/context-menu", consumer.url).href)
+  const trigger = page.getByText("Open default portal menu", { exact: true })
+  await trigger.press("Shift+F10")
+  const parent = page.getByRole("menuitem", { name: "More actions" })
+  await expect(parent).toBeFocused()
+  await page.keyboard.press("ArrowRight")
+
+  const submenu = page.locator('body > [data-slot="context-menu-sub-content"]')
+  const action = submenu.getByRole("menuitem", { name: "Select action" })
+  await expect(action).toBeFocused()
+  await page.keyboard.press("Escape")
+  await expect(submenu).toBeHidden()
+  await expect(parent).toBeFocused()
+})
+
+test("activates a rendered button's click and menu selection handlers once per key press", async ({
+  consumer,
+  page,
+}) => {
+  await page.goto(new URL("/context-menu", consumer.url).href)
+  const trigger = page.getByText("Open targeted menu", { exact: true })
+  const action = page.getByRole("menuitem", { name: "Select button action" })
+
+  for (const [key, count] of [["Enter", 1], ["Space", 2]] as const) {
+    await trigger.press("Shift+F10")
+    await page.keyboard.press("ArrowRight")
+    await page.keyboard.press("ArrowDown")
+    await expect(action).toBeFocused()
+    await page.keyboard.press(key)
+    await expect(action).toBeHidden()
+    await expect(page.getByText(`Button clicks: ${count}, selections: ${count}`)).toBeVisible()
+    await expect(trigger).toBeFocused()
+  }
 })

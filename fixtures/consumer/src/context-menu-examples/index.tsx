@@ -16,6 +16,7 @@ const examples = [
   ["Basic", ContextMenuBasic],
   ["Submenu", ContextMenuSubmenu],
   ["Portal Container", PortalContainer],
+  ["Default Portal", () => <PortalContainer useDefaultContainer />],
   ["Shortcuts", ContextMenuShortcuts],
   ["Groups", ContextMenuGroups],
   ["Icons", ContextMenuIcons],

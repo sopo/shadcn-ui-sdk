@@ -34,9 +34,15 @@ import {
 import { createPortal } from "react-dom"
 
 type MenuProps = ComponentProps<typeof Menu>
+type TriggerProps = Omit<ComponentProps<typeof MenuContextTrigger>, "tabIndex"> & {
+  tabIndex?: number
+}
 type MenuContentProps = ComponentProps<typeof MenuContent>
-type ContentProps = Omit<MenuContentProps, "side"> & {
+type ContentProps = Omit<MenuContentProps, "align" | "alignOffset" | "side" | "sideOffset"> & {
+  align?: MenuContentProps["align"]
+  alignOffset?: number
   side?: MenuContentProps["side"] | "inline-start" | "inline-end"
+  sideOffset?: number
   "data-slot"?: string
 }
 type PortalOptions = Pick<MenuContentProps, "container" | "keepMounted">
@@ -51,8 +57,6 @@ const contentClassName =
   "max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md bg-popover p-1 text-popover-foreground ring-1 ring-foreground/10 outline-none motion-safe:transition-[opacity,scale] motion-safe:duration-100 motion-safe:data-starting-style:scale-95 motion-safe:data-starting-style:opacity-0 motion-safe:data-ending-style:scale-95 motion-safe:data-ending-style:opacity-0"
 const itemClassName =
   "relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-inset:ps-8 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
-const indicatorClassName =
-  "pointer-events-none absolute end-2 flex items-center justify-center"
 
 function partClassName<State>(
   baseClassName: string,
@@ -73,7 +77,7 @@ function ContextMenuTrigger({
   disabled,
   onKeyDown,
   ...props
-}: ComponentProps<typeof MenuContextTrigger>) {
+}: TriggerProps) {
   return (
     <MenuContextTrigger
       className={partClassName("select-none", className)}
@@ -108,20 +112,24 @@ function ContextMenuPortal({
   container?: PortalContainer | PortalContainerRef | null
   keepMounted?: boolean
 }>) {
-  const [resolved, setResolved] = useState<{ ref: PortalContainerRef; node: PortalContainer | null }>()
-  let portalContainer: PortalContainer | null | undefined
-  if (container && "current" in container) {
-    portalContainer = resolved?.ref === container ? resolved.node : null
-  } else {
+  const [resolved, setResolved] = useState<{
+    source: PortalContainerRef | undefined
+    node: PortalContainer | null
+  }>()
+  const needsResolution = container === undefined || (container !== null && "current" in container)
+  let portalContainer: PortalContainer | null = null
+  if (!needsResolution) {
     portalContainer = container
+  } else if (resolved && resolved.source === container) {
+    portalContainer = resolved.node
   }
 
-  // Resolve after the host ref is attached, before displaying the popup.
+  // Resolve after the DOM and any custom host ref are available.
   useLayoutEffect(() => {
-    if (!container || !("current" in container)) return
-    const node = container.current
-    if (resolved?.ref !== container || resolved.node !== node) {
-      setResolved({ ref: container, node })
+    if (!needsResolution) return
+    const node = container === undefined ? document.body : container.current
+    if (!resolved || resolved.source !== container || resolved.node !== node) {
+      setResolved({ source: container, node })
     }
   })
 
@@ -169,7 +177,7 @@ function ContextMenuPopup({
       keepMounted={keepMounted ?? portal.keepMounted}
       render={(elementProps, state) => {
         const popupProps = { ...elementProps, "data-slot": dataSlot }
-        // UI SDK mounts nested content inline. Preserve modality when it moves to a custom host.
+        // Keep explicit submenu portals inside the menu's modal layer.
         if (target && state.nested) {
           const portalProps = state.open ? mergeProps({ ref: keepAccessible }, popupProps) : popupProps
           return createPortal(renderElement("div", portalProps, render, state), target)
@@ -222,6 +230,7 @@ function ContextMenuItem({
   closeOnSelect = closeOnClick,
   onClick,
   onSelect,
+  render,
   ...props
 }: ComponentProps<typeof MenuItem> & ItemOptions & { variant?: "default" | "destructive" }) {
   return (
@@ -230,11 +239,12 @@ function ContextMenuItem({
       data-variant={variant}
       closeOnSelect={closeOnSelect}
       onClick={onClick}
+      render={render}
       onSelect={(event) => {
-        // Base UI also invokes onClick when a plain item is activated by keyboard.
-        if (onClick && event.type === "keydown" && event.target instanceof HTMLElement) {
+        // Use the click path so keyboard activation reaches handlers on the rendered element.
+        if ((onClick || render) && event.type === "keydown" && event.target instanceof HTMLElement) {
           const item = event.target.closest<HTMLElement>('[role="menuitem"]')
-          if (item && item.tagName !== "A") {
+          if (item && !item.matches("a[href]")) {
             event.preventDefault()
             item.click()
             return
@@ -252,6 +262,17 @@ function ContextMenuItem({
       )}
       {...props}
     />
+  )
+}
+
+function ContextMenuCheckIndicator() {
+  return (
+    <MenuItemIndicator
+      className="pointer-events-none absolute end-2 flex items-center justify-center"
+      aria-hidden="true"
+    >
+      <CheckIcon />
+    </MenuItemIndicator>
   )
 }
 
@@ -276,9 +297,7 @@ function ContextMenuCheckboxItem({
     >
       {(state) => (
         <>
-          <MenuItemIndicator className={indicatorClassName} aria-hidden="true">
-            <CheckIcon />
-          </MenuItemIndicator>
+          <ContextMenuCheckIndicator />
           {typeof children === "function" ? children(state) : children}
         </>
       )}
@@ -303,9 +322,7 @@ function ContextMenuRadioItem({
     >
       {(state) => (
         <>
-          <MenuItemIndicator className={indicatorClassName} aria-hidden="true">
-            <CheckIcon />
-          </MenuItemIndicator>
+          <ContextMenuCheckIndicator />
           {typeof children === "function" ? children(state) : children}
         </>
       )}
