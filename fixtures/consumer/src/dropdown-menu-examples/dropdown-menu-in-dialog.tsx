@@ -14,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/design/ui/dialog"
+} from "@/design/ui/stock-dialog"
 import {
   DropdownMenu,
   DropdownMenuContent,

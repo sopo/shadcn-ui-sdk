@@ -13,7 +13,7 @@ async function generateRegistryComponent(name) {
   }
   const source = component.content
     .replaceAll('from "@/components/ui/button"', 'from "./stock-button"')
-    .replaceAll('from "@/components/ui/dialog"', 'from "./dialog"')
+    .replaceAll('from "@/components/ui/dialog"', 'from "./stock-dialog"')
     .replaceAll('from "@/components/ui/label"', 'from "./label"')
     .replaceAll('from "@/components/ui/separator"', 'from "./stock-separator"')
     .replaceAll('from "@/components/ui/input-group"', 'from "./input-group"')
@@ -21,11 +21,11 @@ async function generateRegistryComponent(name) {
   await writeFile(new URL(`${name}.tsx`, output), source)
 }
 
-async function generateCompanion(name, previewName = name) {
+async function generateCompanion(name) {
   const filename = `${name}.tsx`
   const source = await readFile(new URL(`design/ui/${filename}`, fixture), "utf8")
   await writeFile(
-    new URL(`${previewName}.tsx`, output),
+    new URL(filename, output),
     source.replaceAll('from "@/design/ui/', 'from "./'),
   )
 }
@@ -68,8 +68,7 @@ await Promise.all([
   ...registry.items
     .filter((item) => item.type === "registry:ui")
     .map((item) => generateRegistryComponent(item.name)),
-  ...["card", "code-block", "dialog", "input-group", "item", "kbd", "label", "select", "sheet", "slider", "stock-avatar", "stock-button", "stock-checkbox", "stock-dropdown-menu", "stock-input", "stock-radio-group", "stock-separator", "stock-tabs", "stock-textarea", "table"].map((name) => generateCompanion(name)),
-  generateCompanion("field", "stock-field"),
+  ...["card", "code-block", "input-group", "item", "kbd", "label", "select", "sheet", "slider", "stock-avatar", "stock-button", "stock-checkbox", "stock-dialog", "stock-dropdown-menu", "stock-field", "stock-input", "stock-radio-group", "stock-separator", "stock-tabs", "stock-textarea", "table"].map(generateCompanion),
   generateExamples("accordion", [
     "accordion-basic.tsx",
     "accordion-borders.tsx",
@@ -154,6 +153,16 @@ await Promise.all([
     "context-menu-sides.tsx",
     "context-menu-submenu.tsx",
   ]),
+  generateExamples("dialog", [
+    "dialog-close-button.tsx",
+    "dialog-demo.tsx",
+    "dialog-no-close-button.tsx",
+    "dialog-portal-example.tsx",
+    "dialog-rtl-example.tsx",
+    "dialog-rtl.tsx",
+    "dialog-scrollable-content.tsx",
+    "dialog-sticky-footer.tsx",
+  ], ["field", "input", "label"]),
   generateExamples("dropdown-menu", [
     "dropdown-menu-avatar.tsx",
     "dropdown-menu-basic.tsx",

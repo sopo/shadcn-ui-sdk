@@ -13,6 +13,7 @@ import { ComboboxExamples } from "./combobox-examples"
 import { CollapsibleExamples } from "./collapsible-examples"
 import { CommandExamples } from "./command-examples"
 import { ContextMenuExamples } from "./context-menu-examples"
+import { DialogExamples } from "./dialog-examples"
 import { DropdownMenuExamples } from "./dropdown-menu-examples"
 import { FieldExamples } from "./field-examples"
 import { HoverCardExamples } from "./hover-card-examples"
@@ -66,6 +67,8 @@ function App() {
       return <CommandExamples />
     case "/context-menu":
       return <ContextMenuExamples />
+    case "/dialog":
+      return <DialogExamples />
     case "/dropdown-menu":
       return <DropdownMenuExamples />
     case "/field":
