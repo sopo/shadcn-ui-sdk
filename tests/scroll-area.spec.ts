@@ -97,9 +97,15 @@ test("shows a thumb only on axes where content overflows", async ({ consumer, pa
   await root.evaluate((element) => { element.style.height = "240px" })
   await expect(horizontal).toBeVisible()
   await expect(vertical).toBeVisible()
-  const horizontalTrack = (await region.locator('[data-slot="scroll-area-scrollbar"][data-orientation="horizontal"]').boundingBox())!
-  const verticalTrack = (await region.locator('[data-slot="scroll-area-scrollbar"][data-orientation="vertical"]').boundingBox())!
-  expect(horizontalTrack.x + horizontalTrack.width).toBeLessThanOrEqual(verticalTrack.x + 1)
+  const horizontalTrack = region.locator('[data-slot="scroll-area-scrollbar"][data-orientation="horizontal"]')
+  const verticalTrack = region.locator('[data-slot="scroll-area-scrollbar"][data-orientation="vertical"]')
+  await expect.poll(async () => {
+    const [horizontalBox, verticalBox] = await Promise.all([
+      horizontalTrack.boundingBox(),
+      verticalTrack.boundingBox(),
+    ])
+    return horizontalBox!.x + horizontalBox!.width - verticalBox!.x
+  }).toBeLessThanOrEqual(1)
 
   await root.evaluate((element) => { element.style.width = "1100px" })
   await expect(horizontal).toBeHidden()
