@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises"
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises"
 
 const output = new URL("../components/generated/", import.meta.url)
 const fixture = new URL("../../../fixtures/consumer/src/", import.meta.url)
@@ -212,6 +212,7 @@ await Promise.all([
     "label-demo.tsx",
     "label-disabled.tsx",
     "label-disabled-peer.tsx",
+    "label-in-field.tsx",
     "label-rtl-example.tsx",
     "label-rtl.tsx",
     "label-with-checkbox.tsx",
@@ -219,6 +220,7 @@ await Promise.all([
     "label-with-textarea.tsx",
     "label-wrapped.tsx",
   ], ["checkbox", "field", "input", "textarea"]),
+  copyFile(new URL("label-examples/label-examples.ts", fixture), new URL("label-examples.ts", output)),
   generateExamples("popover", [
     "popover-alignments.tsx",
     "popover-basic.tsx",

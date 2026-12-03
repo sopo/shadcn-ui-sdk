@@ -5,6 +5,7 @@ import { Label } from "@/components/generated/label"
 import LabelDemo from "@/components/generated/label-demo"
 import { LabelDisabled } from "@/components/generated/label-disabled"
 import { LabelDisabledPeer } from "@/components/generated/label-disabled-peer"
+import { LabelInField } from "@/components/generated/label-in-field"
 import { LabelRtlExample } from "@/components/generated/label-rtl-example"
 import { LabelWithInput } from "@/components/generated/label-with-input"
 import { LabelWrapped } from "@/components/generated/label-wrapped"
@@ -35,6 +36,10 @@ export const WithInput: Story = {
     await userEvent.click(canvas.getByText("Username", { exact: true }))
     await expect(input).toHaveFocus()
   },
+}
+
+export const InField: Story = {
+  render: () => <LabelInField />,
 }
 
 export const WrappedCheckbox: Story = {

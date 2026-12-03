@@ -7,39 +7,18 @@ import DocsHeading from "@/components/docs-heading"
 import DocsSection from "@/components/docs-section"
 import DocsShell from "@/components/docs-shell"
 import LabelDemo from "@/components/generated/label-demo"
-import { LabelDisabled } from "@/components/generated/label-disabled"
-import { LabelDisabledPeer } from "@/components/generated/label-disabled-peer"
 import { labelExampleCode } from "@/components/generated/label-example-code"
-import { LabelRtlExample } from "@/components/generated/label-rtl-example"
-import { LabelWithCheckbox } from "@/components/generated/label-with-checkbox"
-import { LabelWithInput } from "@/components/generated/label-with-input"
-import { LabelWithTextarea } from "@/components/generated/label-with-textarea"
-import { LabelWrapped } from "@/components/generated/label-wrapped"
+import { labelExamples } from "@/components/generated/label-examples"
 import { sharedExampleCode } from "@/components/generated/shared-example-code"
 
 export const metadata: Metadata = {
   title: "Label",
 }
 
-const examples = [
-  { id: "with-input", title: "With Input", filenames: ["label-with-input.tsx"], Component: LabelWithInput },
-  { id: "with-checkbox", title: "With Checkbox", filenames: ["label-with-checkbox.tsx"], Component: LabelWithCheckbox },
-  { id: "with-textarea", title: "With Textarea", filenames: ["label-with-textarea.tsx"], Component: LabelWithTextarea },
-  { id: "wrapped-checkbox", title: "Wrapped Checkbox", filenames: ["label-wrapped.tsx"], Component: LabelWrapped },
-  { id: "disabled", title: "Disabled", filenames: ["label-disabled.tsx"], Component: LabelDisabled },
-  { id: "disabled-peer", title: "Disabled Peer", filenames: ["label-disabled-peer.tsx"], Component: LabelDisabledPeer },
-  {
-    id: "rtl",
-    title: "RTL",
-    filenames: ["label-rtl-example.tsx", "label-rtl.tsx", "language-selector.tsx"],
-    Component: LabelRtlExample,
-  },
-] as const
-
 const headings = {
   installation: { id: "install-label", title: "Installation" },
   usage: { id: "usage", title: "Usage" },
-  examples: { id: "examples", title: "Examples", children: examples.map(({ id, title }) => ({ id, title })) },
+  examples: { id: "examples", title: "Examples", children: labelExamples.map(({ id, title }) => ({ id, title })) },
   apiReference: { id: "api-reference", title: "API Reference" },
 }
 
@@ -74,7 +53,7 @@ export default function LabelPage() {
 
       <section aria-labelledby={headings.examples.id} className="flex flex-col gap-8">
         <DocsHeading heading={headings.examples} />
-        {examples.map(({ id, title, filenames, Component }) => (
+        {labelExamples.map(({ id, title, filenames, Component }) => (
           <DocsSection key={id}>
             <DocsHeading as="h3" heading={{ id, title }} />
             <DocsShell label={`${title} preview`} contentClassName="w-full max-w-sm">
@@ -89,6 +68,7 @@ export default function LabelPage() {
 
       <section aria-labelledby={headings.apiReference.id} className="flex flex-col gap-3">
         <DocsHeading heading={headings.apiReference} />
+        <p>Label accepts React’s native <code>&lt;label&gt;</code> props, including <code>htmlFor</code>.</p>
         <div
           role="region"
           aria-label="Label props table"
@@ -114,10 +94,16 @@ export default function LabelPage() {
           </table>
         </div>
         <a
-          href="https://ui-sdk.dev/docs/react/components/label#api-reference"
+          href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/label#attributes"
           className="docs-nav-link self-start text-sm"
         >
-          UI SDK Label API Reference
+          Native label attributes
+        </a>
+        <a
+          href="https://ui-sdk.dev/docs/react/components/label#accessibility"
+          className="docs-nav-link self-start text-sm"
+        >
+          UI SDK Label accessibility and behavior
         </a>
       </section>
     </DocsArticle>

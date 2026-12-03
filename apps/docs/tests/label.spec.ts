@@ -25,8 +25,24 @@ test("Label has a navigable Docs Page with interactive examples and copyable com
   const input = page.getByRole("group", { name: "With Input preview" })
   await input.getByText("Username", { exact: true }).click()
   await expect(input.getByRole("textbox", { name: "Username" })).toBeFocused()
-  await expect(page.getByRole("link", { name: "UI SDK Label API Reference" }))
-    .toHaveAttribute("href", "https://ui-sdk.dev/docs/react/components/label#api-reference")
+  await expect(page.getByRole("link", { name: "Native label attributes" }))
+    .toHaveAttribute("href", "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/label#attributes")
+  await expect(page.getByRole("link", { name: "UI SDK Label accessibility and behavior" }))
+    .toHaveAttribute("href", "https://ui-sdk.dev/docs/react/components/label#accessibility")
+})
+
+test("Label in Field has a working preview and copyable reference JSX", async ({ context, page }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await page.goto("/label")
+
+  const example = page.getByRole("heading", { name: "Label in Field", level: 3 }).locator("..")
+  const preview = example.getByRole("group", { name: "Label in Field preview" })
+  await preview.getByText("Your email address", { exact: true }).click()
+  await expect(preview.getByRole("textbox", { name: "Your email address" })).toBeFocused()
+  await example.getByRole("button", { name: "Copy code" }).click()
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain(
+    '<FieldLabel htmlFor="email">Your email address</FieldLabel>\n      <Input id="email" />',
+  )
 })
 
 test.describe("server-rendered Label", () => {

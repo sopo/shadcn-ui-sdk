@@ -28,6 +28,18 @@ test("installs editable Label source that names and focuses the configured input
   await expect(input).toBeFocused()
 })
 
+test("stock FieldLabel names and focuses its input with the installed Label", async ({ consumer, page }) => {
+  await page.goto(new URL("/label", consumer.url).href)
+  const example = page.getByRole("region", { name: "Label in Field" })
+  const label = example.locator("label").filter({ hasText: "Your email address" })
+  const input = example.getByRole("textbox", { name: "Your email address" })
+  await expect(label).toHaveAttribute("data-slot", "field-label")
+  await expect(label).toHaveAttribute("for", "email")
+  await expect(input).toHaveAttribute("id", "email")
+  await label.click()
+  await expect(input).toBeFocused()
+})
+
 test("a wrapped checkbox takes its visible name from the label and toggles on click", async ({ consumer, page }) => {
   await page.goto(new URL("/label", consumer.url).href)
   const example = page.getByRole("region", { name: "Wrapped Checkbox" })
