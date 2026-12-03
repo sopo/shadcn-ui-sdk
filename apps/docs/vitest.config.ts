@@ -32,6 +32,7 @@ export default defineConfig({
             '@ui-sdk/react/combobox',
             '@ui-sdk/react/menu',
             '@ui-sdk/react/overlays',
+            '@ui-sdk/react/popover',
             '@ui-sdk/react/primitive',
             '@ui-sdk/react/progress',
             '@ui-sdk/react/radio',
