@@ -49,6 +49,7 @@ const props = [
   { name: "Field orientation", type: '"vertical" | "horizontal" | "responsive"', defaultValue: '"vertical"' },
   { name: "Field data-disabled", type: 'boolean | "" | "true" | "false"', defaultValue: "undefined" },
   { name: "Field data-invalid", type: 'boolean | "" | "true" | "false"', defaultValue: "undefined" },
+  { name: "Field invalid", type: "boolean", defaultValue: "Derived from data-invalid" },
   { name: "FieldLegend variant", type: '"legend" | "label"', defaultValue: '"legend"' },
   { name: "FieldError errors", type: "Array<{ message?: string } | undefined>", defaultValue: "undefined" },
 ]

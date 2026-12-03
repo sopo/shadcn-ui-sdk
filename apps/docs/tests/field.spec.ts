@@ -31,3 +31,15 @@ test("Field docs are navigable and provide a real install command and interactiv
     files: expect.arrayContaining([expect.objectContaining({ target: "@ui/field.tsx" })]),
   })
 })
+
+test.describe("server-rendered Field", () => {
+  test.use({ javaScriptEnabled: false })
+
+  test("an explicit label focuses its input before hydration", async ({ page }) => {
+    await page.goto("/field")
+
+    const checkout = page.getByRole("region", { name: "Field preview" })
+    await checkout.locator("label").filter({ hasText: /^Name on Card$/ }).click()
+    await expect(checkout.getByPlaceholder("Evil Rabbit")).toBeFocused()
+  })
+})

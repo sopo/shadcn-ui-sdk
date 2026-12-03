@@ -59,9 +59,15 @@ async function generateExamples(name, filenames, stockComponents = []) {
   )
 }
 
+const registry = JSON.parse(
+  await readFile(new URL("../public/r/registry.json", import.meta.url), "utf8"),
+)
+
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "command", "context-menu", "dropdown-menu", "field", "hover-card", "input", "popover", "progress", "radio-group", "resizable", "separator", "switch", "tabs", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace"].map(generateRegistryComponent),
+  ...registry.items
+    .filter((item) => item.type === "registry:ui")
+    .map((item) => generateRegistryComponent(item.name)),
   ...["card", "code-block", "dialog", "input-group", "item", "kbd", "label", "select", "sheet", "slider", "stock-avatar", "stock-button", "stock-checkbox", "stock-dropdown-menu", "stock-input", "stock-radio-group", "stock-separator", "stock-tabs", "stock-textarea", "table"].map((name) => generateCompanion(name)),
   generateCompanion("field", "stock-field"),
   generateExamples("accordion", [

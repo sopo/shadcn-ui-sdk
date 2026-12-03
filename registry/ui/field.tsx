@@ -82,7 +82,7 @@ type FieldFlag = boolean | "" | "true" | "false"
 
 type FieldProps = ComponentProps<"div"> &
   VariantProps<typeof fieldVariants> &
-  Pick<ComponentProps<typeof FieldPrimitive>, "name" | "disabled" | "invalid"> & {
+  Pick<ComponentProps<typeof FieldPrimitive>, "name" | "invalid"> & {
     "data-disabled"?: FieldFlag
     "data-invalid"?: FieldFlag
   }
@@ -94,7 +94,6 @@ function readFieldFlag(flag: FieldFlag | undefined) {
 function Field({
   "data-disabled": dataDisabled,
   "data-invalid": dataInvalid,
-  disabled = readFieldFlag(dataDisabled),
   invalid = readFieldFlag(dataInvalid),
   className,
   orientation = "vertical",
@@ -103,8 +102,8 @@ function Field({
   return (
     <FieldPrimitive
       role="group"
-      disabled={disabled}
       invalid={invalid}
+      data-disabled={readFieldFlag(dataDisabled) ? "" : undefined}
       data-slot="field"
       data-orientation={orientation}
       className={cn(fieldVariants({ orientation }), className)}
@@ -146,7 +145,7 @@ function FieldLabel({
     return <Label {...labelProps} />
   }
 
-  return <FieldLabelPrimitive render={<Label />} {...labelProps} />
+  return <FieldLabelPrimitive render={<Label htmlFor={props.htmlFor} />} {...labelProps} />
 }
 
 function FieldTitle({ className, ...props }: ComponentProps<"div">) {

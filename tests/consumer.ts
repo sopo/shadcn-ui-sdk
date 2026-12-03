@@ -1,5 +1,6 @@
 import { execFile, spawn } from "node:child_process"
 import { once } from "node:events"
+import { readFileSync } from "node:fs"
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { createServer } from "node:http"
 import { createRequire } from "node:module"
@@ -12,7 +13,12 @@ import { test as base } from "@playwright/test"
 const run = promisify(execFile)
 const repo = fileURLToPath(new URL("../", import.meta.url))
 const fixture = join(repo, "fixtures/consumer")
-const registryItems = ["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "command", "context-menu", "dropdown-menu", "field", "hover-card", "input", "popover", "progress", "radio-group", "resizable", "separator", "switch", "tabs", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace"]
+const registry: { items: { name: string; type: string }[] } = JSON.parse(
+  readFileSync(join(repo, "registry.json"), "utf8"),
+)
+const registryItems = registry.items
+  .filter((item) => item.type === "registry:ui")
+  .map((item) => item.name)
 const itemsWithStockDependencies = ["alert-dialog", "combobox", "command", "field", "toast"]
 const itemsUsingStockButton = ["alert-dialog", "dialog", "toast"]
 const fixtureExclusions = new Set(["node_modules", "dist", "dialog.tsx", "input-group.tsx", ...registryItems.map((item) => item + ".tsx")])

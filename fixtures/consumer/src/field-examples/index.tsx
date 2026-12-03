@@ -21,14 +21,14 @@ export function FieldExamples() {
       <section aria-label="Responsive"><FieldResponsive /></section>
       <section aria-label="Validation"><FieldValidation /></section>
       <section aria-label="Native input">
-        <Field invalid>
+        <Field invalid data-disabled="false">
           <FieldLabel htmlFor="native-user">Username</FieldLabel>
           <input id="native-user" aria-describedby="native-user-policy" required />
           <FieldDescription>Enter the name you use at work.</FieldDescription>
           <FieldError errors={[{ message: "Ignored" }]}>Username is required.</FieldError>
         </Field>
         <p id="native-user-policy">Use at least three characters.</p>
-        <Field>
+        <Field data-disabled>
           <FieldLabel htmlFor="native-optional">Display name</FieldLabel>
           <input id="native-optional" />
           <FieldError errors={[undefined, {}]} />

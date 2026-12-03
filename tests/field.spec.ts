@@ -39,6 +39,15 @@ test("labels a native input and combines existing help with Field descriptions a
   await expect(example.getByRole("textbox", { name: "Display name" })).toHaveAccessibleDescription("")
 })
 
+test("data-disabled styles Field without disabling an enabled control", async ({ consumer, page }) => {
+  await page.goto(new URL("/field", consumer.url).href)
+  const example = page.getByRole("region", { name: "Native input" })
+
+  await expect(example.getByText("Username", { exact: true })).toHaveCSS("opacity", "1")
+  await expect(example.getByText("Display name", { exact: true })).toHaveCSS("opacity", "0.5")
+  await expect(example.getByRole("textbox", { name: "Display name" })).toBeEnabled()
+})
+
 test("a stock shadcn checkbox is activated by its label and reads unique error messages", async ({
   consumer,
   page,
