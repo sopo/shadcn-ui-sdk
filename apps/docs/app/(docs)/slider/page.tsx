@@ -45,6 +45,7 @@ const props = [
   { name: "aria-label", type: "string", default: '"Slider" or "Slider 1", "Slider 2", …' },
   { name: "aria-labelledby", type: "string", default: "—" },
   { name: "aria-describedby", type: "string", default: "—" },
+  { name: "largeStep", type: "number", default: "10" },
 ] as const
 
 const usageCode = `import { Slider } from "@/components/ui/slider"
@@ -81,6 +82,12 @@ export default function SliderPage() {
             <DocsShell label={`${title} preview`} contentClassName="w-full max-w-xs">
               <Component />
             </DocsShell>
+            {id === "range" && (
+              <p className="text-sm text-muted-foreground">
+                A dragged thumb stops at its neighbor. When migrating from Base UI, drag each thumb
+                separately to move both ends of the range.
+              </p>
+            )}
             {files.map((filename) => (
               <Code key={filename} code={exampleCode[filename]} filename={filename} expandable />
             ))}

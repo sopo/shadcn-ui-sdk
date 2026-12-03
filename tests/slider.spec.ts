@@ -1,6 +1,17 @@
-import { expect } from "@playwright/test"
+import { expect, type Locator } from "@playwright/test"
 
 import { test } from "./consumer"
+
+async function visibleBox(locator: Locator) {
+  const box = await locator.boundingBox()
+  if (!box) throw new Error(`Expected a visible box for ${locator}`)
+  return box
+}
+
+async function pointIn(locator: Locator, x = 0.5, y = 0.5): Promise<[number, number]> {
+  const box = await visibleBox(locator)
+  return [box.x + box.width * x, box.y + box.height * y]
+}
 
 test("installs Slider at the UI alias and adjusts a named thumb by pointer and keyboard", async ({
   consumer,
@@ -30,14 +41,12 @@ test("installs Slider at the UI alias and adjusts a named thumb by pointer and k
   await expect(thumb).toHaveValue("0")
 
   const track = preview.locator('[data-slot="slider-track"]')
-  const box = await track.boundingBox()
-  if (!box) throw new Error("Expected a visible slider track")
-  const y = box.y + box.height / 2
-  await page.mouse.click(box.x + box.width * 0.25, y)
+  const quarter = await pointIn(track, 0.25)
+  await page.mouse.click(...quarter)
   await expect(thumb).toHaveValue("25")
-  await page.mouse.move(box.x + box.width * 0.25, y)
+  await page.mouse.move(...quarter)
   await page.mouse.down()
-  await page.mouse.move(box.x + box.width * 0.5, y, { steps: 4 })
+  await page.mouse.move(...await pointIn(track), { steps: 4 })
   await page.mouse.up()
   await expect(thumb).toHaveValue("50")
 })
@@ -70,6 +79,61 @@ test("range and multiple-thumb sliders step each named thumb independently", asy
   await expect(low).toHaveValue("10")
   await expect(middle).toHaveValue("30")
   await expect(high).toHaveValue("70")
+  await high.press("PageDown")
+  await expect(high).toHaveValue("60")
+})
+
+test("a dragged range thumb stops at its neighbor", async ({ consumer, page }) => {
+  await page.goto(new URL("/slider", consumer.url).href)
+
+  const range = page.getByRole("region", { name: "Range", exact: true })
+  const start = range.getByRole("slider", { name: "Slider 1" })
+  const end = range.getByRole("slider", { name: "Slider 2" })
+  const startFace = range.locator('[data-slot="slider-thumb"]').filter({
+    has: page.getByRole("slider", { name: "Slider 1" }),
+  })
+  const track = range.locator('[data-slot="slider-track"]')
+  await expect(start).toHaveValue("25")
+  await expect(end).toHaveValue("50")
+
+  const startPoint = await pointIn(startFace)
+  const pastNeighbor = await pointIn(track, 0.8)
+  await page.mouse.move(...startPoint)
+  await page.mouse.down()
+  await page.mouse.move(...pastNeighbor, { steps: 8 })
+  await page.mouse.up()
+
+  await expect(start).toBeFocused()
+  await expect(start).toHaveValue("50")
+  await expect(end).toHaveValue("50")
+})
+
+test("keeps horizontal, vertical, and RTL thumbs inside the slider at both bounds", async ({ consumer, page }) => {
+  await page.goto(new URL("/slider", consumer.url).href)
+
+  const directions = [
+    { region: "Slider demo", start: "Home", end: "End", position: "x", size: "width" },
+    { region: "Vertical", start: "End", end: "Home", position: "y", size: "height" },
+    { region: "RTL", start: "End", end: "Home", position: "x", size: "width" },
+  ] as const
+
+  for (const { region, start, end, position, size } of directions) {
+    await test.step(region, async () => {
+      const slider = page.getByRole("region", { name: region, exact: true }).locator('[data-slot="slider"]').first()
+      const thumb = slider.getByRole("slider")
+      const thumbFace = slider.locator('[data-slot="slider-thumb"]')
+      await slider.scrollIntoViewIfNeeded()
+      const box = await visibleBox(slider)
+
+      await thumb.press(start)
+      let thumbBox = await visibleBox(thumbFace)
+      expect(thumbBox[position]).toBeCloseTo(box[position], 1)
+
+      await thumb.press(end)
+      thumbBox = await visibleBox(thumbFace)
+      expect(thumbBox[position] + thumbBox[size]).toBeCloseTo(box[position] + box[size], 1)
+    })
+  }
 })
 
 test("controlled, vertical, RTL, and disabled Sliders preserve their documented behavior", async ({
@@ -95,9 +159,7 @@ test("controlled, vertical, RTL, and disabled Sliders preserve their documented 
   await firstVertical.press("ArrowUp")
   await expect(firstVertical).toHaveValue("51")
   const verticalTrack = vertical.locator('[data-slot="slider-track"]').first()
-  const verticalBox = await verticalTrack.boundingBox()
-  if (!verticalBox) throw new Error("Expected a visible vertical slider track")
-  await page.mouse.click(verticalBox.x + verticalBox.width / 2, verticalBox.y + verticalBox.height * 0.25)
+  await page.mouse.click(...await pointIn(verticalTrack, 0.5, 0.25))
   await expect(firstVertical).toHaveValue("75")
 
   const disabled = page.getByRole("region", { name: "Disabled" })
@@ -112,11 +174,9 @@ test("controlled, vertical, RTL, and disabled Sliders preserve their documented 
   await rtlThumb.press("ArrowLeft")
   await expect(rtlThumb).toHaveValue("76")
   const rtlTrack = rtl.locator('[data-slot="slider-track"]')
-  const rtlBox = await rtlTrack.boundingBox()
-  if (!rtlBox) throw new Error("Expected a visible RTL slider track")
-  await page.mouse.click(rtlBox.x + rtlBox.width / 2, rtlBox.y + rtlBox.height / 2)
-  await expect(rtlThumb).toHaveValue("50")
+  await page.mouse.click(...await pointIn(rtlTrack, 0.65))
+  await expect(rtlThumb).toHaveValue("35")
   await rtl.getByRole("combobox", { name: "Language" }).selectOption("en")
   await rtlThumb.press("ArrowRight")
-  await expect(rtlThumb).toHaveValue("51")
+  await expect(rtlThumb).toHaveValue("36")
 })
