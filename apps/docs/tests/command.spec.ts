@@ -16,9 +16,10 @@ test("the Command Docs Page is navigable and its generated preview filters comma
   const preview = page.getByRole("region", { name: "Command preview" })
   const input = preview.getByRole("combobox", { name: "Type a command or search..." })
   await input.fill("billing")
-  await expect(preview.getByRole("option")).toHaveText(["Billing⌘B"])
+  const list = preview.getByRole("listbox")
+  await expect(list.getByRole("option")).toHaveText(["Billing⌘B"])
   await input.fill("not-found")
-  await expect(preview.getByText("No results found.")).toBeVisible()
+  await expect(list.getByRole("status")).toHaveText("No results found.")
 
   const api = page.getByRole("region", { name: "API Reference", exact: true })
   await expect(api.getByRole("table", { name: "Command props" })).toBeVisible()
