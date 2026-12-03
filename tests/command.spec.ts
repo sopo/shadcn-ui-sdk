@@ -15,6 +15,16 @@ test("the registry serves Command for the consumer's configured UI directory", a
   })
 })
 
+test("the installed CommandInput exposes its slot and receives focus from the Input Group addon", async ({ consumer, page }) => {
+  await page.goto(new URL("/command", consumer.url).href)
+  const demo = page.getByRole("region", { name: "Command demo" })
+  const input = demo.getByRole("combobox", { name: "Type a command or search..." })
+  await expect(input).toHaveAttribute("data-slot", "command-input")
+
+  await demo.locator('[data-slot="input-group-addon"]').click()
+  await expect(input).toBeFocused()
+})
+
 test("the installed Command filters inferred item text and hides empty groups", async ({ consumer, page }) => {
   await page.goto(new URL("/command", consumer.url).href)
   const demo = page.getByRole("region", { name: "Command demo" })

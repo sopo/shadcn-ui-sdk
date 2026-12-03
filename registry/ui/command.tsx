@@ -13,7 +13,7 @@ import {
   CommandShortcut as ShortcutPrimitive,
 } from "@ui-sdk/react/command"
 import { cn } from "cn"
-import { SearchIcon } from "lucide-react"
+import { CheckIcon, SearchIcon } from "lucide-react"
 
 import {
   Dialog,
@@ -32,6 +32,7 @@ type StyledProps<Props> = Omit<Props, "className"> & { className?: string }
 
 function Command({
   className,
+  loop = false,
   ...props
 }: StyledProps<React.ComponentProps<typeof CommandPrimitive>>) {
   return (
@@ -40,6 +41,7 @@ function Command({
         "flex size-full flex-col overflow-hidden rounded-xl! bg-popover p-1 text-popover-foreground",
         className,
       )}
+      loop={loop}
       {...props}
     />
   )
@@ -87,13 +89,13 @@ function CommandInput({
     <div data-slot="command-input-wrapper" className="p-1 pb-0">
       <InputGroup
         data-disabled={disabled || undefined}
-        className="h-8! rounded-lg! border-input/30 bg-input/30 shadow-none!"
+        className="h-8! rounded-lg! border-input/30 bg-input/30 shadow-none! has-[>input:focus-visible]:border-ring has-[>input:focus-visible]:ring-3 has-[>input:focus-visible]:ring-ring/50"
       >
         <InputPrimitive
           aria-label={props.id || props["aria-labelledby"] ? undefined : props.placeholder || "Search commands"}
           className={cn("h-full px-0 pe-2 text-sm outline-hidden", className)}
           disabled={disabled}
-          render={render ?? ((inputProps) => <InputGroupInput {...inputProps} data-slot="input-group-control" />)}
+          render={render ?? <InputGroupInput />}
           {...props}
         />
         <InputGroupAddon className="rtl:pr-2 rtl:pl-0">
@@ -153,6 +155,7 @@ function CommandSeparator({
 
 function CommandItem({
   className,
+  children,
   ...props
 }: StyledProps<React.ComponentProps<typeof ItemPrimitive>>) {
   return (
@@ -162,7 +165,17 @@ function CommandItem({
         className,
       )}
       {...props}
-    />
+    >
+      {(state) => (
+        <>
+          {typeof children === "function" ? children(state) : children}
+          <CheckIcon
+            aria-hidden="true"
+            className="ms-auto opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100"
+          />
+        </>
+      )}
+    </ItemPrimitive>
   )
 }
 

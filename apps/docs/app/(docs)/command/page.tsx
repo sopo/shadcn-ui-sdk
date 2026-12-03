@@ -52,6 +52,7 @@ const usageCode = `import {
 </Command>`
 
 const commandProps = [
+  { name: "Command · loop", type: "boolean", defaultValue: "false" },
   { name: "CommandDialog · title", type: "string", defaultValue: '"Command Palette"' },
   { name: "CommandDialog · description", type: "string", defaultValue: '"Search for a command to run..."' },
   { name: "CommandDialog · className", type: "string", defaultValue: "undefined" },
