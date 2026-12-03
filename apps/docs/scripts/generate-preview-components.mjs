@@ -54,8 +54,8 @@ async function generateExamples(name, filenames, stockComponents = []) {
 
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "radio-group", "resizable", "separator", "switch", "tabs", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace"].map(generateRegistryComponent),
-  ...["card", "code-block", "dialog", "field", "input", "input-group", "item", "kbd", "label", "sheet", "stock-avatar", "stock-button", "stock-dropdown-menu", "stock-separator", "stock-tabs", "table"].map(generateCompanion),
+  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "progress", "radio-group", "resizable", "separator", "switch", "tabs", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace"].map(generateRegistryComponent),
+  ...["card", "code-block", "dialog", "field", "input", "input-group", "item", "kbd", "label", "sheet", "slider", "stock-avatar", "stock-button", "stock-dropdown-menu", "stock-separator", "stock-tabs", "table"].map(generateCompanion),
   generateExamples("accordion", [
     "accordion-basic.tsx",
     "accordion-borders.tsx",
@@ -135,6 +135,15 @@ await Promise.all([
     "dropdown-menu-sides.tsx",
     "dropdown-menu-submenu.tsx",
   ]),
+  generateExamples("progress", [
+    "progress-controlled.tsx",
+    "progress-demo.tsx",
+    "progress-file-upload-list.tsx",
+    "progress-label.tsx",
+    "progress-rtl-example.tsx",
+    "progress-rtl.tsx",
+    "progress-upload.tsx",
+  ], ["item", "slider"]),
   generateExamples("radio-group", [
     "radio-group-choice-card.tsx",
     "radio-group-demo.tsx",
