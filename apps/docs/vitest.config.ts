@@ -34,6 +34,7 @@ export default defineConfig({
             '@ui-sdk/react/primitive',
             '@ui-sdk/react/radio',
             '@ui-sdk/react/resizable',
+            '@ui-sdk/react/tabs',
             '@ui-sdk/react/textarea',
             '@ui-sdk/react/toast',
             '@ui-sdk/react/toggle',

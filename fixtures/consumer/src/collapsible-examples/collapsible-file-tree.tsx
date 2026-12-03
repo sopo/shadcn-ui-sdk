@@ -7,7 +7,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/design/ui/collapsible"
-import { Tabs, TabsList, TabsTrigger } from "@/design/ui/tabs"
+import { Tabs, TabsList, TabsTrigger } from "@/design/ui/stock-tabs"
 
 type FileTreeItem = { name: string } | { name: string; items: FileTreeItem[] }
 
