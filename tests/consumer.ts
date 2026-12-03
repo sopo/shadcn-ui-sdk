@@ -12,10 +12,10 @@ import { test as base } from "@playwright/test"
 const run = promisify(execFile)
 const repo = fileURLToPath(new URL("../", import.meta.url))
 const fixture = join(repo, "fixtures/consumer")
-const registryItems = ["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "hover-card", "popover", "progress", "radio-group", "resizable", "separator", "switch", "tabs", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace"]
-const itemsWithStockDependencies = ["alert-dialog", "combobox", "toast"]
-const itemsUsingStockButton = ["alert-dialog", "toast"]
-const fixtureExclusions = new Set(["node_modules", "dist", "input-group.tsx", ...registryItems.map((item) => item + ".tsx")])
+const registryItems = ["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "command", "dropdown-menu", "hover-card", "popover", "progress", "radio-group", "resizable", "separator", "switch", "tabs", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace"]
+const itemsWithStockDependencies = ["alert-dialog", "combobox", "command", "toast"]
+const itemsUsingStockButton = ["alert-dialog", "dialog", "toast"]
+const fixtureExclusions = new Set(["node_modules", "dist", "dialog.tsx", "input-group.tsx", ...registryItems.map((item) => item + ".tsx")])
 
 type Consumer = {
   directory: string

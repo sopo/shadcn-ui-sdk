@@ -13,6 +13,7 @@ async function generateRegistryComponent(name) {
   }
   const source = component.content
     .replaceAll('from "@/components/ui/button"', 'from "./stock-button"')
+    .replaceAll('from "@/components/ui/dialog"', 'from "./dialog"')
     .replaceAll('from "@/components/ui/input-group"', 'from "./input-group"')
     .replaceAll('from "@/components/ui/toggle"', 'from "./toggle"')
   await writeFile(new URL(`${name}.tsx`, output), source)
@@ -54,7 +55,7 @@ async function generateExamples(name, filenames, stockComponents = []) {
 
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "hover-card", "popover", "progress", "radio-group", "resizable", "separator", "switch", "tabs", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace"].map(generateRegistryComponent),
+  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "command", "dropdown-menu", "hover-card", "popover", "progress", "radio-group", "resizable", "separator", "switch", "tabs", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace"].map(generateRegistryComponent),
   ...["card", "code-block", "dialog", "field", "input", "input-group", "item", "kbd", "label", "sheet", "slider", "stock-avatar", "stock-button", "stock-dropdown-menu", "stock-separator", "stock-tabs", "table"].map(generateCompanion),
   generateExamples("accordion", [
     "accordion-basic.tsx",
@@ -116,6 +117,16 @@ await Promise.all([
     "combobox-rtl-example.tsx",
     "combobox-rtl.tsx",
   ]),
+  generateExamples("command", [
+    "command-actions.tsx",
+    "command-basic.tsx",
+    "command-demo.tsx",
+    "command-groups.tsx",
+    "command-rtl-example.tsx",
+    "command-rtl.tsx",
+    "command-scrollable.tsx",
+    "command-shortcuts.tsx",
+  ], ["button"]),
   generateExamples("dropdown-menu", [
     "dropdown-menu-avatar.tsx",
     "dropdown-menu-basic.tsx",

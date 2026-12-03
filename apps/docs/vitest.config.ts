@@ -30,6 +30,7 @@ export default defineConfig({
             '@ui-sdk/react/avatar',
             '@ui-sdk/react/collapsible',
             '@ui-sdk/react/combobox',
+            '@ui-sdk/react/command',
             '@ui-sdk/react/hover-card',
             '@ui-sdk/react/menu',
             '@ui-sdk/react/overlays',
