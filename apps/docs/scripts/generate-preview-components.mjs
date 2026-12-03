@@ -54,7 +54,7 @@ async function generateExamples(name, filenames, stockComponents = []) {
 
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "popover", "progress", "radio-group", "resizable", "separator", "switch", "tabs", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace"].map(generateRegistryComponent),
+  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "context-menu", "dropdown-menu", "popover", "progress", "radio-group", "resizable", "separator", "switch", "tabs", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace"].map(generateRegistryComponent),
   ...["card", "code-block", "dialog", "field", "input", "input-group", "item", "kbd", "label", "sheet", "slider", "stock-avatar", "stock-button", "stock-dropdown-menu", "stock-separator", "stock-tabs", "table"].map(generateCompanion),
   generateExamples("accordion", [
     "accordion-basic.tsx",
@@ -115,6 +115,20 @@ await Promise.all([
     "combobox-popup.tsx",
     "combobox-rtl-example.tsx",
     "combobox-rtl.tsx",
+  ]),
+  generateExamples("context-menu", [
+    "context-menu-basic.tsx",
+    "context-menu-checkboxes.tsx",
+    "context-menu-demo.tsx",
+    "context-menu-destructive.tsx",
+    "context-menu-groups.tsx",
+    "context-menu-icons.tsx",
+    "context-menu-radio.tsx",
+    "context-menu-rtl-example.tsx",
+    "context-menu-rtl.tsx",
+    "context-menu-shortcuts.tsx",
+    "context-menu-sides.tsx",
+    "context-menu-submenu.tsx",
   ]),
   generateExamples("dropdown-menu", [
     "dropdown-menu-avatar.tsx",
