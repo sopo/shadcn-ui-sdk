@@ -31,6 +31,7 @@ export default defineConfig({
             '@ui-sdk/react/collapsible',
             '@ui-sdk/react/combobox',
             '@ui-sdk/react/command',
+            '@ui-sdk/react/hover-card',
             '@ui-sdk/react/menu',
             '@ui-sdk/react/overlays',
             '@ui-sdk/react/popover',
