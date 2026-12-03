@@ -17,7 +17,7 @@ import {
   CollapsibleTrigger,
 } from "@/design/ui/collapsible"
 import { Field, FieldGroup, FieldLabel } from "@/design/ui/field"
-import { Input } from "@/design/ui/input"
+import { Input } from "@/design/ui/stock-input"
 
 export function CollapsibleSettings() {
   const [isOpen, setIsOpen] = React.useState(false)

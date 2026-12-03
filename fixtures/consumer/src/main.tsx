@@ -15,6 +15,7 @@ import { CommandExamples } from "./command-examples"
 import { ContextMenuExamples } from "./context-menu-examples"
 import { DropdownMenuExamples } from "./dropdown-menu-examples"
 import { HoverCardExamples } from "./hover-card-examples"
+import { InputExamples } from "./input-examples"
 import { PopoverExamples } from "./popover-examples"
 import { ProgressExamples } from "./progress-examples"
 import { RadioGroupExamples } from "./radio-group-examples"
@@ -68,6 +69,8 @@ function App() {
       return <DropdownMenuExamples />
     case "/hover-card":
       return <HoverCardExamples />
+    case "/input":
+      return <InputExamples />
     case "/popover":
       return <PopoverExamples />
     case "/progress":

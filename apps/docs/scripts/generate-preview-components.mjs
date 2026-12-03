@@ -36,6 +36,7 @@ async function generateExamples(name, filenames, stockComponents = []) {
         .replaceAll('from "@/design/ui/stock-button"', 'from "@/design/ui/button"')
         .replaceAll('from "@/design/ui/stock-avatar"', 'from "@/design/ui/avatar"')
         .replaceAll('from "@/design/ui/stock-dropdown-menu"', 'from "@/design/ui/dropdown-menu"')
+        .replaceAll('from "@/design/ui/stock-input"', 'from "@/design/ui/input"')
         .replaceAll('from "@/design/ui/stock-tabs"', 'from "@/design/ui/tabs"')
         .replaceAll('from "@/design/ui/', 'from "@/components/ui/')
       const companions = stockComponents.filter((component) =>
@@ -55,8 +56,8 @@ async function generateExamples(name, filenames, stockComponents = []) {
 
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "command", "context-menu", "dropdown-menu", "hover-card", "popover", "progress", "radio-group", "resizable", "separator", "switch", "tabs", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace"].map(generateRegistryComponent),
-  ...["card", "code-block", "dialog", "field", "input", "input-group", "item", "kbd", "label", "sheet", "slider", "stock-avatar", "stock-button", "stock-dropdown-menu", "stock-separator", "stock-tabs", "table"].map(generateCompanion),
+  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "command", "context-menu", "dropdown-menu", "hover-card", "input", "popover", "progress", "radio-group", "resizable", "separator", "switch", "tabs", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace"].map(generateRegistryComponent),
+  ...["card", "code-block", "dialog", "field", "input-group", "item", "kbd", "label", "sheet", "slider", "stock-avatar", "stock-button", "stock-dropdown-menu", "stock-input", "stock-separator", "stock-tabs", "table"].map(generateCompanion),
   generateExamples("accordion", [
     "accordion-basic.tsx",
     "accordion-borders.tsx",
@@ -167,6 +168,15 @@ await Promise.all([
     "hover-card-rtl.tsx",
     "hover-card-sides.tsx",
   ], ["button"]),
+  generateExamples("input", [
+    "input-disabled.tsx",
+    "input-field.tsx",
+    "input-file.tsx",
+    "input-form.tsx",
+    "input-input-group.tsx",
+    "input-invalid.tsx",
+    "input-required.tsx",
+  ], ["button", "field", "input-group"]),
   generateExamples("popover", [
     "popover-alignments.tsx",
     "popover-basic.tsx",
