@@ -48,6 +48,7 @@ test("opens from the keyboard, skips activation of disabled items and restores f
   const preview = page.getByRole("region", { name: "Preview", exact: true })
   const trigger = preview.getByText("Right click here").locator("..")
   const menu = page.getByRole("menu")
+  await expect(trigger).toBeVisible()
   await page.keyboard.press("Tab")
   await expect(trigger).toBeFocused()
   await page.keyboard.press("Shift+F10")
