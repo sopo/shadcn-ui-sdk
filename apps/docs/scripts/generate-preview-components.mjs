@@ -246,6 +246,13 @@ await Promise.all([
     "resizable-vertical.tsx",
     "resizable-with-handle.tsx",
   ]),
+  generateExamples("scroll-area", [
+    "scroll-area-demo.tsx",
+    "scroll-area-horizontal-demo.tsx",
+    "scroll-area-image.tsx",
+    "scroll-area-rtl-example.tsx",
+    "scroll-area-rtl.tsx",
+  ], ["separator"]),
   generateExamples("separator", [
     "separator-decorative.tsx",
     "separator-demo.tsx",
