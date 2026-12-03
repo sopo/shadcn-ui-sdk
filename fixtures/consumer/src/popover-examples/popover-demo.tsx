@@ -1,5 +1,5 @@
 import { Button } from "@/design/ui/stock-button"
-import { Input } from "@/design/ui/input"
+import { Input } from "@/design/ui/stock-input"
 import { Label } from "@/design/ui/label"
 import {
   Popover,

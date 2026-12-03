@@ -1,6 +1,6 @@
 import { Button } from "@/design/ui/stock-button"
 import { Field, FieldGroup, FieldLabel } from "@/design/ui/field"
-import { Input } from "@/design/ui/input"
+import { Input } from "@/design/ui/stock-input"
 import {
   Popover,
   PopoverContent,

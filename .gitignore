@@ -11,6 +11,7 @@ fixtures/consumer/src/design/ui/combobox.tsx
 fixtures/consumer/src/design/ui/command.tsx
 fixtures/consumer/src/design/ui/dropdown-menu.tsx
 fixtures/consumer/src/design/ui/hover-card.tsx
+fixtures/consumer/src/design/ui/input.tsx
 fixtures/consumer/src/design/ui/popover.tsx
 fixtures/consumer/src/design/ui/progress.tsx
 fixtures/consumer/src/design/ui/radio-group.tsx
