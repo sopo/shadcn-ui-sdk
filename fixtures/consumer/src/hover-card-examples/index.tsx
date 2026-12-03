@@ -1,3 +1,4 @@
+import { HoverCardControllerExample } from "./hover-card-controller"
 import { HoverCardDemo } from "./hover-card-demo"
 import { HoverCardLink } from "./hover-card-link"
 import { HoverCardRtlExample } from "./hover-card-rtl-example"
@@ -8,6 +9,7 @@ const examples = [
   ["Basic", HoverCardDemo],
   ["Sides", HoverCardSides],
   ["RTL", HoverCardRtlExample],
+  ["Controller", HoverCardControllerExample],
 ] as const
 
 export function HoverCardExamples() {
