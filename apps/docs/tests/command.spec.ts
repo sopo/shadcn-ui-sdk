@@ -10,7 +10,7 @@ test("the Command Docs Page is navigable and its generated preview filters comma
   await expect(page.getByRole("heading", { name: "Command", level: 1 })).toBeVisible()
   await expect(link).toHaveAttribute("aria-current", "page")
   const installation = page.getByRole("region", { name: "Installation", exact: true })
-  await installation.getByRole("button", { name: "Copy code" }).click()
+  await installation.getByRole("button", { name: "Copy command" }).click()
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("pnpm dlx shadcn@latest add @ui-sdk/command")
 
   const preview = page.getByRole("region", { name: "Command preview" })
