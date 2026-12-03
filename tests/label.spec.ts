@@ -52,7 +52,7 @@ test("a disabled peer dims its label and prevents focus in both themes", async (
     await page.locator("html").evaluate((root, theme) => root.classList.toggle("dark", theme === "dark"), theme)
     await expect(label).toHaveCSS("opacity", "0.5")
     await expect(label).toHaveCSS("cursor", "not-allowed")
-    await label.click()
+    await label.click({ force: true })
     await expect(input).not.toBeFocused()
   }
 })
