@@ -17,8 +17,10 @@ export function ProgressUpload() {
       </Progress>
       <span id={sliderLabelId} className="sr-only">Set uploaded files</span>
       <Slider
-        value={value}
-        onValueChange={(nextValue) => setValue(nextValue as number)}
+        value={[value]}
+        onValueChange={(nextValue) => setValue(
+          typeof nextValue === "number" ? nextValue : nextValue[0],
+        )}
         min={0}
         max={4}
         aria-labelledby={sliderLabelId}

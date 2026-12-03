@@ -9,33 +9,34 @@ import {
 } from "@/design/ui/item"
 import { Progress } from "@/design/ui/progress"
 
+const files = [
+  {
+    id: "1",
+    name: "document.pdf",
+    progress: 45,
+    timeRemaining: "2m 30s",
+  },
+  {
+    id: "2",
+    name: "presentation.pptx",
+    progress: 78,
+    timeRemaining: "45s",
+  },
+  {
+    id: "3",
+    name: "spreadsheet.xlsx",
+    progress: 12,
+    timeRemaining: "5m 12s",
+  },
+  {
+    id: "4",
+    name: "image.jpg",
+    progress: 100,
+    timeRemaining: "Complete",
+  },
+]
+
 export function ProgressFileUploadList() {
-  const files = [
-    {
-      id: "1",
-      name: "document.pdf",
-      progress: 45,
-      timeRemaining: "2m 30s",
-    },
-    {
-      id: "2",
-      name: "presentation.pptx",
-      progress: 78,
-      timeRemaining: "45s",
-    },
-    {
-      id: "3",
-      name: "spreadsheet.xlsx",
-      progress: 12,
-      timeRemaining: "5m 12s",
-    },
-    {
-      id: "4",
-      name: "image.jpg",
-      progress: 100,
-      timeRemaining: "Complete",
-    },
-  ]
 
   return (
     <ItemGroup>

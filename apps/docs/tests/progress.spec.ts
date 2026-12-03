@@ -36,3 +36,12 @@ test("Progress is navigable and publishes its live previews and install command"
     })]),
   })
 })
+
+test("the published controlled example follows the stock slider", async ({ page }) => {
+  await page.goto("/progress")
+  const preview = page.getByRole("group", { name: "Controlled preview" })
+  const progress = preview.getByRole("progressbar")
+  await expect(progress).toHaveAttribute("aria-valuenow", "50")
+  await preview.getByRole("slider").first().press("ArrowRight")
+  await expect(progress).toHaveAttribute("aria-valuenow", "51")
+})
