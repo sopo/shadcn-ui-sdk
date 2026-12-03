@@ -1,4 +1,4 @@
-import { Label } from "@/design/ui/label"
+import { Label } from "@/design/ui/stock-label"
 import { Switch } from "@/design/ui/switch"
 
 export function SwitchDemo() {

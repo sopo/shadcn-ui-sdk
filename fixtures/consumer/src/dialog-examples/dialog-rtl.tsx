@@ -17,7 +17,7 @@ import {
 } from "@/design/ui/dialog"
 import { Field, FieldGroup } from "@/design/ui/stock-field"
 import { Input } from "@/design/ui/stock-input"
-import { Label } from "@/design/ui/label"
+import { Label } from "@/design/ui/stock-label"
 
 const translations: Translations = {
   en: {

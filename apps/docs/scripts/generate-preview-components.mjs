@@ -14,7 +14,7 @@ async function generateRegistryComponent(name) {
   const source = component.content
     .replaceAll('from "@/components/ui/button"', 'from "./stock-button"')
     .replaceAll('from "@/components/ui/dialog"', 'from "./stock-dialog"')
-    .replaceAll('from "@/components/ui/label"', 'from "./label"')
+    .replaceAll('from "@/components/ui/label"', 'from "./stock-label"')
     .replaceAll('from "@/components/ui/separator"', 'from "./stock-separator"')
     .replaceAll('from "@/components/ui/input-group"', 'from "./input-group"')
     .replaceAll('from "@/components/ui/toggle"', 'from "./toggle"')
@@ -68,7 +68,7 @@ await Promise.all([
   ...registry.items
     .filter((item) => item.type === "registry:ui")
     .map((item) => generateRegistryComponent(item.name)),
-  ...["card", "code-block", "input-group", "item", "kbd", "label", "select", "sheet", "slider", "stock-avatar", "stock-button", "stock-checkbox", "stock-dialog", "stock-dropdown-menu", "stock-field", "stock-input", "stock-radio-group", "stock-separator", "stock-tabs", "stock-textarea", "table"].map(generateCompanion),
+  ...["card", "code-block", "input-group", "item", "kbd", "select", "sheet", "slider", "stock-avatar", "stock-button", "stock-checkbox", "stock-dialog", "stock-dropdown-menu", "stock-field", "stock-input", "stock-label", "stock-radio-group", "stock-separator", "stock-tabs", "stock-textarea", "table"].map(generateCompanion),
   generateExamples("accordion", [
     "accordion-basic.tsx",
     "accordion-borders.tsx",
@@ -208,6 +208,17 @@ await Promise.all([
     "input-invalid.tsx",
     "input-required.tsx",
   ], ["button", "field", "input-group"]),
+  generateExamples("label", [
+    "label-demo.tsx",
+    "label-disabled.tsx",
+    "label-disabled-peer.tsx",
+    "label-rtl-example.tsx",
+    "label-rtl.tsx",
+    "label-with-checkbox.tsx",
+    "label-with-input.tsx",
+    "label-with-textarea.tsx",
+    "label-wrapped.tsx",
+  ], ["checkbox", "field", "input", "textarea"]),
   generateExamples("popover", [
     "popover-alignments.tsx",
     "popover-basic.tsx",

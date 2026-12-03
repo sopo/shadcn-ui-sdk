@@ -10,7 +10,7 @@ import {
   DialogTrigger,
 } from "@/design/ui/dialog"
 import { Input } from "@/design/ui/stock-input"
-import { Label } from "@/design/ui/label"
+import { Label } from "@/design/ui/stock-label"
 
 export function DialogCloseButton() {
   return (
