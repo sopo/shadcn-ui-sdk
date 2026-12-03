@@ -14,16 +14,14 @@ import { mergeProps, renderElement, usePart, type PartProps } from "@ui-sdk/reac
 import { cn } from "cn"
 import { XIcon } from "lucide-react"
 import {
-  Children,
   createContext,
-  Fragment,
-  isValidElement,
+  useCallback,
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useState,
   type ComponentProps,
-  type ReactNode,
   type RefObject,
 } from "react"
 import { createPortal } from "react-dom"
@@ -34,9 +32,10 @@ type PortalContainer = Element | DocumentFragment
 
 const ContainerContext = createContext<PortalContainer | null>(null)
 const PortalContext = createContext<{
-  element: HTMLDivElement | null
+  portalElement: HTMLDivElement | null
   keepMounted: boolean
   hasOverlay: boolean
+  registerOverlay: () => () => void
 } | null>(null)
 
 function partClassName<State>(
@@ -62,16 +61,6 @@ function DialogTrigger(props: ComponentProps<typeof DialogTriggerPrimitive>) {
   return <DialogTriggerPrimitive data-slot="dialog-trigger" {...props} />
 }
 
-function containsOverlay(children: ReactNode): boolean {
-  return Children.toArray(children).some((child) => {
-    if (!isValidElement<{ children?: ReactNode }>(child)) return false
-    if (child.type === DialogOverlay) return true
-
-    const wrapsChildren = child.type === Fragment || typeof child.type === "string"
-    return wrapsChildren && containsOverlay(child.props.children)
-  })
-}
-
 function DialogPortal({
   container,
   keepMounted = false,
@@ -84,24 +73,29 @@ function DialogPortal({
 }) {
   const defaultContainer = useContext(ContainerContext)
   const [target, setTarget] = useState<PortalContainer | null>(null)
-  const [element, setElement] = useState<HTMLDivElement | null>(null)
+  const [portalElement, setPortalElement] = useState<HTMLDivElement | null>(null)
+  const [overlayCount, setOverlayCount] = useState(0)
+  const registerOverlay = useCallback(() => {
+    setOverlayCount((count) => count + 1)
+    return () => setOverlayCount((count) => count - 1)
+  }, [])
   const presenceId = useId()
 
   useEffect(() => {
-    const element = container && "current" in container ? container.current : container
-    setTarget(element ?? defaultContainer ?? document.body)
+    const requestedTarget = container && "current" in container ? container.current : container
+    setTarget(container === null ? null : requestedTarget ?? defaultContainer ?? document.body)
   }, [container, defaultContainer])
 
   // Use the SDK's popup presence so the portal stays mounted through exit animations.
   const presence = usePart(dialog, "content", { id: presenceId }, { render: () => <></> })
-  if (!target || (!keepMounted && !presence)) return null
+  if (container === null || !target || (!keepMounted && !presence)) return null
 
   const content = typeof children === "function" ? children({}) : children
   return createPortal(
-    <PortalContext value={{ element, keepMounted, hasOverlay: containsOverlay(content) }}>
+    <PortalContext value={{ portalElement, keepMounted, hasOverlay: overlayCount > 0, registerOverlay }}>
       {renderElement(
         "div",
-        mergeProps({ "data-slot": "dialog-portal", ref: setElement, children: content }, props),
+        mergeProps({ "data-slot": "dialog-portal", ref: setPortalElement, children: content }, props),
         render,
         {},
       )}
@@ -114,12 +108,21 @@ function DialogClose(props: ComponentProps<typeof DialogClosePrimitive>) {
   return <DialogClosePrimitive data-slot="dialog-close" {...props} />
 }
 
-function DialogOverlay({
+type DialogOverlayProps = PartProps<"div", DialogBackdropState> & { forceRender?: boolean }
+
+function DialogOverlay(props: DialogOverlayProps) {
+  const registerOverlay = useContext(PortalContext)?.registerOverlay
+  useLayoutEffect(() => registerOverlay?.(), [registerOverlay])
+
+  return <DialogBackdrop {...props} />
+}
+
+function DialogBackdrop({
   className,
   forceRender = false,
   render,
   ...props
-}: PartProps<"div", DialogBackdropState> & { forceRender?: boolean }) {
+}: DialogOverlayProps) {
   return usePart(dialog, "backdrop", {}, {
     className: partClassName(
       "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 motion-reduce:animate-none",
@@ -135,11 +138,11 @@ function DialogOverlay({
 
 function DialogPopup({ container, keepMounted, ...props }: ComponentProps<typeof DialogContentPrimitive>) {
   const portal = useContext(PortalContext)
-  if (!portal?.element) return null
+  if (!portal?.portalElement) return null
 
   return (
     <DialogContentPrimitive
-      container={container ?? portal.element}
+      container={container ?? portal.portalElement}
       keepMounted={keepMounted ?? portal.keepMounted}
       {...props}
     />
@@ -179,10 +182,17 @@ function DialogContent({
       )}
     </DialogPopup>
   )
-  if (portal?.hasOverlay) return popup
-
-  const layer = <><DialogOverlay />{popup}</>
-  return portal ? layer : <DialogPortal container={container} keepMounted={keepMounted}>{layer}</DialogPortal>
+  const layer = (
+    <>
+      {(!portal || (portal.portalElement && !portal.hasOverlay)) && <DialogBackdrop />}
+      {popup}
+    </>
+  )
+  return portal ? layer : (
+    <DialogPortal container={container ?? undefined} keepMounted={keepMounted}>
+      {layer}
+    </DialogPortal>
+  )
 }
 
 function DialogHeader({ className, ...props }: ComponentProps<"div">) {

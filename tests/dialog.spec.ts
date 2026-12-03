@@ -108,3 +108,40 @@ test("an explicit DialogPortal keeps the custom overlay and popup in its contain
   await expect(container.locator('[data-slot="dialog-content"]')).toBeAttached()
   await expect(trigger).toBeFocused()
 })
+
+test("a custom overlay rendered through a Portal callback replaces the default overlay", async ({ consumer, page }) => {
+  await page.goto(new URL("/dialog", consumer.url).href)
+  const container = page.getByTestId("project-portal-container")
+  const overlays = container.locator('[data-slot="dialog-overlay"]')
+  const customOverlay = container.getByTestId("project-backdrop")
+  const dialog = container.getByRole("dialog", { name: "Project inspection" })
+
+  await page.getByRole("button", { name: "Inspect Project" }).click()
+  await expect(dialog).toBeVisible()
+  await expect(customOverlay).toBeVisible()
+  await expect(overlays).toHaveCount(1)
+
+  const toggleBackdrop = dialog.getByRole("button", { name: "Toggle custom backdrop" })
+  await toggleBackdrop.click()
+  await expect(customOverlay).toHaveCount(0)
+  await expect(overlays).toHaveCount(1)
+  await expect(overlays).toBeVisible()
+
+  await toggleBackdrop.click()
+  await expect(customOverlay).toBeVisible()
+  await expect(overlays).toHaveCount(1)
+})
+
+test("DialogPortal waits for a container supplied by a callback ref", async ({ consumer, page }) => {
+  await page.goto(new URL("/dialog", consumer.url).href)
+  const dialog = page.getByRole("dialog", { name: "Delayed project details" })
+  const mountTarget = page.getByRole("button", { name: "Mount Project Portal" })
+  await expect(mountTarget).toBeVisible()
+  await expect(dialog).toHaveCount(0)
+
+  await mountTarget.click()
+  const container = page.getByTestId("delayed-portal-container")
+  const containedDialog = container.getByRole("dialog", { name: "Delayed project details" })
+  await expect(containedDialog).toBeVisible()
+  await expect(containedDialog.getByRole("button", { name: "Close", exact: true })).toBeFocused()
+})

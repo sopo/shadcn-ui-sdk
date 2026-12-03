@@ -55,7 +55,11 @@ const exampleCode = { ...dialogExampleCode, ...sharedExampleCode }
 const dialogProps = [
   { name: "DialogContent.showCloseButton", type: "boolean", defaultValue: "true" },
   { name: "DialogFooter.showCloseButton", type: "boolean", defaultValue: "false" },
-  { name: "DialogPortal.container", type: "Element | DocumentFragment | RefObject | null", defaultValue: "document.body" },
+  {
+    name: "DialogPortal.container",
+    type: "Element | DocumentFragment | RefObject<Element | DocumentFragment | null> | null",
+    defaultValue: "Dialog.container ?? document.body",
+  },
   { name: "DialogPortal.keepMounted", type: "boolean", defaultValue: "false" },
   { name: "DialogOverlay.forceRender", type: "boolean", defaultValue: "false" },
 ]
