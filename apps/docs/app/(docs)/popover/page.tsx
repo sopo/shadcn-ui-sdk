@@ -58,13 +58,6 @@ const usageCode = `import {
 
 const exampleCode = { ...popoverExampleCode, ...sharedExampleCode }
 
-const popoverProps = [
-  { name: "PopoverContent.align", type: '"start" | "center" | "end"', defaultValue: '"center"' },
-  { name: "PopoverContent.alignOffset", type: "number", defaultValue: "0" },
-  { name: "PopoverContent.side", type: '"top" | "right" | "bottom" | "left" | "inline-start" | "inline-end" | "start" | "end"', defaultValue: '"bottom"' },
-  { name: "PopoverContent.sideOffset", type: "number", defaultValue: "4" },
-]
-
 export default function PopoverPage() {
   return (
     <DocsArticle title="Popover" headings={Object.values(headings)}>
@@ -112,13 +105,13 @@ export default function PopoverPage() {
               </tr>
             </thead>
             <tbody>
-              {popoverProps.map(({ name, type, defaultValue }) => (
-                <tr key={name} className="border-b border-border">
-                  <td className="py-2 pr-6"><code>{name}</code></td>
-                  <td className="py-2 pr-6"><code>{type}</code></td>
-                  <td className="py-2"><code>{defaultValue}</code></td>
-                </tr>
-              ))}
+              <tr className="border-b border-border">
+                <td className="py-2 pr-6"><code>PopoverContent.side</code></td>
+                <td className="py-2 pr-6">
+                  <code>{'"top" | "right" | "bottom" | "left" | "inline-start" | "inline-end" | "start" | "end"'}</code>
+                </td>
+                <td className="py-2"><code>{'"bottom"'}</code></td>
+              </tr>
             </tbody>
           </table>
         </div>

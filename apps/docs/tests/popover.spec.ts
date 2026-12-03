@@ -31,7 +31,8 @@ test("the Popover page links from the docs and provides a live preview, install 
   await expect(page.getByRole("heading", { name: "With Form" })).toBeVisible()
 
   const api = page.getByRole("region", { name: "API Reference" })
-  await expect(api.getByRole("cell", { name: "PopoverContent.align", exact: true })).toBeVisible()
+  await expect(api.getByRole("cell", { name: "PopoverContent.side", exact: true })).toBeVisible()
+  await expect(api.getByRole("row")).toHaveCount(2)
   await expect(api.getByRole("link", { name: "UI SDK Popover API Reference" }))
     .toHaveAttribute("href", "https://ui-sdk.dev/docs/react/components/popover#api-reference")
 })
