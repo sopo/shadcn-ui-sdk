@@ -12,6 +12,7 @@ import { CheckboxTable } from "./checkbox-examples/checkbox-table"
 import { ComboboxExamples } from "./combobox-examples"
 import { CollapsibleExamples } from "./collapsible-examples"
 import { DropdownMenuExamples } from "./dropdown-menu-examples"
+import { PopoverExamples } from "./popover-examples"
 import { ProgressExamples } from "./progress-examples"
 import { RadioGroupExamples } from "./radio-group-examples"
 import { ResizableExamples } from "./resizable-examples"
@@ -58,6 +59,8 @@ function App() {
       return <ComboboxExamples />
     case "/dropdown-menu":
       return <DropdownMenuExamples />
+    case "/popover":
+      return <PopoverExamples />
     case "/progress":
       return <ProgressExamples />
     case "/radio-group":

@@ -54,7 +54,7 @@ async function generateExamples(name, filenames, stockComponents = []) {
 
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "progress", "radio-group", "resizable", "separator", "switch", "tabs", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace"].map(generateRegistryComponent),
+  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "dropdown-menu", "popover", "progress", "radio-group", "resizable", "separator", "switch", "tabs", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace"].map(generateRegistryComponent),
   ...["card", "code-block", "dialog", "field", "input", "input-group", "item", "kbd", "label", "sheet", "slider", "stock-avatar", "stock-button", "stock-dropdown-menu", "stock-separator", "stock-tabs", "table"].map(generateCompanion),
   generateExamples("accordion", [
     "accordion-basic.tsx",
@@ -135,6 +135,14 @@ await Promise.all([
     "dropdown-menu-sides.tsx",
     "dropdown-menu-submenu.tsx",
   ]),
+  generateExamples("popover", [
+    "popover-alignments.tsx",
+    "popover-basic.tsx",
+    "popover-demo.tsx",
+    "popover-form.tsx",
+    "popover-rtl-example.tsx",
+    "popover-rtl.tsx",
+  ], ["button", "field", "input", "label"]),
   generateExamples("progress", [
     "progress-controlled.tsx",
     "progress-demo.tsx",
