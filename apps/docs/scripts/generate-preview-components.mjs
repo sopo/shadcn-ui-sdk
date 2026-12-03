@@ -14,15 +14,20 @@ async function generateRegistryComponent(name) {
   const source = component.content
     .replaceAll('from "@/components/ui/button"', 'from "./stock-button"')
     .replaceAll('from "@/components/ui/dialog"', 'from "./dialog"')
+    .replaceAll('from "@/components/ui/label"', 'from "./label"')
+    .replaceAll('from "@/components/ui/separator"', 'from "./stock-separator"')
     .replaceAll('from "@/components/ui/input-group"', 'from "./input-group"')
     .replaceAll('from "@/components/ui/toggle"', 'from "./toggle"')
   await writeFile(new URL(`${name}.tsx`, output), source)
 }
 
-async function generateCompanion(name) {
+async function generateCompanion(name, previewName = name) {
   const filename = `${name}.tsx`
   const source = await readFile(new URL(`design/ui/${filename}`, fixture), "utf8")
-  await writeFile(new URL(filename, output), source.replaceAll('from "@/design/ui/', 'from "./'))
+  await writeFile(
+    new URL(`${previewName}.tsx`, output),
+    source.replaceAll('from "@/design/ui/', 'from "./'),
+  )
 }
 
 async function generateExamples(name, filenames, stockComponents = []) {
@@ -31,13 +36,13 @@ async function generateExamples(name, filenames, stockComponents = []) {
     filenames.map(async (filename) => {
       const source = (await readFile(new URL(`${name}-examples/${filename}`, fixture), "utf8"))
         .replaceAll('from "../shared-examples/', 'from "./')
-      await writeFile(new URL(filename, output), source.replaceAll('from "@/design/ui/', 'from "./'))
+      const preview = source.replaceAll('from "@/design/ui/', 'from "./')
+      await writeFile(
+        new URL(filename, output),
+        name === "field" ? preview : preview.replaceAll('from "./field"', 'from "./stock-field"'),
+      )
       const example = source
-        .replaceAll('from "@/design/ui/stock-button"', 'from "@/design/ui/button"')
-        .replaceAll('from "@/design/ui/stock-avatar"', 'from "@/design/ui/avatar"')
-        .replaceAll('from "@/design/ui/stock-dropdown-menu"', 'from "@/design/ui/dropdown-menu"')
-        .replaceAll('from "@/design/ui/stock-input"', 'from "@/design/ui/input"')
-        .replaceAll('from "@/design/ui/stock-tabs"', 'from "@/design/ui/tabs"')
+        .replaceAll('from "@/design/ui/stock-', 'from "@/design/ui/')
         .replaceAll('from "@/design/ui/', 'from "@/components/ui/')
       const companions = stockComponents.filter((component) =>
         example.includes(`from "@/components/ui/${component}"`),
@@ -54,10 +59,17 @@ async function generateExamples(name, filenames, stockComponents = []) {
   )
 }
 
+const registry = JSON.parse(
+  await readFile(new URL("../public/r/registry.json", import.meta.url), "utf8"),
+)
+
 await mkdir(output, { recursive: true })
 await Promise.all([
-  ...["accordion", "alert-dialog", "avatar", "button", "checkbox", "collapsible", "combobox", "command", "context-menu", "dropdown-menu", "hover-card", "input", "popover", "progress", "radio-group", "resizable", "separator", "switch", "tabs", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace"].map(generateRegistryComponent),
-  ...["card", "code-block", "dialog", "field", "input-group", "item", "kbd", "label", "sheet", "slider", "stock-avatar", "stock-button", "stock-dropdown-menu", "stock-input", "stock-separator", "stock-tabs", "table"].map(generateCompanion),
+  ...registry.items
+    .filter((item) => item.type === "registry:ui")
+    .map((item) => generateRegistryComponent(item.name)),
+  ...["card", "code-block", "dialog", "input-group", "item", "kbd", "label", "select", "sheet", "slider", "stock-avatar", "stock-button", "stock-checkbox", "stock-dropdown-menu", "stock-input", "stock-radio-group", "stock-separator", "stock-tabs", "stock-textarea", "table"].map((name) => generateCompanion(name)),
+  generateCompanion("field", "stock-field"),
   generateExamples("accordion", [
     "accordion-basic.tsx",
     "accordion-borders.tsx",
@@ -161,6 +173,16 @@ await Promise.all([
     "dropdown-menu-sides.tsx",
     "dropdown-menu-submenu.tsx",
   ]),
+  generateExamples("field", [
+    "field-checkbox.tsx",
+    "field-choice-card.tsx",
+    "field-demo.tsx",
+    "field-group.tsx",
+    "field-input.tsx",
+    "field-responsive.tsx",
+    "field-select.tsx",
+    "field-validation.tsx",
+  ], ["button", "checkbox", "input", "radio-group", "select", "textarea"]),
   generateExamples("hover-card", [
     "hover-card-demo.tsx",
     "hover-card-link.tsx",

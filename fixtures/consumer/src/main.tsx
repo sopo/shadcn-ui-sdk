@@ -14,6 +14,7 @@ import { CollapsibleExamples } from "./collapsible-examples"
 import { CommandExamples } from "./command-examples"
 import { ContextMenuExamples } from "./context-menu-examples"
 import { DropdownMenuExamples } from "./dropdown-menu-examples"
+import { FieldExamples } from "./field-examples"
 import { HoverCardExamples } from "./hover-card-examples"
 import { InputExamples } from "./input-examples"
 import { PopoverExamples } from "./popover-examples"
@@ -67,6 +68,8 @@ function App() {
       return <ContextMenuExamples />
     case "/dropdown-menu":
       return <DropdownMenuExamples />
+    case "/field":
+      return <FieldExamples />
     case "/hover-card":
       return <HoverCardExamples />
     case "/input":
