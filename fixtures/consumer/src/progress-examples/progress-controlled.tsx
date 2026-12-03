@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { Progress } from "@/design/ui/progress"
-import { Slider } from "@/design/ui/slider"
+import { Slider } from "@/design/ui/stock-slider"
 
 export function ProgressControlled() {
   const [value, setValue] = React.useState(50)

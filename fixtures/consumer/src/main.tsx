@@ -25,6 +25,7 @@ import { RadioGroupExamples } from "./radio-group-examples"
 import { ResizableExamples } from "./resizable-examples"
 import { ScrollAreaExamples } from "./scroll-area-examples"
 import { SeparatorExamples } from "./separator-examples"
+import { SliderExamples } from "./slider-examples"
 import { SwitchExamples } from "./switch-examples"
 import { TabsExamples } from "./tabs-examples"
 import { TextareaExamples } from "./textarea-examples"
@@ -93,6 +94,8 @@ function App() {
       return <ScrollAreaExamples />
     case "/separator":
       return <SeparatorExamples />
+    case "/slider":
+      return <SliderExamples />
     case "/switch":
       return <SwitchExamples />
     case "/tabs":

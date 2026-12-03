@@ -68,7 +68,7 @@ await Promise.all([
   ...registry.items
     .filter((item) => item.type === "registry:ui")
     .map((item) => generateRegistryComponent(item.name)),
-  ...["card", "code-block", "input-group", "item", "kbd", "select", "sheet", "slider", "stock-avatar", "stock-button", "stock-checkbox", "stock-dialog", "stock-dropdown-menu", "stock-field", "stock-input", "stock-label", "stock-radio-group", "stock-separator", "stock-tabs", "stock-textarea", "table"].map(generateCompanion),
+  ...["card", "code-block", "input-group", "item", "kbd", "select", "sheet", "stock-avatar", "stock-button", "stock-checkbox", "stock-dialog", "stock-dropdown-menu", "stock-field", "stock-input", "stock-label", "stock-radio-group", "stock-separator", "stock-slider", "stock-tabs", "stock-textarea", "table"].map(generateCompanion),
   generateExamples("accordion", [
     "accordion-basic.tsx",
     "accordion-borders.tsx",
@@ -276,6 +276,16 @@ await Promise.all([
     "separator-vertical.tsx",
   ]),
   generateExamples("shared", ["language-selector.tsx"]),
+  generateExamples("slider", [
+    "slider-controlled.tsx",
+    "slider-demo.tsx",
+    "slider-disabled.tsx",
+    "slider-multiple.tsx",
+    "slider-range.tsx",
+    "slider-rtl-example.tsx",
+    "slider-rtl.tsx",
+    "slider-vertical.tsx",
+  ], ["label"]),
   generateExamples("switch", [
     "switch-choice-card.tsx",
     "switch-demo.tsx",
