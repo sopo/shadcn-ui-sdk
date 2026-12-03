@@ -1,3 +1,5 @@
+// Install the stock companions before @ui-sdk/input in a new project.
+// If @ui-sdk/input is already installed, keep input.tsx at the overwrite prompt.
 import { InfoIcon } from "lucide-react"
 
 import { Field, FieldLabel } from "@/design/ui/field"

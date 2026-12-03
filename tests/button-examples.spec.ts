@@ -92,6 +92,7 @@ test("the installed Button composes with a stock dropdown trigger by pointer and
     await trigger.press(key)
     await expect(menu.getByRole("menuitem", { name: "Profile" })).toBeVisible()
     await expect(trigger).toHaveAttribute("aria-expanded", "true")
+    await expect(menu.and(page.locator(":focus-within"))).toBeVisible()
     await page.keyboard.press("Escape")
     await expect(menu).toBeHidden()
     await expect(trigger).toBeFocused()

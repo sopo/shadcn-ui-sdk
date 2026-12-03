@@ -53,6 +53,17 @@ test("preserves disabled, required, and invalid states from the Base UI examples
   await expect(invalid).toHaveAttribute("aria-invalid", "true")
 })
 
+test("preserves decimal editing with a controlled numeric value", async ({ consumer, page }) => {
+  await page.goto(new URL("/input", consumer.url).href)
+  const amount = page.getByRole("spinbutton", { name: "Amount" })
+
+  await amount.fill("1.0")
+  await amount.press("End")
+  await amount.press("5")
+
+  await expect(amount).toHaveValue("1.05")
+})
+
 test("opens the native file chooser and styles its button with the active theme", async ({
   consumer,
   page,
@@ -97,7 +108,7 @@ test("composes a rendered input and preserves refs and native validation", async
   await expect(form.getByRole("status")).toHaveText("No email submitted")
 })
 
-test("stock Input Group focuses the input and displays its keyboard focus ring", async ({
+test("stock Input Group focuses the input on add-on click and displays its keyboard focus ring", async ({
   consumer,
   page,
 }) => {
@@ -107,6 +118,9 @@ test("stock Input Group focuses the input and displays its keyboard focus ring",
   const url = example.getByRole("textbox", { name: "Website URL" })
 
   const restingShadow = await group.evaluate((element) => getComputedStyle(element).boxShadow)
+  await group.getByText("https://", { exact: true }).click()
+  await expect(url).toBeFocused()
+
   await url.press("Tab")
   await page.keyboard.press("Shift+Tab")
   await expect(url).toBeFocused()

@@ -9,6 +9,8 @@ type InputProps = ComponentProps<"input"> &
   Pick<ComponentProps<typeof InputPrimitive>, "render"> & { "data-slot"?: string }
 
 function Input({ className, "data-slot": slot, defaultValue, render, value, ...props }: InputProps) {
+  const numericValue = typeof value === "number" ? value : undefined
+
   return (
     <InputPrimitive
       className={cn(
@@ -19,10 +21,20 @@ function Input({ className, "data-slot": slot, defaultValue, render, value, ...p
       value={value == null ? undefined : String(value)}
       {...props}
       render={
-        slot === undefined
+        slot === undefined && numericValue === undefined
           ? render
           : (elementProps, state) =>
-              renderElement("input", { ...elementProps, "data-slot": slot }, render, state)
+              renderElement(
+                "input",
+                {
+                  ...elementProps,
+                  "data-slot": slot ?? elementProps["data-slot"],
+                  // React preserves in-progress decimals when the value is a number.
+                  value: numericValue ?? elementProps.value,
+                },
+                render,
+                state,
+              )
       }
     />
   )
