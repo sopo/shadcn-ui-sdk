@@ -20,8 +20,8 @@ const registryItems = registry.items
   .filter((item) => item.type === "registry:ui")
   .map((item) => item.name)
 const itemsWithStockDependencies = ["alert-dialog", "combobox", "command", "field", "toast"]
-const itemsUsingStockButton = ["alert-dialog", "dialog", "toast"]
-const fixtureExclusions = new Set(["node_modules", "dist", "dialog.tsx", "input-group.tsx", ...registryItems.map((item) => item + ".tsx")])
+const itemsUsingStockButton = ["alert-dialog", "toast"]
+const fixtureExclusions = new Set(["node_modules", "dist", "input-group.tsx", ...registryItems.map((item) => item + ".tsx")])
 
 type Consumer = {
   directory: string
@@ -113,9 +113,11 @@ export async function withInstalledComponents(
       ))
       return { find: "@/design/ui/" + item, replacement: join(stock, filename) }
     }))
+    // Command installs the stock Dialog. Replace it before installing the other Registry Components.
+    await run("pnpm", ["exec", "shadcn", "add", "@ui-sdk/dialog", "--yes", "--overwrite", "--cwd", directory], { cwd: repo })
     // Toggle Group installs Toggle through its registry dependency.
     const items = registryItems
-      .filter((item) => item !== "toggle" && !itemsWithStockDependencies.includes(item))
+      .filter((item) => item !== "toggle" && item !== "dialog" && !itemsWithStockDependencies.includes(item))
       .map((item) => "@ui-sdk/" + item)
     await run("pnpm", ["exec", "shadcn", "add", ...items, "--yes", "--overwrite", "--cwd", directory], { cwd: repo })
     await run("pnpm", ["run", "build"], { cwd: directory })
