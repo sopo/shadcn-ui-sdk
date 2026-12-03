@@ -12,7 +12,7 @@ test("Context Menu documents the served item with a keyboard-accessible live pre
   await expect(page.getByRole("heading", { name: "Context Menu", exact: true, level: 1 })).toBeVisible()
 
   const preview = page.getByRole("region", { name: "Context Menu preview" })
-  const trigger = preview.getByText("Right click here", { exact: true }).filter({ visible: true }).locator("..")
+  const trigger = preview.locator('[data-slot="menu-context-trigger"]')
   await trigger.press("Shift+F10")
   await expect(page.getByRole("menuitem", { name: /^Back/ })).toBeFocused()
   await page.keyboard.press("Escape")
