@@ -18,6 +18,7 @@ import { DropdownMenuExamples } from "./dropdown-menu-examples"
 import { FieldExamples } from "./field-examples"
 import { HoverCardExamples } from "./hover-card-examples"
 import { InputExamples } from "./input-examples"
+import { LabelExamples } from "./label-examples"
 import { PopoverExamples } from "./popover-examples"
 import { ProgressExamples } from "./progress-examples"
 import { RadioGroupExamples } from "./radio-group-examples"
@@ -77,6 +78,8 @@ function App() {
       return <HoverCardExamples />
     case "/input":
       return <InputExamples />
+    case "/label":
+      return <LabelExamples />
     case "/popover":
       return <PopoverExamples />
     case "/progress":

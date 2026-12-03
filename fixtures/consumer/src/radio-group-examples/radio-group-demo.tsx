@@ -1,4 +1,4 @@
-import { Label } from "@/design/ui/label"
+import { Label } from "@/design/ui/stock-label"
 import { RadioGroup, RadioGroupItem } from "@/design/ui/radio-group"
 
 export function RadioGroupDemo() {

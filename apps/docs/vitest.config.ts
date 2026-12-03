@@ -40,6 +40,7 @@ export default defineConfig({
             '@ui-sdk/react/field',
             '@ui-sdk/react/hover-card',
             '@ui-sdk/react/input',
+            '@ui-sdk/react/label',
             '@ui-sdk/react/menu',
             '@ui-sdk/react/overlays',
             '@ui-sdk/react/popover',
