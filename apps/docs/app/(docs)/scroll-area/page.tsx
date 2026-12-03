@@ -39,7 +39,6 @@ const headings = {
 }
 
 const props = [
-  { name: "ScrollArea.type", type: '"auto" | "always" | "scroll" | "hover"', default: '"auto"' },
   { name: "ScrollBar.orientation", type: '"horizontal" | "vertical"', default: '"vertical"' },
 ] as const
 

@@ -18,6 +18,12 @@ type Story = StoryObj<typeof meta>
 const viewportSelector = '[data-slot="scroll-area-viewport"]'
 const thumbSelector = '[data-slot="scroll-area-thumb"]'
 
+async function expectThumbToMove(thumb: HTMLElement, position: "top" | "left", scroll: () => void) {
+  const initialPosition = thumb.getBoundingClientRect()[position]
+  scroll()
+  await waitFor(() => expect(thumb.getBoundingClientRect()[position]).toBeGreaterThan(initialPosition))
+}
+
 export const Vertical: Story = {
   render: () => <ScrollAreaDemo />,
   play: async ({ canvasElement, userEvent }) => {
@@ -27,9 +33,7 @@ export const Vertical: Story = {
     await userEvent.tab()
     await expect(viewport).toHaveFocus()
 
-    const initialThumbTop = thumb.getBoundingClientRect().top
-    viewport.scrollTo(0, 200)
-    await waitFor(() => expect(thumb.getBoundingClientRect().top).toBeGreaterThan(initialThumbTop))
+    await expectThumbToMove(thumb, "top", () => viewport.scrollTo(0, 200))
   },
 }
 
@@ -40,9 +44,7 @@ export const Horizontal: Story = {
     const thumb = canvasElement.querySelector<HTMLElement>(`${thumbSelector}[data-orientation="horizontal"]`)!
     await waitFor(() => expect(thumb).toBeVisible())
 
-    const initialThumbLeft = thumb.getBoundingClientRect().left
-    viewport.scrollTo(150, 0)
-    await waitFor(() => expect(thumb.getBoundingClientRect().left).toBeGreaterThan(initialThumbLeft))
+    await expectThumbToMove(thumb, "left", () => viewport.scrollTo(150, 0))
   },
 }
 

@@ -30,7 +30,9 @@ test("Scroll Area is navigable and exposes live, copyable examples", async ({ co
   await rtl.getByRole("combobox", { name: "Language" }).selectOption("en")
   await expect(rtl.getByRole("heading", { name: "Tags" })).toHaveCSS("direction", "ltr")
 
-  await expect(page.getByRole("row", { name: /orientation.*vertical/ })).toBeVisible()
+  const props = page.getByRole("table", { name: "Scroll Area props" })
+  await expect(props.getByRole("rowheader")).toHaveText(["ScrollBar.orientation"])
+  await expect(props.getByRole("row", { name: /orientation.*vertical/ })).toBeVisible()
   await expect(page.getByRole("link", { name: "UI SDK Scroll Area API Reference" }))
     .toHaveAttribute("href", "https://ui-sdk.dev/docs/react/components/scroll-area#api-reference")
 })

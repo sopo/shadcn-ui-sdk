@@ -23,15 +23,14 @@ function partClassName<State>(
 function ScrollArea({
   className,
   children,
-  type = "auto",
   ...props
-}: ComponentProps<typeof ScrollAreaPrimitive>) {
+}: Omit<ComponentProps<typeof ScrollAreaPrimitive>, "type">) {
   return (
     <ScrollAreaPrimitive
       data-slot="scroll-area"
       className={partClassName("relative", className)}
-      type={type}
       {...props}
+      type="auto"
     >
       <ScrollAreaViewport
         data-slot="scroll-area-viewport"
