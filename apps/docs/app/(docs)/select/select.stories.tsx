@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, waitFor, within } from "storybook/test"
 
-import { Select } from "@/components/generated/select"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/generated/select"
 import { SelectAlignItem } from "@/components/generated/select-align-item"
 import { SelectDemo } from "@/components/generated/select-demo"
 import { SelectDisabled } from "@/components/generated/select-disabled"
@@ -31,6 +31,67 @@ export const Default: Story = {
     await userEvent.click(within(list).getByRole("option", { name: "Banana" }))
     await expect(trigger).toHaveTextContent("Banana")
     await waitFor(() => expect(trigger).toHaveFocus())
+
+    await userEvent.keyboard("{ArrowDown}")
+    const reopenedList = await canvas.findByRole("listbox")
+    await userEvent.keyboard("{Home}")
+    await waitFor(() => expect(within(reopenedList).getByRole("option", { name: "Select a fruit" })).toHaveFocus())
+    await userEvent.keyboard("{Enter}")
+    await expect(trigger).toHaveTextContent("Select a fruit")
+  },
+}
+
+export const RichOptions: Story = {
+  render: () => (
+    <Select>
+      <SelectTrigger aria-label="Plan">
+        <SelectValue placeholder="Choose a plan" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="basic">Basic</SelectItem>
+        <SelectItem value="pro">
+          <span aria-hidden>★</span>
+          <strong>Professional</strong>
+        </SelectItem>
+      </SelectContent>
+    </Select>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Plan" })
+    await userEvent.click(trigger)
+    const list = await canvas.findByRole("listbox")
+    const option = within(list).getByRole("option", { name: "Professional" })
+    await expect(within(option).getByText("Professional", { selector: "strong" })).toBeVisible()
+    await userEvent.keyboard("p")
+    await waitFor(() => expect(option).toHaveFocus())
+    await userEvent.keyboard("{Enter}")
+    await expect(trigger).toHaveTextContent("Professional")
+  },
+}
+
+export const FormattedValue: Story = {
+  render: () => {
+    const plans: Record<string, string> = { basic: "Basic plan", pro: "Professional plan" }
+
+    return (
+      <Select>
+        <SelectTrigger aria-label="Plan">
+          <SelectValue>{(value) => value === null ? "Choose a plan" : plans[value]}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="basic">Basic</SelectItem>
+          <SelectItem value="pro">Professional</SelectItem>
+        </SelectContent>
+      </Select>
+    )
+  },
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Plan" })
+    await expect(trigger).toHaveTextContent("Choose a plan")
+    await userEvent.click(trigger)
+    const list = await canvas.findByRole("listbox")
+    await userEvent.click(within(list).getByRole("option", { name: "Professional" }))
+    await expect(trigger).toHaveTextContent("Professional plan")
   },
 }
 

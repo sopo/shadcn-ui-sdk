@@ -2,7 +2,7 @@
 
 import {
   Children, createContext, isValidElement, useContext, useEffect, useMemo, useRef, useState,
-  type ComponentProps, type PointerEvent,
+  type ComponentProps, type PointerEvent, type ReactNode,
 } from "react"
 import { mergeProps, renderElement, type PartProps } from "@ui-sdk/react/primitive"
 import {
@@ -25,7 +25,20 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 type StyledProps<Props> = Omit<Props, "className"> & { className?: string }
 
 const PlaceholderContext = createContext<string | undefined>(undefined)
-const ScrollContext = createContext<HTMLDivElement | null>(null)
+const ScrollContext = createContext<{
+  list: HTMLDivElement | null
+  up: boolean
+  down: boolean
+} | null>(null)
+
+function hasNullOption(children: ReactNode): boolean {
+  return Children.toArray(children).some((child) => {
+    if (!isValidElement<{ children?: ReactNode; value?: unknown }>(child) || child.type === Select) {
+      return false
+    }
+    return child.type === SelectItem ? child.props.value === null : hasNullOption(child.props.children)
+  })
+}
 
 function Select<Item = string, Multiple extends boolean | undefined = false>(
   props: SelectProps<Item, Multiple>,
@@ -37,9 +50,10 @@ function Select<Item = string, Multiple extends boolean | undefined = false>(
     if (!emptyItem || typeof emptyItem !== "object" || !("value" in emptyItem)) {
       return { items: props.items }
     }
-    // The reference stores its placeholder in the option data, even when it is not rendered.
-    return { items: props.items?.filter((item) => item !== emptyItem), emptyLabel: emptyItem.label }
-  }, [props.items])
+    // Keep the empty value in the keyboard collection only when the list renders that option.
+    const items = hasNullOption(props.children) ? props.items : props.items?.filter((item) => item !== emptyItem)
+    return { items, emptyLabel: emptyItem.label }
+  }, [props.children, props.items])
   const placeholder = props.placeholder ?? emptyLabel
 
   return (
@@ -59,13 +73,20 @@ function SelectGroup({ className, ...props }: StyledProps<ComponentProps<typeof 
   )
 }
 
-function SelectValue({ className, ...props }: StyledProps<ComponentProps<typeof ValuePrimitive>>) {
+type ValueProps = Omit<StyledProps<ComponentProps<typeof ValuePrimitive>>, "children"> & {
+  // SelectValue cannot infer the value type from its parent Select.
+  children?: ReactNode | ((value: any) => ReactNode)
+}
+
+function SelectValue({ className, children, ...props }: ValueProps) {
   return (
     <ValuePrimitive
       data-slot="select-value"
       className={cn("flex flex-1 text-start", className)}
       {...props}
-    />
+    >
+      {typeof children === "function" ? (state) => children(state.value) : children}
+    </ValuePrimitive>
   )
 }
 
@@ -114,7 +135,6 @@ function SelectContent({
   alignItemWithTrigger = true,
   ...props
 }: Omit<ContentProps, "side"> & { side?: ContentSide }) {
-  const [list, setList] = useState<HTMLDivElement | null>(null)
   const positionSide = side === "inline-start" ? "start" : side === "inline-end" ? "end" : side
 
   return (
@@ -132,17 +152,50 @@ function SelectContent({
       )}
       {...props}
     >
-      <ScrollContext value={list}>
-        <SelectScrollUpButton />
-        <SelectList
-          ref={setList}
-          className="min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-width:none]"
-        >
-          {children}
-        </SelectList>
-        <SelectScrollDownButton />
-      </ScrollContext>
+      <SelectOptions>{children}</SelectOptions>
     </ContentPrimitive>
+  )
+}
+
+function SelectOptions({ children }: Pick<ContentProps, "children">) {
+  const [list, setList] = useState<HTMLDivElement | null>(null)
+  const [scroll, setScroll] = useState({ up: false, down: false })
+
+  useEffect(() => {
+    if (!list) return
+
+    const update = () => {
+      const { scrollTop, scrollHeight, clientHeight } = list
+      const up = clientHeight > 0 && scrollTop > 1
+      const down = clientHeight > 0 && scrollTop + clientHeight < scrollHeight - 1
+      setScroll((current) => current.up === up && current.down === down ? current : { up, down })
+    }
+
+    const size = new ResizeObserver(update)
+    size.observe(list)
+    const content = new MutationObserver(update)
+    content.observe(list, { childList: true, subtree: true, characterData: true })
+    list.addEventListener("scroll", update)
+    update()
+
+    return () => {
+      size.disconnect()
+      content.disconnect()
+      list.removeEventListener("scroll", update)
+    }
+  }, [list])
+
+  return (
+    <ScrollContext value={{ list, ...scroll }}>
+      <SelectScrollUpButton />
+      <SelectList
+        ref={setList}
+        className="min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-width:none]"
+      >
+        {children}
+      </SelectList>
+      <SelectScrollDownButton />
+    </ScrollContext>
   )
 }
 
@@ -171,16 +224,20 @@ function SelectItem<Item = string>({
       )}
       {...props}
     >
-      {(state) => (
-        <>
-          <SelectItemText className="flex flex-1 shrink-0 items-center gap-2 whitespace-nowrap">
-            {typeof children === "function" ? children(state) : children}
-          </SelectItemText>
-          <SelectItemIndicator className="pointer-events-none absolute end-2 flex size-4 items-center justify-center">
-            <CheckIcon aria-hidden />
-          </SelectItemIndicator>
-        </>
-      )}
+      {(state) => {
+        const content = typeof children === "function" ? children(state) : children
+
+        return (
+          <>
+            <SelectItemText className="flex flex-1 shrink-0 items-center gap-2 whitespace-nowrap">
+              {content == null || typeof content === "string" ? content : () => content}
+            </SelectItemText>
+            <SelectItemIndicator className="pointer-events-none absolute end-2 flex size-4 items-center justify-center">
+              <CheckIcon aria-hidden />
+            </SelectItemIndicator>
+          </>
+        )
+      }}
     </ItemPrimitive>
   )
 }
@@ -204,31 +261,15 @@ function SelectScrollButton({
   keepMounted = false,
   ...props
 }: ScrollButtonProps & { direction: "up" | "down" }) {
-  const list = useContext(ScrollContext)
-  const [visible, setVisible] = useState(false)
+  const scroll = useContext(ScrollContext)
+  const list = scroll?.list
+  const visible = scroll?.[direction] ?? false
   const frame = useRef<number | undefined>(undefined)
   const scrollUp = direction === "up"
 
-  useEffect(() => {
-    if (!list) return
-    const updateVisibility = () => {
-      const { scrollTop, scrollHeight, clientHeight } = list
-      setVisible(clientHeight > 0 && (scrollUp ? scrollTop > 1 : scrollTop + clientHeight < scrollHeight - 1))
-    }
-    const observer = new ResizeObserver(updateVisibility)
-    observer.observe(list)
-    const mutations = new MutationObserver(updateVisibility)
-    mutations.observe(list, { childList: true, subtree: true, characterData: true })
-    list.addEventListener("scroll", updateVisibility)
-    updateVisibility()
-
-    return () => {
-      observer.disconnect()
-      mutations.disconnect()
-      list.removeEventListener("scroll", updateVisibility)
-      if (frame.current !== undefined) cancelAnimationFrame(frame.current)
-    }
-  }, [list, scrollUp])
+  useEffect(() => () => {
+    if (frame.current !== undefined) cancelAnimationFrame(frame.current)
+  }, [list, visible])
 
   if (!visible && !keepMounted) return null
 

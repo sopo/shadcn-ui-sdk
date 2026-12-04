@@ -123,6 +123,11 @@ export default function SelectPage() {
             </tbody>
           </table>
         </div>
+        <p className="text-sm text-muted-foreground">
+          A <code>null</code> value is an empty selection. The popup uses edge placement and leaves every
+          option unselected when the value is empty. <code>alignOffset</code> also applies when the popup
+          aligns with the selected item.
+        </p>
         <a href="https://ui-sdk.dev/docs/react/components/select#api-reference" className="docs-nav-link self-start text-sm">
           UI SDK Select API Reference
         </a>
