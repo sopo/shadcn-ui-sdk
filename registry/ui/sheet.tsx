@@ -75,7 +75,7 @@ function SheetContent({
           <>
             {typeof children === "function" ? children(state) : children}
             {showCloseButton && (
-              <SheetClose render={<Button variant="ghost" className="absolute inset-e-4 top-4" size="icon-sm" />}>
+              <SheetClose render={<Button variant="ghost" className="absolute end-4 top-4" size="icon-sm" />}>
                 <XIcon aria-hidden="true" />
                 <span className="sr-only">Close</span>
               </SheetClose>
