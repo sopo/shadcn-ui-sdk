@@ -68,7 +68,7 @@ await Promise.all([
   ...registry.items
     .filter((item) => item.type === "registry:ui")
     .map((item) => generateRegistryComponent(item.name)),
-  ...["card", "code-block", "input-group", "item", "kbd", "select", "stock-avatar", "stock-button", "stock-checkbox", "stock-dialog", "stock-dropdown-menu", "stock-field", "stock-input", "stock-label", "stock-radio-group", "stock-separator", "stock-sheet", "stock-slider", "stock-tabs", "stock-textarea", "table"].map(generateCompanion),
+  ...["card", "code-block", "input-group", "item", "kbd", "stock-avatar", "stock-button", "stock-checkbox", "stock-dialog", "stock-dropdown-menu", "stock-field", "stock-input", "stock-label", "stock-radio-group", "stock-select", "stock-separator", "stock-sheet", "stock-slider", "stock-switch", "stock-tabs", "stock-textarea", "table"].map(generateCompanion),
   generateExamples("accordion", [
     "accordion-basic.tsx",
     "accordion-borders.tsx",
@@ -266,6 +266,16 @@ await Promise.all([
     "scroll-area-rtl-example.tsx",
     "scroll-area-rtl.tsx",
   ], ["separator"]),
+  generateExamples("select", [
+    "select-align-item.tsx",
+    "select-demo.tsx",
+    "select-disabled.tsx",
+    "select-groups.tsx",
+    "select-invalid.tsx",
+    "select-rtl-example.tsx",
+    "select-rtl.tsx",
+    "select-scrollable.tsx",
+  ], ["field", "switch"]),
   generateExamples("separator", [
     "separator-decorative.tsx",
     "separator-demo.tsx",

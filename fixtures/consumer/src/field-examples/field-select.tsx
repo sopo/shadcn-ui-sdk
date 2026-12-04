@@ -10,7 +10,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/design/ui/select"
+} from "@/design/ui/stock-select"
 
 const items = [
   { label: "Choose department", value: null },
