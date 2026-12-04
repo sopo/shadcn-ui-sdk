@@ -68,7 +68,7 @@ await Promise.all([
   ...registry.items
     .filter((item) => item.type === "registry:ui")
     .map((item) => generateRegistryComponent(item.name)),
-  ...["card", "code-block", "input-group", "item", "kbd", "select", "sheet", "stock-avatar", "stock-button", "stock-checkbox", "stock-dialog", "stock-dropdown-menu", "stock-field", "stock-input", "stock-label", "stock-radio-group", "stock-separator", "stock-slider", "stock-tabs", "stock-textarea", "table"].map(generateCompanion),
+  ...["card", "code-block", "input-group", "item", "kbd", "select", "stock-avatar", "stock-button", "stock-checkbox", "stock-dialog", "stock-dropdown-menu", "stock-field", "stock-input", "stock-label", "stock-radio-group", "stock-separator", "stock-sheet", "stock-slider", "stock-tabs", "stock-textarea", "table"].map(generateCompanion),
   generateExamples("accordion", [
     "accordion-basic.tsx",
     "accordion-borders.tsx",
@@ -276,6 +276,13 @@ await Promise.all([
     "separator-vertical.tsx",
   ]),
   generateExamples("shared", ["language-selector.tsx"]),
+  generateExamples("sheet", [
+    "sheet-demo.tsx",
+    "sheet-no-close-button.tsx",
+    "sheet-rtl-example.tsx",
+    "sheet-rtl.tsx",
+    "sheet-side.tsx",
+  ], ["field", "input", "label"]),
   generateExamples("slider", [
     "slider-controlled.tsx",
     "slider-demo.tsx",

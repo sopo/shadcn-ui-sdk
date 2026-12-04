@@ -7,7 +7,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from "@/design/ui/sheet"
+} from "@/design/ui/stock-sheet"
 import {
   Trace,
   TraceIcon,

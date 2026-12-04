@@ -19,8 +19,8 @@ const registry: { items: { name: string; type: string }[] } = JSON.parse(
 const registryItems = registry.items
   .filter((item) => item.type === "registry:ui")
   .map((item) => item.name)
-const itemsWithStockDependencies = ["alert-dialog", "combobox", "command", "field", "toast"]
-const itemsUsingStockButton = ["alert-dialog", "toast"]
+const itemsWithStockDependencies = ["alert-dialog", "combobox", "command", "field", "sheet", "toast"]
+const itemsUsingStockButton = ["alert-dialog", "sheet", "toast"]
 const fixtureExclusions = new Set(["node_modules", "dist", "input-group.tsx", ...registryItems.map((item) => item + ".tsx")])
 
 type Consumer = {

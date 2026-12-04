@@ -19,6 +19,7 @@ fixtures/consumer/src/design/ui/radio-group.tsx
 fixtures/consumer/src/design/ui/resizable.tsx
 fixtures/consumer/src/design/ui/scroll-area.tsx
 fixtures/consumer/src/design/ui/separator.tsx
+fixtures/consumer/src/design/ui/sheet.tsx
 fixtures/consumer/src/design/ui/slider.tsx
 fixtures/consumer/src/design/ui/switch.tsx
 fixtures/consumer/src/design/ui/textarea.tsx
