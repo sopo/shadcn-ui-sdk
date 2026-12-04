@@ -17,7 +17,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/design/ui/select"
+} from "@/design/ui/stock-select"
 import { Textarea } from "@/design/ui/stock-textarea"
 
 const months = [
