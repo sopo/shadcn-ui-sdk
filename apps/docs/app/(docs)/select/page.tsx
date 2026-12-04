@@ -124,6 +124,10 @@ export default function SelectPage() {
           </table>
         </div>
         <p className="text-sm text-muted-foreground">
+          To migrate a record of string labels, convert its keys and labels into an <code>items</code> array
+          of <code>{"{ value, label }"}</code> entries.
+        </p>
+        <p className="text-sm text-muted-foreground">
           A <code>null</code> value is an empty selection. The popup uses edge placement and leaves every
           option unselected when the value is empty. <code>alignOffset</code> also applies when the popup
           aligns with the selected item.
