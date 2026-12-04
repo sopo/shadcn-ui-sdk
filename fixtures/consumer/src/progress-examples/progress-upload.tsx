@@ -3,7 +3,7 @@
 import { useId, useState } from "react"
 
 import { Progress, ProgressLabel, ProgressValue } from "@/design/ui/progress"
-import { Slider } from "@/design/ui/slider"
+import { Slider } from "@/design/ui/stock-slider"
 
 const totalFiles = 4
 
