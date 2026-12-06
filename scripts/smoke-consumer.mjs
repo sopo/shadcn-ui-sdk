@@ -11,6 +11,9 @@ const project = join(repo, projectName)
 async function configureRegistry(directory) {
   const configPath = join(directory, "components.json")
   const config = JSON.parse(await readFile(configPath, "utf8"))
+  if (!config.style?.startsWith("ui-sdk-")) {
+    throw new Error("The consumer playground needs the shadcn/ui UI SDK base.")
+  }
   config.registries ??= {}
   if (config.registries["@ui-sdk"]) return
 
@@ -30,7 +33,7 @@ if (existsSync(project)) {
       "dlx", "shadcn@latest",
       "init",
       "--template", "vite",
-      "--base", "base",
+      "--base", "ui-sdk",
       "--preset", "vega",
       "--name", projectName,
       "--no-monorepo",

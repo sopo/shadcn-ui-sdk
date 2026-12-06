@@ -7,9 +7,9 @@
     "node": "^20.19.0 || >=22.12.0"
   },
   "scripts": {
-    "setup:deps": "pnpm install --frozen-lockfile && pnpm --dir apps/docs install --frozen-lockfile",
+    "setup:deps": "pnpm install --frozen-lockfile && pnpm --dir apps/docs install --frozen-lockfile && pnpm --dir fixtures/consumer install --frozen-lockfile",
     "setup:browsers": "pnpm exec playwright install chromium && pnpm --dir apps/docs exec playwright install chromium",
-    "build": "shadcn build",
+    "build": "node scripts/build-registry.mjs",
     "serve:registry": "python3 -m http.server 3000 --bind 127.0.0.1 --directory public",
     "smoke:consumer": "node scripts/smoke-consumer.mjs",
     "test": "playwright test",
@@ -23,6 +23,6 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
-    "shadcn": "4.23.1"
+    "shadcn": "4.24.0"
   }
 }

@@ -3,7 +3,6 @@
 import { Check, Copy } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
-import { Button } from "@/components/generated/button"
 import { cn } from "@/lib/utils"
 
 export default function CopyButton({
@@ -49,21 +48,19 @@ export default function CopyButton({
       >
         {status === "copied" ? "Copied" : status === "error" ? "Copy failed" : ""}
       </span>
-      <Button
+      <button
         type="button"
-        variant="ghost"
-        size="icon"
-        className="bg-background hover:bg-background/65"
+        className="inline-flex size-9 items-center justify-center rounded-md bg-background hover:bg-accent"
         aria-label={label}
         title={status === "copied" ? "Copied" : label}
         onClick={() => void copy()}
       >
         {status === "copied" ? (
-          <Check aria-hidden="true" />
+          <Check className="size-4" aria-hidden="true" />
         ) : (
-          <Copy aria-hidden="true" />
+          <Copy className="size-4" aria-hidden="true" />
         )}
-      </Button>
+      </button>
     </div>
   )
 }

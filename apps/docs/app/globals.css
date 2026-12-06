@@ -7,8 +7,6 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/google-sans-code";
 
-@source "../components/generated";
-
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -32,6 +30,7 @@
   --color-border: var(--border);
   --color-brand: var(--brand);
   --color-brand-subtle: var(--brand-subtle);
+  --color-brand-foreground: var(--brand-foreground);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
@@ -60,6 +59,7 @@
 :root {
   --header-height: 3.5rem;
   --brand: #0068d3;
+  --brand-foreground: white;
   --brand-subtle: oklch(0.956 0.025 251);
   --secondary: oklch(0.97 0 0);
 
@@ -110,6 +110,7 @@
 
 .dark {
   --brand: oklch(0.81 0.093 251);
+  --brand-foreground: oklch(0.145 0 0);
   --brand-subtle: oklch(0.25 0.035 251);
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
