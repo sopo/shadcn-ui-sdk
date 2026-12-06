@@ -14,19 +14,15 @@ export default function GalleryPage() {
       description="Interactive projects built with UI SDK."
       emptyMessage="No projects published yet."
     >
-      {galleryProjects.map(({ title, description, href, sourceUrl, demo }) => (
-        <li key={href} className={demo ? "grid items-center gap-6 py-8 sm:grid-cols-2" : "py-6"}>
-          {demo && (
-            <video
-              aria-label={`${title} demo`}
-              className="aspect-square w-full rounded-lg border bg-muted"
-              width={1080}
-              height={1080}
-              controls
-              playsInline
-              preload="none"
-              poster={demo.poster}
-              src={demo.video}
+      {galleryProjects.map(({ title, description, href, sourceUrl, screenshot }) => (
+        <li key={href} className={screenshot ? "grid items-center gap-6 py-8 sm:grid-cols-2" : "py-6"}>
+          {screenshot && (
+            <img
+              className="h-auto w-full rounded-lg border bg-muted"
+              src={screenshot.src}
+              alt={screenshot.alt}
+              width={screenshot.width}
+              height={screenshot.height}
             />
           )}
           <div className="space-y-3">
