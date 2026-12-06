@@ -1,32 +1,23 @@
 # shadcn UI SDK
 
-An independent registry that brings the shadcn/ui component API and styling to React components built on UI SDK.
+A project for building React interfaces with UI SDK. It publishes reusable shadcn/ui blocks and showcases interactive projects.
 
 ## Language
 
 **Registry**:
-A catalog of **Registry Components** that developers can install as editable source in their own projects.
+A catalog of **Blocks** that developers can install as editable source in their own projects.
 
-**Registry Component**:
-A styled React component published through the **Registry** with its own public API.
+**Block**:
+A reusable screen or layout built with shadcn/ui on the UI SDK base and published through the **Registry**. A **Block** can be tried with sample data wherever its workflow needs data.
 
-**Installation Target**:
-The destination for a **Registry Component** in the consumer's project.
+**Gallery**:
+A curated collection of **Gallery Projects** that visitors can try.
 
-**Primitive**:
-An unstyled UI SDK React component or component part that supplies interaction and accessibility for a **Registry Component**.
-
-**Behavior**:
-A reusable UI SDK interaction capability such as focus management, dismissal, or keyboard navigation.
-
-**Reference Variant**:
-The Base UI variant of shadcn/ui, whose examples define the public API expectations for a **Registry Component**.
-
-**Documented-example compatibility**:
-The promise that a supported example from the **Reference Variant** works with the corresponding **Registry Component** after changing only its import, where needed.
+**Gallery Project**:
+A project built by the team behind the **Gallery** that uses UI SDK for a meaningful part of its interactive experience.
 
 **Docs Site**:
-The website that introduces the **Registry**, hosts its installable files, and documents how to use its components.
+The website that hosts the **Gallery** and the **Registry**, with previews and usage guidance for **Blocks**.
 
 **Docs Page**:
-A guide or **Registry Component** reference on the **Docs Site**.
+A guide or **Block** reference on the **Docs Site**.

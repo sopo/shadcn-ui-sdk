@@ -5,26 +5,20 @@ test("visitors can find the installation guide and copy the install command", as
   page,
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"])
-  await page.goto("/")
-  await page.getByRole("link", { name: "Get Started" }).click()
-
-  await expect(page).toHaveURL(/\/installation$/)
+  await page.goto("/installation")
   await expect(page.getByRole("heading", { name: "Installation", level: 1 })).toBeVisible()
-  await expect(
-    page.getByRole("navigation", { name: "Documentation" })
-      .getByRole("link", { name: "Installation" }),
-  ).toHaveAttribute("aria-current", "page")
-  await expect(
-    page.getByRole("link", { name: "official shadcn/ui installation guide" }),
-  ).toHaveAttribute("href", "https://ui.shadcn.com/docs/installation")
+  await expect(page.getByRole("link", { name: "shadcn/ui installation guide" })).toHaveAttribute(
+    "href",
+    "https://ui.shadcn.com/docs/installation",
+  )
 
   const copyCommand = page
-    .getByRole("region", { name: "Install a component" })
+    .getByRole("region", { name: "Set up shadcn/ui" })
     .getByRole("button", { name: "Copy command" })
   await copyCommand.click()
   await expect(copyCommand).toHaveAttribute("title", "Copied")
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    "pnpm dlx shadcn@latest add @ui-sdk/component-name",
+    "pnpm dlx shadcn@latest init --base ui-sdk",
   )
 })
 
@@ -50,7 +44,7 @@ test("a delayed clipboard failure does not replace newer copy feedback", async (
   })
   await page.goto("/installation")
   const copyCommand = page
-    .getByRole("region", { name: "Install a component" })
+    .getByRole("region", { name: "Set up shadcn/ui" })
     .getByRole("button", { name: "Copy command" })
 
   await copyCommand.click()
@@ -62,4 +56,15 @@ test("a delayed clipboard failure does not replace newer copy feedback", async (
     await new Promise(requestAnimationFrame)
   })
   await expect(copyCommand).toHaveAttribute("title", "Copied")
+})
+
+test("the guide copies a registry URL for the site serving it", async ({ context, page }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await page.goto("/installation")
+  const template = new URL(page.url()).origin + "/r/{name}.json"
+  await expect(page.getByText(template, { exact: false })).toBeVisible()
+  await page.getByRole("button", { name: "Copy configuration" }).click()
+  await expect(page.getByRole("button", { name: "Copy configuration" })).toHaveAttribute("title", "Copied")
+  const clipboard = await page.evaluate(() => navigator.clipboard.readText())
+  expect(JSON.parse(clipboard)).toEqual({ registries: { "@ui-sdk": template } })
 })

@@ -3,30 +3,7 @@ dist/
 public/r/
 playwright-report/
 test-results/
-fixtures/consumer/src/design/ui/alert-dialog.tsx
-fixtures/consumer/src/design/ui/avatar.tsx
-fixtures/consumer/src/design/ui/button.tsx
-fixtures/consumer/src/design/ui/checkbox.tsx
-fixtures/consumer/src/design/ui/combobox.tsx
-fixtures/consumer/src/design/ui/command.tsx
-fixtures/consumer/src/design/ui/dropdown-menu.tsx
-fixtures/consumer/src/design/ui/hover-card.tsx
-fixtures/consumer/src/design/ui/input.tsx
-fixtures/consumer/src/design/ui/label.tsx
-fixtures/consumer/src/design/ui/popover.tsx
-fixtures/consumer/src/design/ui/progress.tsx
-fixtures/consumer/src/design/ui/radio-group.tsx
-fixtures/consumer/src/design/ui/resizable.tsx
-fixtures/consumer/src/design/ui/scroll-area.tsx
-fixtures/consumer/src/design/ui/select.tsx
-fixtures/consumer/src/design/ui/separator.tsx
-fixtures/consumer/src/design/ui/sheet.tsx
-fixtures/consumer/src/design/ui/slider.tsx
-fixtures/consumer/src/design/ui/switch.tsx
-fixtures/consumer/src/design/ui/textarea.tsx
-fixtures/consumer/src/design/ui/toast.tsx
-fixtures/consumer/src/design/ui/tooltip.tsx
-fixtures/consumer/src/design/ui/trace.tsx
+/fixtures/consumer/src/design/ui/
 
 # Generated shadcn consumer projects
 /consumer-playground/

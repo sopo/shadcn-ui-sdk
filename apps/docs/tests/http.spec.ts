@@ -4,9 +4,8 @@ test("the production server serves the homepage", async ({ request }) => {
   const response = await request.get("/")
 
   expect(response.ok()).toBe(true)
-  expect(new URL(response.url()).pathname).toBe("/")
   expect(response.headers()["content-type"]).toContain("text/html")
-  expect(await response.text()).toContain("Get Started")
+  expect(await response.text()).toContain("Build interfaces with UI SDK")
 })
 
 test("the old introduction URL redirects to Installation", async ({ request }) => {
@@ -16,24 +15,19 @@ test("the old introduction URL redirects to Installation", async ({ request }) =
   expect(response.headers().location).toBe("/installation")
 })
 
-test("the production server serves the registry catalog and Button item", async ({ request }) => {
+test("the served registry contains Blocks and the standalone component URLs are gone", async ({ request }) => {
   const catalog = await request.get("/r/registry.json")
-  expect(catalog.status()).toBe(200)
+  expect(catalog.ok()).toBe(true)
   expect(catalog.headers()["content-type"]).toContain("application/json")
-  expect(await catalog.json()).toMatchObject({
-    name: "ui-sdk",
-    items: expect.arrayContaining([expect.objectContaining({ name: "button", type: "registry:ui" })]),
-  })
+  const data = await catalog.json()
+  expect(data.name).toBe("ui-sdk")
+  expect(data.items).toBeInstanceOf(Array)
+  for (const item of data.items) {
+    expect(item.type).toBe("registry:block")
+    expect((await request.get(`/r/${item.name}.json`)).ok()).toBe(true)
+  }
 
-  const button = await request.get("/r/button.json")
-  expect(button.status()).toBe(200)
-  expect(button.headers()["content-type"]).toContain("application/json")
-  expect(await button.json()).toMatchObject({
-    name: "button",
-    type: "registry:ui",
-    files: expect.arrayContaining([expect.objectContaining({
-      target: "@ui/button.tsx",
-      content: expect.stringContaining("@ui-sdk/react/button"),
-    })]),
-  })
+  for (const path of ["/button", "/select", "/sheet", "/r/button.json", "/r/select.json", "/r/sheet.json"]) {
+    expect((await request.get(path)).status(), path).toBe(404)
+  }
 })

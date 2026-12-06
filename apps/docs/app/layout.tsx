@@ -11,8 +11,7 @@ export const metadata: Metadata = {
     default: "shadcn UI SDK",
     template: "%s | shadcn UI SDK",
   },
-  description:
-    "In active development...",
+  description: "Installable shadcn/ui Blocks and interactive projects built with UI SDK.",
 }
 
 export default function RootLayout({
