@@ -1,5 +1,14 @@
 import { expect, test } from "@playwright/test"
 
+test("the site header leads back to the Gallery from Type Foundry", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await page.goto("/gallery")
+  await page.getByRole("link", { name: "Type Foundry", exact: true }).click()
+  await expect(page.getByRole("heading", { level: 1, name: "Type Foundry" })).toBeVisible()
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Gallery" }).click()
+  await expect(page).toHaveURL("/gallery")
+})
+
 test("the homepage leads to Blocks, Gallery and installation", async ({ page }) => {
   await page.goto("/")
   await expect(page).toHaveTitle("shadcn UI SDK")

@@ -172,16 +172,19 @@ for (const reduced of [false, true]) {
     await reveal.click({ position: { x: 16, y: 20 } })
     await expect(page.getByRole("button", { name: "Edit poster", exact: true })).toBeVisible()
     await expect(page.getByRole("textbox", { name: "Your word" })).toHaveCount(0)
+    const header = page.getByRole("banner")
+    await header.getByRole("link", { name: "Gallery" }).click({ trial: true })
     await expect
       .poll(async () => {
         const rect = await poster.boundingBox()
+        const banner = await header.boundingBox()
         const viewport = page.viewportSize()!
         return (
-          rect &&
-          rect.y >= 0 &&
+          rect && banner &&
+          rect.y >= banner.y + banner.height &&
           rect.y + rect.height <= viewport.height &&
           Math.abs(rect.x + rect.width / 2 - viewport.width / 2) < 1 &&
-          Math.abs(rect.y + rect.height / 2 - viewport.height / 2) < 1
+          Math.abs(rect.y + rect.height / 2 - (viewport.height + banner.y + banner.height) / 2) < 1
         )
       })
       .toBe(true)
