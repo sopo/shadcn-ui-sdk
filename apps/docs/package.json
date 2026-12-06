@@ -17,9 +17,15 @@
     "test:storybook": "vitest --project storybook run"
   },
   "dependencies": {
+    "@fontsource-variable/anybody": "5.3.1",
     "@fontsource-variable/geist": "5.3.0",
+    "@fontsource-variable/geist-mono": "5.3.1",
     "@fontsource-variable/google-sans-code": "5.3.2",
+    "@ui-sdk/core": "0.1.0-beta.24",
+    "@ui-sdk/react": "0.1.0-beta.24",
     "clsx": "2.1.1",
+    "fontkit": "3.0.0",
+    "h264-mp4-encoder": "1.0.12",
     "lucide-react": "1.83.0",
     "next": "16.4.6",
     "react": "19.3.1",
@@ -46,6 +52,7 @@
     "vitest": "latest",
     "@vitest/browser-playwright": "latest",
     "@vitest/coverage-v8": "latest",
-    "playwright": "latest"
+    "playwright": "latest",
+    "@types/fontkit": "2.0.9"
   }
 }
